@@ -912,6 +912,56 @@ code {
   line-height: 1.55;
 }
 
+/* 목표 페이스 분석 · 자동 추천 */
+.goal-trend {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.goal-plan {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.goal-plan__item {
+  display: grid;
+  gap: 2px;
+  background: linear-gradient(170deg, #F7F3FB 0%, #EFE8F7 100%);
+  border: 1px solid #E4D9F0;
+  border-radius: 14px;
+  padding: 9px 11px;
+  box-shadow: inset 0 1px 0 #FFF;
+}
+.goal-plan__label { font-size: 10.5px; color: var(--muted); }
+.goal-plan__value {
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+  color: var(--espresso);
+}
+.goal-plan__value--up { color: #B05A3C; }
+.goal-apply { justify-self: start; }
+.goal-why {
+  margin: 0;
+  font-size: 12px;
+  color: #5C4A3C;
+  line-height: 1.6;
+}
+.goal-why:empty { display: none; }
+.goal-next {
+  margin: 0;
+  font-size: 12px;
+  color: #5A4A76;
+  background: linear-gradient(170deg, #F7F3FC 0%, #EFE9F8 100%);
+  border: 1px solid #DFD6EE;
+  border-radius: 14px;
+  padding: 10px 12px;
+  line-height: 1.55;
+}
+.goal-next:empty { display: none; }
+
 /* ---------------- 브리핑 ---------------- */
 
 .briefing {
@@ -1368,6 +1418,7 @@ code {
   .day__num { font-size: 13px; }
   .day__time { font-size: 10.5px; }
   .goal-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .goal-plan { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .day-detail { padding: 15px; }
   .day-detail__form { justify-items: start; }
   .field--tiny { width: 68px; }
@@ -1395,6 +1446,12 @@ code {
   .briefing__body p { font-size: 14px; }
   .badge-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
   .badge__name { font-size: 13px; }
+}
+
+@media (max-width: 560px) {
+  .goal-plan { grid-template-columns: 1fr; gap: 6px; }
+  .goal-plan__item { grid-template-columns: 1fr auto; align-items: center; gap: 10px; }
+  .goal-plan__value { text-align: right; }
 }
 
 @media (max-width: 380px) {
@@ -1655,7 +1712,7 @@ code {
     <section class="card" aria-labelledby="goalTitle">
       <div class="card__head">
         <h2 id="goalTitle"><span class="card__dot card__dot--lavender" aria-hidden="true"></span>목표 관리</h2>
-        <p class="card__hint">목표는 이 브라우저와 동기화된 기기에 저장됩니다 (원본 JSON은 그대로)</p>
+        <p class="card__hint">기록을 분석해 목표를 조금씩 올립니다 · 추천 목표는 원클릭 적용</p>
       </div>
 
       <div class="goal-panel">
@@ -1669,6 +1726,8 @@ code {
           <button type="button" class="btn btn--ghost" id="resetGoal">기본 50시간</button>
         </div>
 
+        <p class="goal-trend" id="goalTrend">—</p>
+
         <div class="progress progress--goal" id="goalProgress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="목표 달성률">
           <span class="progress__fill" id="goalProgressFill"></span>
         </div>
@@ -1679,6 +1738,25 @@ code {
           <div><dt>남은 날</dt><dd id="goalDays">—</dd></div>
           <div><dt>하루 필요</dt><dd id="goalPerDay">—</dd></div>
         </dl>
+
+        <div class="goal-plan">
+          <div class="goal-plan__item">
+            <span class="goal-plan__label">최근 7일 페이스</span>
+            <strong class="goal-plan__value" id="goalPaceWeek">—</strong>
+          </div>
+          <div class="goal-plan__item">
+            <span class="goal-plan__label">기록일 평균</span>
+            <strong class="goal-plan__value" id="goalPaceAvg">—</strong>
+          </div>
+          <div class="goal-plan__item">
+            <span class="goal-plan__label">분석 추천 목표</span>
+            <strong class="goal-plan__value" id="goalRecommend">—</strong>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn--ghost btn--sm goal-apply" id="applyGoal" hidden>추천 목표 적용</button>
+        <p class="goal-why" id="goalWhy"></p>
+        <p class="goal-next" id="goalNext"></p>
 
         <p class="streak-record" id="streakRecord"></p>
       </div>
@@ -1720,7 +1798,7 @@ code {
 window.STUDY_LOG_FALLBACK = {
   "version": 1,
   "timezone": "Asia/Seoul",
-  "updatedAt": "2026-11-27",
+  "updatedAt": "2026-11-28",
   "days": {
     "2026-11-02": {
       "minutes": 221
@@ -1787,20 +1865,21 @@ window.STUDY_LOG_FALLBACK = {
     }
   },
   "monthlyGoals": {
-    "2026-11": 3000
+    "2026-11": 3600,
+    "2026-12": 5100
   },
   "briefing": {
     "source": "[공부갤] 11월 공부 실적 근황.txt",
-    "asOf": "2026-11-27",
+    "asOf": "2026-11-28",
     "title": "[공부갤] 11월 공부 실적 근황.txt",
     "paragraphs": [
-      "ㅋㅋ 11월 27일까지 총 50시간 4분. 한 달 50시간이면 하루 2시간 23분꼴이다. 소방기술사 붙겠다고 달력 넘기는 놈이 하루 두 시간 반 앉아서 뭐가 되겠냐.",
-      "기록한 날은 27일 중 21일. 6일은 책상에 앉지도 않았다는 뜻이다. 11월 1일, 4일, 5일, 7일, 10일, 17일 — 이 여섯 날은 공부를 안 한 게 아니라 그날이 없었던 걸로 하자.",
-      "제일 잘한 날은 11월 16일 6시간. 근데 그게 11월의 유일한 5시간대다. 그 뒤로 6시간은커녕 4시간도 못 넘었다. 15일 4시간 24분, 22일 3시간 13분이 그 다음이고. 16일 하루 빡세게 하고 '나는 공부하는 사람' 자아도취에 빠진 거 아니냐.",
-      "연속 10일(11월 18일~27일)은 인정한다. 근데 그 열흘 합계가 1303분, 하루 평균 2시간 10분이다. 16일 하루(6시간)의 두 배를 조금 넘는 수준. 열흘 내리 앉아서 하루치 반을 더 쌓은 거다.",
-      "목표 50시간은 넘겼다. 3000분 중 3004분, 달성률 100.1%. 딱 4분 차이로 턱걸이. 이게 자랑이냐, 위태로움이냐. 11월 30일까지 남은 사흘 동안 한 시간이라도 더 넣어서 4분 초과를 두 시간 초과로 바꿔 오길.",
-      "11월 28일, 오늘. 기록 없다. 이 글 읽는 지금 책 펴고 있는 놈은 없을 거라 장담한다. 달력에 색칠하는 재미로 공부하는 거면 차라리 낮잠을 자라.",
-      "정리: 연속 10일 유지, 목표 턱걸이 달성, 최고 기록은 16일 6시간. 다음 달엔 결석 6일을 0일로 만들고, 하루 평균을 3시간 위로 올려라. 그게 안 되면 12월도 똑같은 소리 쓴다."
+      "ㅋㅋ 11월 27일까지 총 50시간 4분. 목표를 60시간으로 올려 잡았다. 30일 중 27일이 지났는데 달성률 83.4%다. 이걸 \"잘하고 있다\"로 보면 안과에 가라.",
+      "기록한 날은 27일 중 21일. 6일은 책상에 앉지도 않았다. 11월 1일, 4일, 5일, 7일, 10일, 17일 — 이 여섯 날은 공부를 안 한 게 아니라 그날이 없었던 걸로 하자.",
+      "제일 잘한 날은 11월 16일 6시간. 11월의 유일한 5시간대다. 그 뒤로는 4시간도 못 넘었다. 하루 빡세게 하고 열흘 기어간 셈이다.",
+      "연속 10일(11월 18일~27일)은 인정하지 않겠다. 그 열흘 합계가 1303분, 하루 평균 2시간 10분이다. 16일 하루의 세 배를 조금 넘는 수준. 열흘 내리 앉아서 그 정도 쌓은 거다.",
+      "기록일 평균은 2시간 23분. 소방기술사 준비하는 사람이 하루 평균으로 이 숫자를 말할 거면 창피한 줄 알아라. 6시간 하루가 평균을 겨우 이만큼 끌어올렸다는 게 이 달의 민낯이다.",
+      "남은 3일, 목표까지 9시간 56분. 하루 3시간 19분씩이면 60시간을 채운다. 지금 페이스로는 안 된다. 안 되는 게 문제가 아니라, 안 될 걸 알면서 계산만 하고 있다는 게 문제다.",
+      "정리: 11월 50시간 4분, 기록 21일, 최고 16일 6시간, 연속 10일. 다음 달 목표는 85시간이다. 하루 2시간 45분씩 31일을 채우라는 소리다. 지금 기록일 평균으로는 매일 21분 모자란다. 그 21분을 핑계로 날리면 12월도 이 글 그대로 쓴다."
     ]
   },
   "briefingsByDate": {
@@ -1808,211 +1887,210 @@ window.STUDY_LOG_FALLBACK = {
       "title": "[공부갤] 11월 2일 근황.txt",
       "asOf": "2026-11-02",
       "paragraphs": [
-        "11월 2일. 3시간 41분. 이달 첫 기록이다. 출발이 이 정도면 나쁘지 않다.",
-        "이날까지 누적 3시간 41분, 기록 1일. 첫날부터 하루 평균 3시간 41분이라는 숫자가 찍혔다. 표본 하나짜리 평균은 자랑이 아니다.",
-        "목표 50시간까지 46시간 19분, 남은 날 29일. 하루 1시간 36분씩이면 계산은 끝난다. 문제는 늘 계산이 아니라 그 다음이다.",
-        "내일 또 앉으면 이 3시간 41분이 시작이 되고, 안 앉으면 그냥 그날 기분이었던 게 된다."
+        "11월 2일 3시간 41분. 이달 첫 칸. 이 정도 앉았다고 \"올해는 다르다\"를 믿는 건 아직 이르다. 11월은 이제 시작이다.",
+        "이날까지 누적 3시간 41분, 기록 1일. 기록일 평균 3시간 41분. 표본 하나로 뽑은 평균은 자랑이 아니라 희망회로다.",
+        "목표 60시간 중 6.1%, 남은 56시간 19분. 남은 29일 동안 하루 1시간 57분씩이면 계산은 끝난다. 그 계산을 몸으로 하는 놈이 지금 이 글 읽는 놈이라는 게 문제지.",
+        "하루 잘 앉았다고 달력에 색칠하고 뿌듯해하는 그 시간에 책을 펴라."
       ]
     },
     "2026-11-03": {
       "title": "[공부갤] 11월 3일 근황.txt",
       "asOf": "2026-11-03",
       "paragraphs": [
-        "11월 3일 2시간. 이틀 연속이다. 연속 2일.",
-        "이날까지 누적 5시간 41분, 기록 2일. 기록일 평균 2시간 50분으로 내려왔다. 첫날 3시간 41분이 얼마나 비현실적이었는지 스스로 증명한 셈이다.",
-        "목표 50시간까지 44시간 19분 남았다. 남은 날 28일, 하루 1시간 35분씩.",
-        "2시간은 좋은 날이 아니다. 그냥 안 빠진 날이다. 이 둘을 구분 못 하는 놈이 12월에도 같은 글을 쓴다."
+        "11월 3일 2시간. 어제 3시간 41분에서 여기까지 내려왔다. 이 감속 습관은 시험장에서도 그대로 나온다.",
+        "이날까지 누적 5시간 41분, 기록 2일. 기록일 평균 2시간 50분. 연속 2일이라고 좋아할 시간에 이 날 숫자를 다시 봐라.",
+        "목표 60시간 중 9.5%, 남은 54시간 19분, 남은 28일이면 하루 1시간 57분. 2시간은 좋은 날이 아니라 그냥 안 빠진 날이다. 그 둘을 구분 못 하는 놈이 12월에도 같은 글을 쓴다.",
+        "평균이 내려가는 걸 구경만 할 거면 기록은 왜 하냐."
       ]
     },
     "2026-11-06": {
       "title": "[공부갤] 11월 6일 근황.txt",
       "asOf": "2026-11-06",
       "paragraphs": [
-        "11월 6일 3시간. 4일과 5일은 기록이 없다. 이틀 비우고 돌아와서 3시간 채웠으니 선방이라고 할 수도 있겠다.",
-        "이날까지 누적 8시간 41분, 기록 3일. 기록일 평균 2시간 54분. 연속은 1일로 다시 시작이다.",
-        "한 달 목표 50시간 중 8시간 41분, 달성률 17.4%. 남은 41시간 19분을 남은 25일로 나누면 하루 1시간 39분.",
-        "결석 이틀을 메꾸겠다고 다음에 5시간씩 앉는 놈 치고 오래 간 놈 못 봤다. 그냥 매일 2시간이 낫다."
+        "11월 6일 3시간. 4일과 5일은 기록이 없다. 이틀 비운 놈이 돌아온 날이다. 그건 복귀가 아니라 재출근이다.",
+        "이날까지 누적 8시간 41분, 기록 3일. 기록일 평균 2시간 54분. 연속은 1일로 리셋. 한 달에 연속을 몇 번 갈아엎는지 달력이 다 기억하고 있다.",
+        "목표 60시간 중 14.5%, 남은 51시간 19분, 하루 2시간 4분씩 25일. 결석 메꾸겠다고 5시간씩 몰아 앉는 놈 치고 오래 간 놈 못 봤다. 그냥 매일 앉아라.",
+        "결석은 나중에 두 배로 청구된다. 이미 알고 있으면서 또 비웠다는 게 핵심이다."
       ]
     },
     "2026-11-08": {
       "title": "[공부갤] 11월 8일 근황.txt",
       "asOf": "2026-11-08",
       "paragraphs": [
-        "11월 8일 3시간 35분. 7일은 또 비었다. 주말에 몰아서 하는 패턴이 슬슬 보인다.",
-        "이날까지 누적 12시간 16분, 기록 4일. 기록일 평균 3시간 4분. 평균만 보면 훌륭하다. 달력을 보면 나흘 공부하고 나흘 쉬었다.",
-        "목표까지 37시간 44분, 남은 날 23일. 하루 1시간 39분씩이다.",
-        "평균은 구멍 난 달력을 가려 준다. 가려진 구멍은 30일에 청구서로 온다."
+        "11월 8일 3시간 35분. 7일은 또 비었다. 주말에만 몰아서 하는 패턴, 이건 공부가 아니라 주말 취미다.",
+        "이날까지 누적 12시간 16분, 기록 4일. 기록일 평균 3시간 4분. 평균만 보면 훌륭하다. 달력 펼치면 8일 중 4일 앉고 4일 논 달력이다.",
+        "목표 60시간 중 20.4%, 남은 47시간 44분, 하루 2시간 5분씩 23일. 평균은 구멍 난 달력을 가려 주지만, 그 구멍은 월말에 청구서로 날아온다.",
+        "주말에 몰아서 하는 공부는 월요일에 증발한다. 데이터가 그렇게 말한다."
       ]
     },
     "2026-11-09": {
       "title": "[공부갤] 11월 9일 근황.txt",
       "asOf": "2026-11-09",
       "paragraphs": [
-        "11월 9일 33분. 삼십삼 분. 이걸 기록이라고 올린 걸 보면 양심은 있나 보다.",
-        "이날까지 누적 12시간 49분, 기록 5일. 하루 평균 2시간 34분. 33분 하나가 평균을 30분 가까이 끌어내렸다.",
-        "목표까지 37시간 11분 남았고 남은 날은 22일. 하루 1시간 42분씩.",
-        "33분 앉아서 공부했다고 말할 거면 그 말은 화재안전기준 앞에서도 해 봐라. 조항 하나 못 외운다."
+        "11월 9일 33분. 삼십삼 분. 이걸 기록이라고 올린 걸 보면 양심은 살아 있다. 근데 양심으로 합격은 안 된다.",
+        "이날까지 누적 12시간 49분, 기록 5일. 기록일 평균 2시간 34분. 33분 하나가 평균을 끌어내렸다. 이런 날이 쌓이면 다음 날 두 배로 앉아야 복구된다.",
+        "목표 60시간 중 21.4%. 33분 앉아서 공부했다고 말할 거면 그 말 화재안전기준 앞에서도 해 봐라. 조항 하나 못 외운다.",
+        "이 페이스로 소방기술사 100살에 붙을 자신 있으면 계속해라. 100살도 아깝다."
       ]
     },
     "2026-11-11": {
       "title": "[공부갤] 11월 11일 근황.txt",
       "asOf": "2026-11-11",
       "paragraphs": [
-        "11월 11일 1시간 23분. 10일은 없었다. 이쯤 되면 근무표 탓인지 습관 탓인지 구분이 안 된다.",
-        "이날까지 누적 14시간 12분, 기록 6일. 기록일 평균 2시간 22분.",
-        "목표 50시간 중 14시간 12분, 달성률 28.4%. 남은 35시간 48분, 남은 날 20일, 하루 1시간 47분.",
-        "한 달의 3분의 1이 지나갔다. 아직 14시간이다. 이 속도로는 50시간 근처도 못 간다."
+        "11월 11일 1시간 23분. 10일은 없었다. 연속은 1일로 다시 시작. 이 리셋이 이번 달 몇 번째인지는 달력이 더 잘 안다.",
+        "이날까지 누적 14시간 12분, 기록 6일. 기록일 평균 2시간 22분. 달의 3분의 1이 지났는데 누적이 이 정도다. 이 속도면 월말에 쓸 변명을 지금부터 준비해야 한다.",
+        "목표 60시간 중 23.7%, 남은 45시간 48분, 남은 20일이면 하루 2시간 18분. 이 정도는 공부가 아니라 책상 앞 착석 인증이다.",
+        "앉아 있는 것과 공부하는 것은 다르다. 그 차이를 모르면 십 년을 앉아도 그대로다."
       ]
     },
     "2026-11-12": {
       "title": "[공부갤] 11월 12일 근황.txt",
       "asOf": "2026-11-12",
       "paragraphs": [
-        "11월 12일 54분. 어제보다 줄었고 그제보다도 줄었다. 연속 2일은 유지.",
-        "이날까지 누적 15시간 6분, 기록 7일. 하루 평균 2시간 9분.",
-        "목표까지 34시간 54분. 남은 날 19일이니 하루 1시간 50분씩.",
-        "54분은 책 펴고 목차 보고 덮은 시간이다. 다음 날 그걸 만회할 생각이면 지금 바로 펴라."
+        "11월 12일 54분. 어제보다 줄고 그제보다도 줄었다. 이 하락세를 그래프로 그리고 자랑할 생각은 말아라.",
+        "이날까지 누적 15시간 6분, 기록 7일. 기록일 평균 2시간 9분. 54분은 책 펴고 목차 읽고 덮은 시간이다. 그걸 기록에 올리면 기록이 아니라 다이어리다.",
+        "목표 60시간 중 25.2%, 남은 44시간 54분, 하루 2시간 22분씩 19일. 다음 날 만회할 생각이면 지금 펴라. 계획만 세우고 안 펴는 게 제일 비싼 습관이다.",
+        "오늘 54분이 내일의 0분을 부른다."
       ]
     },
     "2026-11-13": {
       "title": "[공부갤] 11월 13일 근황.txt",
       "asOf": "2026-11-13",
       "paragraphs": [
-        "11월 13일 2시간. 연속 3일. 이달 들어 처음으로 사흘 연속이다.",
-        "이날까지 누적 17시간 6분, 기록 8일. 기록일 평균 2시간 8분으로 조금 올랐다.",
-        "목표까지 32시간 54분, 남은 날 18일, 하루 1시간 50분씩.",
-        "3일 연속은 대단한 게 아니다. 다만 3일 연속을 10일로 늘리는 놈과 4일째에 끊는 놈의 차이는 결국 그 하루다."
+        "11월 13일 2시간. 연속 3일. 이달 첫 3연속에 감동할 일은 아니다. 옆에서 공부하는 놈은 연속을 세지도 않는다.",
+        "이날까지 누적 17시간 6분, 기록 8일. 기록일 평균 2시간 8분. 3일 연속을 10일로 늘리는 놈과 4일째 끊는 놈의 차이는 결국 그 하루다.",
+        "목표 60시간 중 28.5%, 남은 42시간 54분, 하루 2시간 23분씩 18일. 2시간은 유지비다. 유지비만 내다가 달이 끝난다. 한 번은 4시간을 넘겨라.",
+        "연속 숫자는 기록일 뿐이다. 시험은 연속일을 묻지 않는다."
       ]
     },
     "2026-11-14": {
       "title": "[공부갤] 11월 14일 근황.txt",
       "asOf": "2026-11-14",
       "paragraphs": [
-        "11월 14일 51분. 토요일이라 그런가. 연속 4일은 지켰다. 51분으로.",
-        "이날까지 누적 17시간 57분, 기록 9일. 기록일 평균 2시간.",
-        "목표까지 32시간 3분, 남은 날 17일, 하루 1시간 53분씩.",
-        "연속 기록을 지키려고 51분 채운 거면 그건 기록 관리지 공부가 아니다. 그래도 0분보다는 낫다."
+        "11월 14일 51분. 토요일이라 급하게 채운 티가 난다. 연속 4일은 지켰다. 이 시간으로. 이건 기록 관리지 공부가 아니다.",
+        "이날까지 누적 17시간 57분, 기록 9일. 기록일 평균 2시간. 주말에 51분이면 교재 표지 한 번 쓸어본 셈이다.",
+        "목표 60시간 중 29.9%, 남은 42시간 3분, 하루 2시간 29분씩 17일. 연속 도장 찍는 재미에 중독되면 그 도장은 시험장에서 안 보인다.",
+        "51분으로 연속을 지킨 건 대단한 게 아니라 게으름의 최소 비용이다."
       ]
     },
     "2026-11-15": {
       "title": "[공부갤] 11월 15일 근황.txt",
       "asOf": "2026-11-15",
       "paragraphs": [
-        "11월 15일 4시간 24분. 연속 5일. 이달 최고 기록을 갈아치웠다.",
-        "이날까지 누적 22시간 21분, 기록 10일. 하루 평균 2시간 14분.",
-        "목표 50시간 중 22시간 21분, 달성률 44.7%. 남은 27시간 39분, 남은 날 16일, 하루 1시간 44분.",
-        "4시간 24분은 좋다. 근데 이걸 다음 날 못 하면 이 날은 '최고 기록'이 아니라 '그날 컨디션'으로 남는다."
+        "11월 15일 4시간 24분. 이달 최고 기록. 연속 5일. 오늘은 좀 봐줄 만하다고 생각하는 순간이 제일 위험하다.",
+        "이날까지 누적 22시간 21분, 기록 10일. 기록일 평균 2시간 14분. 최고 기록이 이 날 4시간 24분이다. 하루 잘한 걸로 최고 기록이 되는 달이 얼마나 얇은 달인지 알겠냐.",
+        "목표 60시간 중 37.3%, 남은 37시간 39분, 하루 2시간 22분씩 16일. 오늘은 좋다. 근데 다음 날 못 하면 이 날은 최고 기록이 아니라 그날 컨디션으로 남는다.",
+        "이 날을 기준으로 다음 날을 봐라. 기준을 낮추면 그게 진짜 실력이 된다."
       ]
     },
     "2026-11-16": {
       "title": "[공부갤] 11월 16일 근황.txt",
       "asOf": "2026-11-16",
       "paragraphs": [
-        "11월 16일 6시간. 연속 6일. 이달 유일한 6시간대다.",
-        "이날까지 누적 28시간 21분, 기록 11일. 하루 평균 2시간 35분.",
-        "목표까지 21시간 39분, 남은 날 15일, 하루 1시간 27분씩. 50시간이 눈에 들어오기 시작했다.",
-        "이 하루로 '나는 공부하는 사람'이라는 자아도취에 빠지면 17일에 또 결석한다. 실제로 그랬고."
+        "11월 16일 6시간. 이달 유일하게 5시간을 넘긴 날. 연속 6일. 이 날만 보면 소방기술사 붙을 사람 같다.",
+        "이날까지 누적 28시간 21분, 기록 11일. 기록일 평균 2시간 35분. 최고 기록 6시간, 바로 이 날이다. 문제는 이게 다음 날 재현된 적이 없나는 거다.",
+        "목표 60시간 중 47.3%, 남은 31시간 39분, 하루 2시간 7분씩 15일. 6시간 하루로 \"나는 공부하는 사람\" 자아도취에 빠지면 다음 날 결석한다. 실제로 그렇게 됐다.",
+        "하루 불태우고 다음 날 사라지는 루틴, 11월에 이미 한 번 나왔다."
       ]
     },
     "2026-11-18": {
       "title": "[공부갤] 11월 18일 근황.txt",
       "asOf": "2026-11-18",
       "paragraphs": [
-        "11월 18일 2시간 41분. 17일은 기록이 없다. 6시간 다음 날 결석, 예상대로다.",
-        "이날까지 누적 31시간 2분, 기록 12일. 하루 평균 2시간 35분. 연속은 1일로 리셋.",
-        "목표까지 18시간 58분, 남은 날 13일, 하루 1시간 28분씩.",
-        "6시간 하루가 아깝다고? 아깝게 만든 건 17일이다. 오늘 2시간 41분으로 다시 세는 수밖에."
+        "11월 18일 2시간 41분. 17일은 기록이 없다. 6시간 다음 날 결석. 예상대로, 한 치의 오차도 없이 그렇게 됐다.",
+        "이날까지 누적 31시간 2분, 기록 12일. 기록일 평균 2시간 35분. 연속은 1일로 리셋. 6시간이 아깝다고? 아깝게 만든 건 그 다음 날이다.",
+        "목표 60시간 중 51.7%, 남은 28시간 58분, 하루 2시간 14분씩 13일. 최고 기록 6시간. 이 날은 그 기록의 45% 수준이다.",
+        "하루 잘하고 이틀 노는 패턴으로 1년을 보내면 결과는 늘 같다."
       ]
     },
     "2026-11-19": {
       "title": "[공부갤] 11월 19일 근황.txt",
       "asOf": "2026-11-19",
       "paragraphs": [
-        "11월 19일 2시간. 연속 2일. 평범하다. 평범한 게 이 달에는 제일 어려운 일이다.",
-        "이날까지 누적 33시간 2분, 기록 13일. 기록일 평균 2시간 32분.",
-        "목표까지 16시간 58분, 남은 날 12일, 하루 1시간 25분씩.",
-        "2시간은 유지비다. 유지비만 내다가 달이 끝난다. 한 번은 4시간을 넘겨야 한다."
+        "11월 19일 2시간. 연속 2일. 평범하다. 이 달에서 평범함은 최고의 성과가 아니라 최저의 자기합리화다.",
+        "이날까지 누적 33시간 2분, 기록 13일. 기록일 평균 2시간 32분. 2시간은 유지비다. 유지비만 내다가 11월이 끝난다.",
+        "목표 60시간 중 55.1%, 남은 26시간 58분, 하루 2시간 15분씩 12일. 이 달에 4시간을 넘긴 날은 하루뿐이다. 이 날도 아니다.",
+        "2시간 앉는 걸 습관이라고 부르는 건 좋다. 그게 목표를 넘기지는 않는다."
       ]
     },
     "2026-11-20": {
       "title": "[공부갤] 11월 20일 근황.txt",
       "asOf": "2026-11-20",
       "paragraphs": [
-        "11월 20일 3시간. 연속 3일. 3시간은 이 달 기준으로 상위권이다.",
-        "이날까지 누적 36시간 2분, 기록 14일. 하루 평균 2시간 34분.",
-        "목표 50시간 중 36시간 2분, 달성률 72.1%. 남은 13시간 58분, 남은 날 11일, 하루 1시간 16분.",
-        "남은 11일에 14시간. 하루 1시간 16분이면 된다고? 그 계산대로 되는 달이 몇 번이나 있었는지 돌아봐라."
+        "11월 20일 3시간. 연속 3일. 이 달 기준 상위권이라고 스스로 위로하는 소리가 들린다. 이 시간으로 상위권인 달이 정상이냐.",
+        "이날까지 누적 36시간 2분, 기록 14일. 기록일 평균 2시간 34분. 최고 기록은 여전히 11월 16일 (월) 6시간. 그 하루가 이 달 전체를 대표하고 있다.",
+        "목표 60시간 중 60.1%, 남은 23시간 58분, 남은 11일이면 하루 2시간 11분. 남은 11일에 23시간 58분. 계산대로 되는 달이 몇 번이나 있었는지 돌아봐라.",
+        "이제 와서 페이스를 올리겠다고? 그 결심은 이미 이번 달에 여러 번 했다."
       ]
     },
     "2026-11-21": {
       "title": "[공부갤] 11월 21일 근황.txt",
       "asOf": "2026-11-21",
       "paragraphs": [
-        "11월 21일 2시간. 연속 4일. 토요일에 2시간이면 나쁘지 않다.",
-        "이날까지 누적 38시간 2분, 기록 15일. 기록일 평균 2시간 32분.",
-        "목표까지 11시간 58분. 남은 날 10일이니 하루 1시간 11분씩.",
-        "10일 남기고 12시간. 이제 슬슬 '하면 되겠네' 하는 놈이 나온다. 그 놈이 11월 30일에 후회한다."
+        "11월 21일 2시간. 주말을 반납했다고 말하는 사람도 있는데, 반납이 아니라 잠깐 들렀다 간 거다.",
+        "이날까지 누적 38시간 2분, 기록 15일. 기록일 평균 2시간 32분. 연속은 4일로 이어졌다. 2시간씩 이어 붙인 연속은 길어 봐야 숫자만 길다.",
+        "목표 60시간 중 63.4%, 남은 21시간 58분, 하루 2시간 12분씩 10일. \"하면 되겠네\" 하는 놈이 제일 위험하다. 그 놈이 월말에 후회한다.",
+        "남은 날이 줄어드는 속도가 네가 페이스를 올리는 속도보다 빠르다."
       ]
     },
     "2026-11-22": {
       "title": "[공부갤] 11월 22일 근황.txt",
       "asOf": "2026-11-22",
       "paragraphs": [
-        "11월 22일 3시간 13분. 연속 5일. 주말에 이 정도면 이 달 최고의 주말이다.",
-        "이날까지 누적 41시간 15분, 기록 16일. 하루 평균 2시간 35분.",
-        "목표까지 8시간 45분, 남은 날 9일, 하루 58분씩. 50시간이 현실로 보인다.",
-        "8시간 45분 남았다고 9일로 나누지 마라. 하루 빠지면 그만큼 다음 날로 밀린다."
+        "11월 22일 3시간 13분. 이 달 최고의 주말이라고? 주말에 고작 이 시간 하고 최고라고 부르는 기준부터 고쳐라.",
+        "이날까지 누적 41시간 15분, 기록 16일. 기록일 평균 2시간 35분. 연속 5일. 이제 슬슬 목표가 보이기 시작했다. 보이는 순간이 방심하는 순간이다.",
+        "목표 60시간 중 68.8%, 남은 18시간 45분. 남은 9일로 나누면 하루 2시간 5분. 남은 목표를 날짜로 나누지 마라. 하루 빠지면 그만큼 다음 날로 밀린다.",
+        "이 정도로 주말을 마감했으면 이제 평일 핑계만 남았다."
       ]
     },
     "2026-11-23": {
       "title": "[공부갤] 11월 23일 근황.txt",
       "asOf": "2026-11-23",
       "paragraphs": [
-        "11월 23일 56분. 연속 6일. 1시간도 안 되는 날을 연속 기록이라고 부르는 건 좀 웃기지만, 어쨌든 끊기진 않았다.",
-        "이날까지 누적 42시간 11분, 기록 17일. 하루 평균 2시간 29분.",
-        "목표까지 7시간 49분, 남은 날 8일, 하루 58분씩.",
-        "56분은 월요일 핑계다. 화요일에도 같은 말 하면 12월 1일에 이 글을 다시 읽게 될 거다."
+        "11월 23일 56분. 1시간도 안 되는 날을 연속 6일이라고 부르는 건 웃기지만, 어쨌든 안 끊겼다. 그게 전부다.",
+        "이날까지 누적 42시간 11분, 기록 17일. 기록일 평균 2시간 29분. 월요일 핑계로 넘긴 시간이다. 화요일에도 같은 말 하면 12월 1일에 이 글을 다시 읽게 될 거다.",
+        "목표 60시간 중 70.3%, 남은 17시간 49분, 하루 2시간 14분씩 8일. 이 페이스로 소방기술사 붙을 거라고 진심으로 생각하냐.",
+        "연속 기록에 취해서 56분을 자랑하지 마라. 그건 기록이 아니라 흔적이다."
       ]
     },
     "2026-11-24": {
       "title": "[공부갤] 11월 24일 근황.txt",
       "asOf": "2026-11-24",
       "paragraphs": [
-        "11월 24일 1시간 45분. 연속 7일. 조금씩 길어지고 있다.",
-        "이날까지 누적 43시간 56분, 기록 18일. 기록일 평균 2시간 26분.",
-        "목표까지 6시간 4분, 남은 날 7일, 하루 52분씩.",
-        "52분이면 된다고 안심하는 순간 0분이 온다. 남은 7일 중 하루라도 0이면 계산이 다시 뒤집힌다."
+        "11월 24일 1시간 45분. 연속 7일. 길어지고 있다. 길어진 게 앉아 있는 시간인지 공부한 시간인지는 본인이 제일 잘 알 거다.",
+        "이날까지 누적 43시간 56분, 기록 18일. 기록일 평균 2시간 26분. 이 시간으로 연속을 이어 붙였다. 버틴 게 아니라 매달린 거다.",
+        "목표 60시간 중 73.2%, 남은 16시간 4분, 하루 2시간 18분씩 7일. 남은 7일 중 하루라도 비면 계산이 뒤집힌다. 지금까지 그 하루를 몇 번 만들었는지 생각해 봐라.",
+        "이번 주 남은 날에 4시간 한 번은 넣어야 연속이 체면을 차린다."
       ]
     },
     "2026-11-25": {
       "title": "[공부갤] 11월 25일 근황.txt",
       "asOf": "2026-11-25",
       "paragraphs": [
-        "11월 25일 3시간 7분. 연속 8일. 50시간까지 2시간 57분 남았다.",
-        "이날까지 누적 47시간 3분, 기록 19일. 하루 평균 2시간 29분. 달성률 94.1%.",
-        "목표까지 2시간 57분, 남은 날 6일, 하루 30분씩. 이쯤이면 거의 다 왔다.",
-        "거의 다 왔을 때가 제일 위험하다. 6일 남기고 3시간을 안 채우면 이 달 전체가 94.1%로 끝난다."
+        "11월 25일 3시간 7분. 연속 8일. 누적 47시간 3분. 목표 60시간까지 12시간 57분 남았다. \"거의 다 왔다\"는 말이 제일 무섭다.",
+        "이날까지 기록 19일, 기록일 평균 2시간 29분. 오늘은 이 달에서 손에 꼽는 날이다. 하루 잘한 걸로 평균이 확 오르지 않는 게 이 달의 요약이다.",
+        "목표 60시간 중 78.4%. 남은 12시간 57분, 6일이면 하루 2시간 10분. 거의 다 왔을 때 0분을 넣으면 이 달 전체가 그 숫자로 기억된다.",
+        "잘한 날 하나가 이 달을 구원하지 않는다. 매일이 구원해야 한다."
       ]
     },
     "2026-11-26": {
       "title": "[공부갤] 11월 26일 근황.txt",
       "asOf": "2026-11-26",
       "paragraphs": [
-        "11월 26일 2시간 1분. 연속 9일. 누적 49시간 4분. 56분 남았다.",
-        "이날까지 기록 20일. 기록일 평균 2시간 27분. 달성률 98.1%.",
-        "목표까지 56분이 남았고 남은 날은 5일이다. 그냥 내일 끝내라.",
-        "50시간을 눈앞에 두고 마지막에 0분을 넣으면 이 글은 그걸로 12월 내내 조롱할 거다."
+        "11월 26일 2시간 1분. 연속 9일. 누적 49시간 4분. 목표까지 10시간 56분. 숫자는 착실해 보인다. 그런데 이 연속 구간에서 4시간을 넘긴 날이 있냐. 없다.",
+        "이날까지 기록 20일. 기록일 평균 2시간 27분. 목표까지 10시간 56분 남았고 남은 날은 5일. 그냥 내일 끝내라. 미루면 월말에 밤새는 소리 한다.",
+        "목표 60시간 중 81.8%. 이 숫자에 만족할 거면 여기서 멈춰도 된다. 다만 멈춘 자리가 여기라는 건 12월에도 기억하고 있겠지.",
+        "목표까지 얼마 안 남았다고 안심하는 순간이 이 달의 마지막 함정이다."
       ]
     },
     "2026-11-27": {
       "title": "[공부갤] 11월 27일 근황.txt",
       "asOf": "2026-11-27",
       "paragraphs": [
-        "11월 27일 1시간. 연속 10일. 이날 누적 50시간 4분으로 이 달 목표 50시간을 넘겼다.",
-        "기록 21일, 기록일 평균 2시간 23분, 달성률 100.1%. 딱 4분 차이다.",
-        "4분 차이로 턱걸이했다. 이게 자랑이냐고 물으면, 자랑은커녕 위태로움이다. 남은 사흘 중 하루만 비어도 50시간은 안전하지 않다.",
-        "연속 10일은 인정한다. 근데 그 열흘 합계가 1303분, 하루 평균 2시간 10분이다. 16일 하루 6시간의 두 배를 조금 넘는 수준.",
-        "다음 날부터가 진짜다. 4분 초과를 두 시간 초과로 바꿔 오면 12월에 할 말이 달라진다."
+        "11월 27일 1시간. 연속 10일. 이 연속을 자랑스럽게 말할 거면 오늘 찍은 시간도 같이 말해라.",
+        "이날까지 누적 50시간 4분, 기록 21일, 기록일 평균 2시간 23분. 목표 60시간의 83.4%. 남은 9시간 56분. 오늘 1시간 채운 걸로 안심하지 마라. 이번 달에 남은 건 3일뿐이다.",
+        "그 10일 합계가 1303분이다. 16일 하루 6시간의 세 배를 조금 넘는 수준. 열흘 내리 앉아서 그 정도 쌓은 거다.",
+        "다음 달 목표는 85시간이다. 하루 2시간 45분씩 31일. 지금 기록일 평균으로는 매일 조금씩 모자란다. 그 모자람을 핑계로 날리면 12월도 이 글 그대로 쓴다."
       ]
     }
   }
@@ -2348,6 +2426,98 @@ window.STUDY_LOG_FALLBACK = {
     };
   }
 
+  /* ---------- 목표 페이스 분석 · 자동 추천 ---------- */
+
+  var GOAL_STEP_MINUTES = 300;   // 추천 목표는 5시간 단위로 반올림
+  var GOAL_GROWTH_RATE = 0.2;    // 지금 페이스보다 20% 더
+
+  /** 최근 days일(오늘 포함) 합계·하루 평균. 기록 없는 날도 분모에 넣는다(실제 하루 평균). */
+  function recentPace(data, todayKey, days) {
+    var n = Math.max(1, Math.round(Number(days) || 7));
+    var anchor = (todayKey && parseKey(todayKey)) ? todayKey : latestRecordedDate(data);
+    var total = 0, recorded = 0;
+    if (anchor) {
+      for (var i = n - 1; i >= 0; i--) {
+        var m = minutesOn(data, addDays(anchor, -i));
+        total += m;
+        if (m > 0) { recorded += 1; }
+      }
+    }
+    return {
+      days: n,
+      from: anchor ? addDays(anchor, -(n - 1)) : null,
+      to: anchor,
+      totalMinutes: total,
+      recordedDays: recorded,
+      perDayMinutes: total / n,
+      perRecordedDayMinutes: recorded ? total / recorded : 0
+    };
+  }
+
+  /** 추천 목표를 5시간 단위로 반올림한다(최소 5시간). */
+  function roundGoalStep(minutes) {
+    var m = Math.max(0, Number(minutes) || 0);
+    if (!m) { return 0; }
+    return Math.max(GOAL_STEP_MINUTES, Math.round(m / GOAL_STEP_MINUTES) * GOAL_STEP_MINUTES);
+  }
+
+  /**
+   * 목표 페이스 분석 + 자동 추천 목표(점진 상향). 숫자만 계산하고 문장은 화면이 만든다.
+   *  - basePerDay: 기록일 평균과 최근 7일 하루 평균 중 큰 쪽 = '지금 페이스'
+   *  - 추천 = 지금 페이스 × 1.2 × 그 달 일수 (진행 중인 달은 '지금까지 누적 + 남은 날'로 계산)
+   *  - 5시간 단위 반올림, 지난달 목표·이번 달 목표보다 낮추지 않는다(목표는 내려가지 않는다)
+   */
+  function goalPlan(data, monthKey, todayKey) {
+    var info = monthInfo(monthKey);
+    if (!info) { return null; }
+    var month = computeStats(data, monthKey, todayKey);
+    var todayMonth = todayKey ? monthKeyOf(todayKey) : null;
+    var isCurrent = !!todayMonth && monthKey === todayMonth;
+    var isPast = !!todayMonth && monthKey < todayMonth;
+    var isFuture = !isPast && !isCurrent;
+
+    var keys = recordedKeys(data), recordTotal = 0;
+    for (var i = 0; i < keys.length; i++) { recordTotal += minutesOn(data, keys[i]); }
+    var recordDayAvg = keys.length ? recordTotal / keys.length : 0;
+    var recent = recentPace(data, todayKey, 7);
+    var basePerDay = Math.max(recordDayAvg, recent.perDayMinutes);
+    var grownPerDay = basePerDay * (1 + GOAL_GROWTH_RATE);
+    var projected;
+    if (isCurrent) { projected = month.totalMinutes + month.daysLeft * grownPerDay; }
+    else if (isFuture) { projected = grownPerDay * info.days; }
+    else { projected = month.totalMinutes; }
+
+    var previousGoal = goalFor(data, monthKeyOf(addDays(keyOf(info.y, info.m, 1), -1)));
+    var recommended = roundGoalStep(projected);
+    if (!isPast) { recommended = Math.max(recommended, previousGoal, month.goalMinutes); }
+
+    return {
+      monthKey: monthKey,
+      label: formatMonthLabel(monthKey),
+      days: info.days,
+      isCurrent: isCurrent,
+      isFuture: isFuture,
+      isPast: isPast,
+      goalMinutes: month.goalMinutes,
+      previousGoalMinutes: previousGoal,
+      goalDeltaMinutes: month.goalMinutes - previousGoal,
+      totalMinutes: month.totalMinutes,
+      remainingMinutes: month.remainingMinutes,
+      daysLeft: month.daysLeft,
+      recordedDays: month.recordedDays,
+      recordedDaysAll: keys.length,
+      recordDayAvgMinutes: recordDayAvg,
+      recent: recent,
+      basePerDayMinutes: basePerDay,
+      grownPerDayMinutes: grownPerDay,
+      projectedMinutes: projected,
+      recommendedMinutes: recommended,
+      recommendationDiffMinutes: recommended - month.goalMinutes,
+      growthRate: GOAL_GROWTH_RATE,
+      stepMinutes: GOAL_STEP_MINUTES
+    };
+  }
+
   /* ---------- 달력 ---------- */
 
   /** 일요일 시작 7열 그리드. 기록 없는 칸은 minutes: null (0분과 구분) */
@@ -2442,13 +2612,15 @@ window.STUDY_LOG_FALLBACK = {
   }
 
   var BRIEFING_TAILS = [
-    '요약: 이 날 하루로 달이 바뀌지 않는다. 이런 날이 여섯 번 모이면 달이 끝난다.',
-    '정리: 달력에 색칠하는 재미로 앉아 있는 거면 차라리 낮잠을 자라. 책은 펴야 한다.',
+    '정리: 달력에 색칠하는 재미로 앉아 있으면 차라리 낮잠을 자라. 책은 펴야 한다.',
     '기록은 거짓말을 안 한다. 손으로 안 남긴 시간은 공부가 아니라 앉아 있던 시간이다.',
     '다음 날 몫까지 미루지 마라. 미룬 건 결국 이 글에 숫자로 남는다.',
-    '이 글 쓰는 사람은 네 편이 아니다. 숫자만 본다. 숫자를 늘려라.',
+    '이 글 쓰는 놈은 네 편이 아니다. 숫자만 본다. 숫자를 늘려라.',
+    '소방기술사 시험장에는 달력 안 가져간다. 거기서 꺼낼 수 있는 건 외운 것뿐이다.',
+    '변명은 지금 해도 된다. 대신 시험장에서도 똑같이 해 봐라.',
     '오늘 하나 더 앉으면 내일 이 문장이 조금 덜 창피해진다. 그게 전부다.',
-    '목표는 벽에 붙은 종이가 아니라 이 표의 합계다. 합계를 봐라.'
+    '목표는 벽에 붙은 종이가 아니라 이 표의 합계다. 합계를 봐라.',
+    '지금 이 글을 읽는 시간에 화재안전기준 한 조항은 외울 수 있었다.'
   ];
   function briefingTail(day) {
     var i = Math.abs(Math.round(Number(day) || 0)) % BRIEFING_TAILS.length;
@@ -2465,49 +2637,49 @@ window.STUDY_LOG_FALLBACK = {
     var avg = Math.round(s.avgMinutesUntil);
 
     if (s.isFuture) {
-      p.push(s.dateShort + '. 아직 오지 않은 날이다. 결산은커녕 출발도 안 했다.');
+      p.push(s.dateShort + '. 아직 오지 않은 날이다. 결산은커녕 출발도 안 했다. 미래를 걱정할 시간에 오늘 책을 펴라.');
       p.push('오늘(' + formatDateLabel(todayKey) + ')까지 누적 ' + dur(s.totalUntil) + ', 기록한 날 ' + s.recordedDaysUntil + '일 / 지난 ' + s.elapsedDays + '일.');
       if (s.remainingUntil > 0) {
         var need = Math.ceil(s.remainingUntil / Math.max(1, s.daysLeftFromDate));
         p.push('목표 ' + dur(s.goalMinutes) + '까지 ' + dur(s.remainingUntil) + ' 남았고, 이 날부터 ' + s.daysLeftFromDate + '일이 남는다. 하루 ' + dur(need) + '씩이면 계산은 맞는다. 그 계산을 몸으로 하는 놈이 몇이나 되겠냐만.');
       } else {
-        p.push('목표 ' + dur(s.goalMinutes) + '는 이미 ' + dur(s.overUntil) + ' 초과했다. 남은 날은 덤으로 채우는 칸이다.');
+        p.push('목표 ' + dur(s.goalMinutes) + '는 이미 ' + dur(s.overUntil) + ' 초과했다. 남은 날은 덤으로 채우는 칸이다. 그 덤도 안 채우는 게 지금까지의 너였다.');
       }
       p.push(briefingTail(s.day));
       return { kind: 'generated', title: title, asOf: dateKey, paragraphs: p, snapshot: s };
     }
 
     if (!s.hasRecord) {
-      p.push(s.dateShort + '. 기록 없다. 0분이 아니라 안 적은 날이다. 책을 안 폈는지, 폈는데 손으로 안 남겼는지는 이 글 보는 놈이 알아서 우기면 된다.');
-      p.push('이날까지 누적 ' + dur(s.totalUntil) + '. 지난 ' + s.elapsedDays + '일 중 ' + s.recordedDaysUntil + '일만 기록했다.');
+      p.push(s.dateShort + '. 기록 없다. 0분이 아니라 안 적은 날이다. 책을 안 폈는지, 폈는데 손으로 안 남겼는지는 본인이 우기면 된다. 결과는 어차피 같다.');
+      p.push('이날까지 누적 ' + dur(s.totalUntil) + '. 지난 ' + s.elapsedDays + '일 중 ' + s.recordedDaysUntil + '일만 기록했다. 나머지 날은 달력에서 공백으로 남았고, 그 공백이 지금 이 글을 쓰게 만든다.');
       if (s.recordedDaysUntil > 0) {
-        p.push('기록일 평균 ' + dur(avg) + '. 하루 빠진 자리는 다음 날 두 배로 메꾸는 수밖에 없다.');
+        p.push('기록일 평균 ' + dur(avg) + '. 하루 빠진 자리는 다음 날 두 배로 메꾸는 수밖에 없다. 안 메꾸면 그냥 구멍이다.');
       } else {
         p.push('이달 첫 기록도 아직 없다. 누적 0분짜리 달력은 벽지와 다를 게 없다.');
       }
       p.push('목표 ' + dur(s.goalMinutes) + ' 중 ' + dur(s.totalUntil) + ', 달성률 ' + s.achievedPctUntil + '%. ' +
-        (s.remainingUntil > 0 ? '남은 ' + dur(s.remainingUntil) + '.' : '초과분 ' + dur(s.overUntil) + '. 이걸 자랑이라고 들고 나올 생각은 마라.'));
+        (s.remainingUntil > 0 ? '남은 ' + dur(s.remainingUntil) + '. 이걸 자랑이라고 들고 나올 생각은 마라.' : '초과분 ' + dur(s.overUntil) + '. 그것도 자랑은 아니다.'));
       p.push(briefingTail(s.day));
       return { kind: 'generated', title: title, asOf: dateKey, paragraphs: p, snapshot: s };
     }
 
-    p.push(s.dateShort + ' ' + dur(s.minutes) + '. ' + s.weekday + '요일 하루치다.');
-    p.push('이날까지 누적 ' + dur(s.totalUntil) + ', 기록한 날 ' + s.recordedDaysUntil + '일. 기록일 평균 ' + dur(avg) + '.');
+    p.push(s.dateShort + ' ' + dur(s.minutes) + '. ' + s.weekday + '요일 하루치다. 이 시간으로 소방기술사 준비한다고 말할 거면 지금 책을 펴서 만회해라.');
+    p.push('이날까지 누적 ' + dur(s.totalUntil) + ', 기록한 날 ' + s.recordedDaysUntil + '일. 기록일 평균 ' + dur(avg) + '. 하루 평균을 끌어올리는 방법은 하나뿐이다. 오늘 더 앉는 것.');
     var diff = Math.round(s.minutes - s.avgMinutesUntil);
     p.push(diff === 0
-      ? '이 날은 평균과 정확히 같은 시간. 잘한 것도 못한 것도 아닌, 제자리 한 칸이다.'
-      : '이 날은 평균보다 ' + dur(Math.abs(diff)) + (diff > 0 ? ' 많다.' : ' 적다.') + (diff > 0 ? ' 이 정도면 그날은 앉긴 앉았다.' : ' 이걸로 위로받을 생각이면 접어라.'));
+      ? '이 날은 평균과 정확히 같은 시간. 잘한 것도 못한 것도 아닌 제자리 한 칸이다. 제자리에 서 있는 동안 남들은 지나간다.'
+      : '이 날은 평균보다 ' + dur(Math.abs(diff)) + (diff > 0 ? ' 많다.' : ' 적다.') + (diff > 0 ? ' 이 정도면 그날은 앉긴 앉았다. 다음 날 무너뜨리지 마라.' : ' 이게 그날 컨디션이라고? 컨디션은 핑계고 기록은 남는다.'));
     if (s.bestUntil) {
       p.push('이날까지 최고 기록은 ' + s.bestUntil.label + ' ' + dur(s.bestUntil.minutes) + '. ' +
-        (s.bestUntil.key === s.date ? '그게 바로 이 날이다.' : '이 날은 그 기록의 ' + (s.bestUntil.minutes > 0 ? Math.round(s.minutes / s.bestUntil.minutes * 100) : 0) + '% 수준.'));
+        (s.bestUntil.key === s.date ? '그게 바로 이 날이다. 하루 잘해서 최고가 되는 달이 얼마나 얇은 달인지 알겠냐.' : '이 날은 그 기록의 ' + (s.bestUntil.minutes > 0 ? Math.round(s.minutes / s.bestUntil.minutes * 100) : 0) + '% 수준. 최고 기록을 남의 일처럼 보고 있냐.'));
     }
     if (s.streakCurrentUntil > 1) {
-      p.push('연속 ' + s.streakCurrentUntil + '일(' + formatDateLabel(s.streakStartUntil) + '~' + formatDateLabel(s.streakEndUntil) + ')이다. 끊기면 다시 1일부터다.');
+      p.push('연속 ' + s.streakCurrentUntil + '일(' + formatDateLabel(s.streakStartUntil) + '~' + formatDateLabel(s.streakEndUntil) + ')이다. 끊기면 다시 1일부터다. 숫자가 길어지는 것과 실력이 느는 건 별개다.');
     } else {
       p.push('연속 기록은 이 날 1일. 여기서 또 비면 다음 날도 1일이다.');
     }
     p.push('목표 ' + dur(s.goalMinutes) + ' 중 ' + dur(s.totalUntil) + ', 달성률 ' + s.achievedPctUntil + '%. ' +
-      (s.remainingUntil > 0 ? '남은 ' + dur(s.remainingUntil) + ', 남은 날 ' + s.daysLeftFromDate + '일.' : '남은 건 없다. 초과 ' + dur(s.overUntil) + '.'));
+      (s.remainingUntil > 0 ? '남은 ' + dur(s.remainingUntil) + ', 남은 날 ' + s.daysLeftFromDate + '일. 하루 ' + dur(Math.ceil(s.remainingUntil / Math.max(1, s.daysLeftFromDate))) + '씩 채우면 계산은 맞는다. 계산 맞추는 데 인생 쓰는 사람이 제일 많다.' : '남은 건 없다. 초과 ' + dur(s.overUntil) + '. 이걸 자랑이라고 들고 나올 생각은 마라.'));
     p.push(briefingTail(s.day));
     return { kind: 'generated', title: title, asOf: dateKey, paragraphs: p, snapshot: s };
   }
@@ -2939,6 +3111,11 @@ window.STUDY_LOG_FALLBACK = {
     computeStreaksFromKeys: computeStreaksFromKeys,
     computeStreaks: computeStreaks,
     computeStats: computeStats,
+    GOAL_STEP_MINUTES: GOAL_STEP_MINUTES,
+    GOAL_GROWTH_RATE: GOAL_GROWTH_RATE,
+    recentPace: recentPace,
+    roundGoalStep: roundGoalStep,
+    goalPlan: goalPlan,
     calendarWeeks: calendarWeeks,
     briefingsMap: briefingsMap,
     snapshotUntil: snapshotUntil,
@@ -4141,6 +4318,93 @@ window.STUDY_LOG_FALLBACK = {
       text += ' — 신기록까지 ' + (s.longest - s.current + 1) + '일 남았습니다.';
     }
     $('streakRecord').textContent = text;
+
+    renderGoalPlan(Core.goalPlan(state.data, state.monthKey, state.today));
+  }
+
+  /** 목표 페이스 분석 · 자동 추천 목표 렌더 */
+  function renderGoalPlan(plan) {
+    if (!plan) { return; }
+    var dur = Core.formatDuration;
+    var round = Math.round;
+
+    var trend = $('goalTrend');
+    if (trend) {
+      var trendText;
+      if (plan.isPast) {
+        trendText = plan.label + ' 목표 ' + dur(plan.goalMinutes) + ' · 이미 끝난 달';
+      } else if (plan.goalDeltaMinutes > 0) {
+        trendText = plan.label + ' 목표 ' + dur(plan.goalMinutes) + ' · 지난 목표 ' + dur(plan.previousGoalMinutes) +
+          '보다 +' + dur(plan.goalDeltaMinutes) + ' 올려 잡았어요';
+      } else if (plan.goalDeltaMinutes < 0) {
+        trendText = plan.label + ' 목표 ' + dur(plan.goalMinutes) + ' · 지난 목표 ' + dur(plan.previousGoalMinutes) +
+          '보다 ' + dur(-plan.goalDeltaMinutes) + ' 낮아요';
+      } else {
+        trendText = plan.label + ' 목표 ' + dur(plan.goalMinutes) + ' · 지난 목표와 같은 수준';
+      }
+      trend.textContent = trendText;
+    }
+
+    var week = $('goalPaceWeek');
+    if (week) {
+      week.textContent = plan.recent.totalMinutes > 0
+        ? '하루 ' + dur(round(plan.recent.perDayMinutes))
+        : '기록 없음';
+    }
+    var avgEl = $('goalPaceAvg');
+    if (avgEl) {
+      avgEl.textContent = plan.recordedDaysAll > 0
+        ? '하루 ' + dur(round(plan.recordDayAvgMinutes))
+        : '기록 없음';
+    }
+    var recEl = $('goalRecommend');
+    if (recEl) {
+      recEl.textContent = plan.recommendedMinutes > 0 ? dur(plan.recommendedMinutes) : '—';
+      recEl.className = 'goal-plan__value' + (plan.recommendationDiffMinutes > 0 ? ' goal-plan__value--up' : '');
+    }
+
+    var why = $('goalWhy');
+    if (why) {
+      var growPct = Math.round(plan.growthRate * 100);
+      var recentNote = plan.recent.totalMinutes > 0
+        ? '최근 7일 중 ' + plan.recent.recordedDays + '일 기록 · '
+        : '';
+      var pace = '지금 페이스(하루 ' + dur(round(plan.basePerDayMinutes)) + ') +' + growPct + '%인 하루 ' + dur(round(plan.grownPerDayMinutes));
+      var head = '';
+      if (plan.isPast) {
+        why.textContent = '';
+      } else if (plan.isCurrent) {
+        head = recentNote + '지금까지 ' + dur(plan.totalMinutes) + '. 남은 ' + plan.daysLeft + '일을 ' + pace + '으로 채우면 ' +
+          dur(round(plan.projectedMinutes)) + ' → 5시간 단위로 ' + dur(plan.recommendedMinutes) + '까지 가능해요.';
+      } else {
+        head = recentNote + pace + '으로 ' + plan.days + '일을 채우면 ' + dur(round(plan.projectedMinutes)) +
+          ' → 5시간 단위로 ' + dur(plan.recommendedMinutes) + '을 추천합니다.';
+      }
+      if (head && plan.recommendationDiffMinutes > 0) {
+        head += ' 지금 목표보다 ' + dur(plan.recommendationDiffMinutes) + ' 높은 수치예요.';
+      }
+      why.textContent = head;
+    }
+
+    var applyBtn = $('applyGoal');
+    if (applyBtn) {
+      var canApply = !plan.isPast && plan.recommendedMinutes > plan.goalMinutes;
+      applyBtn.hidden = !canApply;
+      applyBtn.textContent = '추천 ' + dur(plan.recommendedMinutes) + ' 적용';
+    }
+
+    var nextEl = $('goalNext');
+    if (nextEl) {
+      var nextPlan = plan.isCurrent ? Core.goalPlan(state.data, Core.shiftMonth(plan.monthKey, 1), state.today) : null;
+      if (nextPlan) {
+        var perDay = Math.ceil(nextPlan.goalMinutes / nextPlan.days);
+        nextEl.textContent = '다음 달 ' + nextPlan.label + ' 목표는 ' + dur(nextPlan.goalMinutes) +
+          (nextPlan.goalDeltaMinutes > 0 ? ' — 이번 달보다 +' + dur(nextPlan.goalDeltaMinutes) : '') +
+          ', 하루 ' + dur(perDay) + '씩이면 채웁니다.';
+      } else {
+        nextEl.textContent = '';
+      }
+    }
   }
 
   /* ---------------- 렌더: 날짜별 브리핑 ---------------- */
@@ -4490,6 +4754,14 @@ window.STUDY_LOG_FALLBACK = {
       scheduleSync();
       applyAll();
       showToast('목표를 기본값(50시간)으로 되돌렸어요');
+    });
+
+    $('applyGoal').addEventListener('click', function () {
+      var plan = Core.goalPlan(state.data, state.monthKey, state.today);
+      if (!plan || plan.isPast || plan.recommendedMinutes <= plan.goalMinutes) { return; }
+      setGoal(state.monthKey, plan.recommendedMinutes);
+      applyAll();
+      showToast(plan.label + ' 목표를 ' + Core.formatDuration(plan.recommendedMinutes) + '으로 올렸어요');
     });
 
     $('resetAll').addEventListener('click', function () {

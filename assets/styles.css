@@ -899,6 +899,56 @@ code {
   line-height: 1.55;
 }
 
+/* 목표 페이스 분석 · 자동 추천 */
+.goal-trend {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.goal-plan {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.goal-plan__item {
+  display: grid;
+  gap: 2px;
+  background: linear-gradient(170deg, #F7F3FB 0%, #EFE8F7 100%);
+  border: 1px solid #E4D9F0;
+  border-radius: 14px;
+  padding: 9px 11px;
+  box-shadow: inset 0 1px 0 #FFF;
+}
+.goal-plan__label { font-size: 10.5px; color: var(--muted); }
+.goal-plan__value {
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+  color: var(--espresso);
+}
+.goal-plan__value--up { color: #B05A3C; }
+.goal-apply { justify-self: start; }
+.goal-why {
+  margin: 0;
+  font-size: 12px;
+  color: #5C4A3C;
+  line-height: 1.6;
+}
+.goal-why:empty { display: none; }
+.goal-next {
+  margin: 0;
+  font-size: 12px;
+  color: #5A4A76;
+  background: linear-gradient(170deg, #F7F3FC 0%, #EFE9F8 100%);
+  border: 1px solid #DFD6EE;
+  border-radius: 14px;
+  padding: 10px 12px;
+  line-height: 1.55;
+}
+.goal-next:empty { display: none; }
+
 /* ---------------- 브리핑 ---------------- */
 
 .briefing {
@@ -1355,6 +1405,7 @@ code {
   .day__num { font-size: 13px; }
   .day__time { font-size: 10.5px; }
   .goal-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .goal-plan { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .day-detail { padding: 15px; }
   .day-detail__form { justify-items: start; }
   .field--tiny { width: 68px; }
@@ -1382,6 +1433,12 @@ code {
   .briefing__body p { font-size: 14px; }
   .badge-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
   .badge__name { font-size: 13px; }
+}
+
+@media (max-width: 560px) {
+  .goal-plan { grid-template-columns: 1fr; gap: 6px; }
+  .goal-plan__item { grid-template-columns: 1fr auto; align-items: center; gap: 10px; }
+  .goal-plan__value { text-align: right; }
 }
 
 @media (max-width: 380px) {

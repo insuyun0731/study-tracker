@@ -691,6 +691,93 @@
       text += ' — 신기록까지 ' + (s.longest - s.current + 1) + '일 남았습니다.';
     }
     $('streakRecord').textContent = text;
+
+    renderGoalPlan(Core.goalPlan(state.data, state.monthKey, state.today));
+  }
+
+  /** 목표 페이스 분석 · 자동 추천 목표 렌더 */
+  function renderGoalPlan(plan) {
+    if (!plan) { return; }
+    var dur = Core.formatDuration;
+    var round = Math.round;
+
+    var trend = $('goalTrend');
+    if (trend) {
+      var trendText;
+      if (plan.isPast) {
+        trendText = plan.label + ' 목표 ' + dur(plan.goalMinutes) + ' · 이미 끝난 달';
+      } else if (plan.goalDeltaMinutes > 0) {
+        trendText = plan.label + ' 목표 ' + dur(plan.goalMinutes) + ' · 지난 목표 ' + dur(plan.previousGoalMinutes) +
+          '보다 +' + dur(plan.goalDeltaMinutes) + ' 올려 잡았어요';
+      } else if (plan.goalDeltaMinutes < 0) {
+        trendText = plan.label + ' 목표 ' + dur(plan.goalMinutes) + ' · 지난 목표 ' + dur(plan.previousGoalMinutes) +
+          '보다 ' + dur(-plan.goalDeltaMinutes) + ' 낮아요';
+      } else {
+        trendText = plan.label + ' 목표 ' + dur(plan.goalMinutes) + ' · 지난 목표와 같은 수준';
+      }
+      trend.textContent = trendText;
+    }
+
+    var week = $('goalPaceWeek');
+    if (week) {
+      week.textContent = plan.recent.totalMinutes > 0
+        ? '하루 ' + dur(round(plan.recent.perDayMinutes))
+        : '기록 없음';
+    }
+    var avgEl = $('goalPaceAvg');
+    if (avgEl) {
+      avgEl.textContent = plan.recordedDaysAll > 0
+        ? '하루 ' + dur(round(plan.recordDayAvgMinutes))
+        : '기록 없음';
+    }
+    var recEl = $('goalRecommend');
+    if (recEl) {
+      recEl.textContent = plan.recommendedMinutes > 0 ? dur(plan.recommendedMinutes) : '—';
+      recEl.className = 'goal-plan__value' + (plan.recommendationDiffMinutes > 0 ? ' goal-plan__value--up' : '');
+    }
+
+    var why = $('goalWhy');
+    if (why) {
+      var growPct = Math.round(plan.growthRate * 100);
+      var recentNote = plan.recent.totalMinutes > 0
+        ? '최근 7일 중 ' + plan.recent.recordedDays + '일 기록 · '
+        : '';
+      var pace = '지금 페이스(하루 ' + dur(round(plan.basePerDayMinutes)) + ') +' + growPct + '%인 하루 ' + dur(round(plan.grownPerDayMinutes));
+      var head = '';
+      if (plan.isPast) {
+        why.textContent = '';
+      } else if (plan.isCurrent) {
+        head = recentNote + '지금까지 ' + dur(plan.totalMinutes) + '. 남은 ' + plan.daysLeft + '일을 ' + pace + '으로 채우면 ' +
+          dur(round(plan.projectedMinutes)) + ' → 5시간 단위로 ' + dur(plan.recommendedMinutes) + '까지 가능해요.';
+      } else {
+        head = recentNote + pace + '으로 ' + plan.days + '일을 채우면 ' + dur(round(plan.projectedMinutes)) +
+          ' → 5시간 단위로 ' + dur(plan.recommendedMinutes) + '을 추천합니다.';
+      }
+      if (head && plan.recommendationDiffMinutes > 0) {
+        head += ' 지금 목표보다 ' + dur(plan.recommendationDiffMinutes) + ' 높은 수치예요.';
+      }
+      why.textContent = head;
+    }
+
+    var applyBtn = $('applyGoal');
+    if (applyBtn) {
+      var canApply = !plan.isPast && plan.recommendedMinutes > plan.goalMinutes;
+      applyBtn.hidden = !canApply;
+      applyBtn.textContent = '추천 ' + dur(plan.recommendedMinutes) + ' 적용';
+    }
+
+    var nextEl = $('goalNext');
+    if (nextEl) {
+      var nextPlan = plan.isCurrent ? Core.goalPlan(state.data, Core.shiftMonth(plan.monthKey, 1), state.today) : null;
+      if (nextPlan) {
+        var perDay = Math.ceil(nextPlan.goalMinutes / nextPlan.days);
+        nextEl.textContent = '다음 달 ' + nextPlan.label + ' 목표는 ' + dur(nextPlan.goalMinutes) +
+          (nextPlan.goalDeltaMinutes > 0 ? ' — 이번 달보다 +' + dur(nextPlan.goalDeltaMinutes) : '') +
+          ', 하루 ' + dur(perDay) + '씩이면 채웁니다.';
+      } else {
+        nextEl.textContent = '';
+      }
+    }
   }
 
   /* ---------------- 렌더: 날짜별 브리핑 ---------------- */
@@ -1040,6 +1127,14 @@
       scheduleSync();
       applyAll();
       showToast('목표를 기본값(50시간)으로 되돌렸어요');
+    });
+
+    $('applyGoal').addEventListener('click', function () {
+      var plan = Core.goalPlan(state.data, state.monthKey, state.today);
+      if (!plan || plan.isPast || plan.recommendedMinutes <= plan.goalMinutes) { return; }
+      setGoal(state.monthKey, plan.recommendedMinutes);
+      applyAll();
+      showToast(plan.label + ' 목표를 ' + Core.formatDuration(plan.recommendedMinutes) + '으로 올렸어요');
     });
 
     $('resetAll').addEventListener('click', function () {

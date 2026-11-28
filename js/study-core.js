@@ -326,6 +326,98 @@
     };
   }
 
+  /* ---------- 목표 페이스 분석 · 자동 추천 ---------- */
+
+  var GOAL_STEP_MINUTES = 300;   // 추천 목표는 5시간 단위로 반올림
+  var GOAL_GROWTH_RATE = 0.2;    // 지금 페이스보다 20% 더
+
+  /** 최근 days일(오늘 포함) 합계·하루 평균. 기록 없는 날도 분모에 넣는다(실제 하루 평균). */
+  function recentPace(data, todayKey, days) {
+    var n = Math.max(1, Math.round(Number(days) || 7));
+    var anchor = (todayKey && parseKey(todayKey)) ? todayKey : latestRecordedDate(data);
+    var total = 0, recorded = 0;
+    if (anchor) {
+      for (var i = n - 1; i >= 0; i--) {
+        var m = minutesOn(data, addDays(anchor, -i));
+        total += m;
+        if (m > 0) { recorded += 1; }
+      }
+    }
+    return {
+      days: n,
+      from: anchor ? addDays(anchor, -(n - 1)) : null,
+      to: anchor,
+      totalMinutes: total,
+      recordedDays: recorded,
+      perDayMinutes: total / n,
+      perRecordedDayMinutes: recorded ? total / recorded : 0
+    };
+  }
+
+  /** 추천 목표를 5시간 단위로 반올림한다(최소 5시간). */
+  function roundGoalStep(minutes) {
+    var m = Math.max(0, Number(minutes) || 0);
+    if (!m) { return 0; }
+    return Math.max(GOAL_STEP_MINUTES, Math.round(m / GOAL_STEP_MINUTES) * GOAL_STEP_MINUTES);
+  }
+
+  /**
+   * 목표 페이스 분석 + 자동 추천 목표(점진 상향). 숫자만 계산하고 문장은 화면이 만든다.
+   *  - basePerDay: 기록일 평균과 최근 7일 하루 평균 중 큰 쪽 = '지금 페이스'
+   *  - 추천 = 지금 페이스 × 1.2 × 그 달 일수 (진행 중인 달은 '지금까지 누적 + 남은 날'로 계산)
+   *  - 5시간 단위 반올림, 지난달 목표·이번 달 목표보다 낮추지 않는다(목표는 내려가지 않는다)
+   */
+  function goalPlan(data, monthKey, todayKey) {
+    var info = monthInfo(monthKey);
+    if (!info) { return null; }
+    var month = computeStats(data, monthKey, todayKey);
+    var todayMonth = todayKey ? monthKeyOf(todayKey) : null;
+    var isCurrent = !!todayMonth && monthKey === todayMonth;
+    var isPast = !!todayMonth && monthKey < todayMonth;
+    var isFuture = !isPast && !isCurrent;
+
+    var keys = recordedKeys(data), recordTotal = 0;
+    for (var i = 0; i < keys.length; i++) { recordTotal += minutesOn(data, keys[i]); }
+    var recordDayAvg = keys.length ? recordTotal / keys.length : 0;
+    var recent = recentPace(data, todayKey, 7);
+    var basePerDay = Math.max(recordDayAvg, recent.perDayMinutes);
+    var grownPerDay = basePerDay * (1 + GOAL_GROWTH_RATE);
+    var projected;
+    if (isCurrent) { projected = month.totalMinutes + month.daysLeft * grownPerDay; }
+    else if (isFuture) { projected = grownPerDay * info.days; }
+    else { projected = month.totalMinutes; }
+
+    var previousGoal = goalFor(data, monthKeyOf(addDays(keyOf(info.y, info.m, 1), -1)));
+    var recommended = roundGoalStep(projected);
+    if (!isPast) { recommended = Math.max(recommended, previousGoal, month.goalMinutes); }
+
+    return {
+      monthKey: monthKey,
+      label: formatMonthLabel(monthKey),
+      days: info.days,
+      isCurrent: isCurrent,
+      isFuture: isFuture,
+      isPast: isPast,
+      goalMinutes: month.goalMinutes,
+      previousGoalMinutes: previousGoal,
+      goalDeltaMinutes: month.goalMinutes - previousGoal,
+      totalMinutes: month.totalMinutes,
+      remainingMinutes: month.remainingMinutes,
+      daysLeft: month.daysLeft,
+      recordedDays: month.recordedDays,
+      recordedDaysAll: keys.length,
+      recordDayAvgMinutes: recordDayAvg,
+      recent: recent,
+      basePerDayMinutes: basePerDay,
+      grownPerDayMinutes: grownPerDay,
+      projectedMinutes: projected,
+      recommendedMinutes: recommended,
+      recommendationDiffMinutes: recommended - month.goalMinutes,
+      growthRate: GOAL_GROWTH_RATE,
+      stepMinutes: GOAL_STEP_MINUTES
+    };
+  }
+
   /* ---------- 달력 ---------- */
 
   /** 일요일 시작 7열 그리드. 기록 없는 칸은 minutes: null (0분과 구분) */
@@ -420,13 +512,15 @@
   }
 
   var BRIEFING_TAILS = [
-    '요약: 이 날 하루로 달이 바뀌지 않는다. 이런 날이 여섯 번 모이면 달이 끝난다.',
-    '정리: 달력에 색칠하는 재미로 앉아 있는 거면 차라리 낮잠을 자라. 책은 펴야 한다.',
+    '정리: 달력에 색칠하는 재미로 앉아 있으면 차라리 낮잠을 자라. 책은 펴야 한다.',
     '기록은 거짓말을 안 한다. 손으로 안 남긴 시간은 공부가 아니라 앉아 있던 시간이다.',
     '다음 날 몫까지 미루지 마라. 미룬 건 결국 이 글에 숫자로 남는다.',
-    '이 글 쓰는 사람은 네 편이 아니다. 숫자만 본다. 숫자를 늘려라.',
+    '이 글 쓰는 놈은 네 편이 아니다. 숫자만 본다. 숫자를 늘려라.',
+    '소방기술사 시험장에는 달력 안 가져간다. 거기서 꺼낼 수 있는 건 외운 것뿐이다.',
+    '변명은 지금 해도 된다. 대신 시험장에서도 똑같이 해 봐라.',
     '오늘 하나 더 앉으면 내일 이 문장이 조금 덜 창피해진다. 그게 전부다.',
-    '목표는 벽에 붙은 종이가 아니라 이 표의 합계다. 합계를 봐라.'
+    '목표는 벽에 붙은 종이가 아니라 이 표의 합계다. 합계를 봐라.',
+    '지금 이 글을 읽는 시간에 화재안전기준 한 조항은 외울 수 있었다.'
   ];
   function briefingTail(day) {
     var i = Math.abs(Math.round(Number(day) || 0)) % BRIEFING_TAILS.length;
@@ -443,49 +537,49 @@
     var avg = Math.round(s.avgMinutesUntil);
 
     if (s.isFuture) {
-      p.push(s.dateShort + '. 아직 오지 않은 날이다. 결산은커녕 출발도 안 했다.');
+      p.push(s.dateShort + '. 아직 오지 않은 날이다. 결산은커녕 출발도 안 했다. 미래를 걱정할 시간에 오늘 책을 펴라.');
       p.push('오늘(' + formatDateLabel(todayKey) + ')까지 누적 ' + dur(s.totalUntil) + ', 기록한 날 ' + s.recordedDaysUntil + '일 / 지난 ' + s.elapsedDays + '일.');
       if (s.remainingUntil > 0) {
         var need = Math.ceil(s.remainingUntil / Math.max(1, s.daysLeftFromDate));
         p.push('목표 ' + dur(s.goalMinutes) + '까지 ' + dur(s.remainingUntil) + ' 남았고, 이 날부터 ' + s.daysLeftFromDate + '일이 남는다. 하루 ' + dur(need) + '씩이면 계산은 맞는다. 그 계산을 몸으로 하는 놈이 몇이나 되겠냐만.');
       } else {
-        p.push('목표 ' + dur(s.goalMinutes) + '는 이미 ' + dur(s.overUntil) + ' 초과했다. 남은 날은 덤으로 채우는 칸이다.');
+        p.push('목표 ' + dur(s.goalMinutes) + '는 이미 ' + dur(s.overUntil) + ' 초과했다. 남은 날은 덤으로 채우는 칸이다. 그 덤도 안 채우는 게 지금까지의 너였다.');
       }
       p.push(briefingTail(s.day));
       return { kind: 'generated', title: title, asOf: dateKey, paragraphs: p, snapshot: s };
     }
 
     if (!s.hasRecord) {
-      p.push(s.dateShort + '. 기록 없다. 0분이 아니라 안 적은 날이다. 책을 안 폈는지, 폈는데 손으로 안 남겼는지는 이 글 보는 놈이 알아서 우기면 된다.');
-      p.push('이날까지 누적 ' + dur(s.totalUntil) + '. 지난 ' + s.elapsedDays + '일 중 ' + s.recordedDaysUntil + '일만 기록했다.');
+      p.push(s.dateShort + '. 기록 없다. 0분이 아니라 안 적은 날이다. 책을 안 폈는지, 폈는데 손으로 안 남겼는지는 본인이 우기면 된다. 결과는 어차피 같다.');
+      p.push('이날까지 누적 ' + dur(s.totalUntil) + '. 지난 ' + s.elapsedDays + '일 중 ' + s.recordedDaysUntil + '일만 기록했다. 나머지 날은 달력에서 공백으로 남았고, 그 공백이 지금 이 글을 쓰게 만든다.');
       if (s.recordedDaysUntil > 0) {
-        p.push('기록일 평균 ' + dur(avg) + '. 하루 빠진 자리는 다음 날 두 배로 메꾸는 수밖에 없다.');
+        p.push('기록일 평균 ' + dur(avg) + '. 하루 빠진 자리는 다음 날 두 배로 메꾸는 수밖에 없다. 안 메꾸면 그냥 구멍이다.');
       } else {
         p.push('이달 첫 기록도 아직 없다. 누적 0분짜리 달력은 벽지와 다를 게 없다.');
       }
       p.push('목표 ' + dur(s.goalMinutes) + ' 중 ' + dur(s.totalUntil) + ', 달성률 ' + s.achievedPctUntil + '%. ' +
-        (s.remainingUntil > 0 ? '남은 ' + dur(s.remainingUntil) + '.' : '초과분 ' + dur(s.overUntil) + '. 이걸 자랑이라고 들고 나올 생각은 마라.'));
+        (s.remainingUntil > 0 ? '남은 ' + dur(s.remainingUntil) + '. 이걸 자랑이라고 들고 나올 생각은 마라.' : '초과분 ' + dur(s.overUntil) + '. 그것도 자랑은 아니다.'));
       p.push(briefingTail(s.day));
       return { kind: 'generated', title: title, asOf: dateKey, paragraphs: p, snapshot: s };
     }
 
-    p.push(s.dateShort + ' ' + dur(s.minutes) + '. ' + s.weekday + '요일 하루치다.');
-    p.push('이날까지 누적 ' + dur(s.totalUntil) + ', 기록한 날 ' + s.recordedDaysUntil + '일. 기록일 평균 ' + dur(avg) + '.');
+    p.push(s.dateShort + ' ' + dur(s.minutes) + '. ' + s.weekday + '요일 하루치다. 이 시간으로 소방기술사 준비한다고 말할 거면 지금 책을 펴서 만회해라.');
+    p.push('이날까지 누적 ' + dur(s.totalUntil) + ', 기록한 날 ' + s.recordedDaysUntil + '일. 기록일 평균 ' + dur(avg) + '. 하루 평균을 끌어올리는 방법은 하나뿐이다. 오늘 더 앉는 것.');
     var diff = Math.round(s.minutes - s.avgMinutesUntil);
     p.push(diff === 0
-      ? '이 날은 평균과 정확히 같은 시간. 잘한 것도 못한 것도 아닌, 제자리 한 칸이다.'
-      : '이 날은 평균보다 ' + dur(Math.abs(diff)) + (diff > 0 ? ' 많다.' : ' 적다.') + (diff > 0 ? ' 이 정도면 그날은 앉긴 앉았다.' : ' 이걸로 위로받을 생각이면 접어라.'));
+      ? '이 날은 평균과 정확히 같은 시간. 잘한 것도 못한 것도 아닌 제자리 한 칸이다. 제자리에 서 있는 동안 남들은 지나간다.'
+      : '이 날은 평균보다 ' + dur(Math.abs(diff)) + (diff > 0 ? ' 많다.' : ' 적다.') + (diff > 0 ? ' 이 정도면 그날은 앉긴 앉았다. 다음 날 무너뜨리지 마라.' : ' 이게 그날 컨디션이라고? 컨디션은 핑계고 기록은 남는다.'));
     if (s.bestUntil) {
       p.push('이날까지 최고 기록은 ' + s.bestUntil.label + ' ' + dur(s.bestUntil.minutes) + '. ' +
-        (s.bestUntil.key === s.date ? '그게 바로 이 날이다.' : '이 날은 그 기록의 ' + (s.bestUntil.minutes > 0 ? Math.round(s.minutes / s.bestUntil.minutes * 100) : 0) + '% 수준.'));
+        (s.bestUntil.key === s.date ? '그게 바로 이 날이다. 하루 잘해서 최고가 되는 달이 얼마나 얇은 달인지 알겠냐.' : '이 날은 그 기록의 ' + (s.bestUntil.minutes > 0 ? Math.round(s.minutes / s.bestUntil.minutes * 100) : 0) + '% 수준. 최고 기록을 남의 일처럼 보고 있냐.'));
     }
     if (s.streakCurrentUntil > 1) {
-      p.push('연속 ' + s.streakCurrentUntil + '일(' + formatDateLabel(s.streakStartUntil) + '~' + formatDateLabel(s.streakEndUntil) + ')이다. 끊기면 다시 1일부터다.');
+      p.push('연속 ' + s.streakCurrentUntil + '일(' + formatDateLabel(s.streakStartUntil) + '~' + formatDateLabel(s.streakEndUntil) + ')이다. 끊기면 다시 1일부터다. 숫자가 길어지는 것과 실력이 느는 건 별개다.');
     } else {
       p.push('연속 기록은 이 날 1일. 여기서 또 비면 다음 날도 1일이다.');
     }
     p.push('목표 ' + dur(s.goalMinutes) + ' 중 ' + dur(s.totalUntil) + ', 달성률 ' + s.achievedPctUntil + '%. ' +
-      (s.remainingUntil > 0 ? '남은 ' + dur(s.remainingUntil) + ', 남은 날 ' + s.daysLeftFromDate + '일.' : '남은 건 없다. 초과 ' + dur(s.overUntil) + '.'));
+      (s.remainingUntil > 0 ? '남은 ' + dur(s.remainingUntil) + ', 남은 날 ' + s.daysLeftFromDate + '일. 하루 ' + dur(Math.ceil(s.remainingUntil / Math.max(1, s.daysLeftFromDate))) + '씩 채우면 계산은 맞는다. 계산 맞추는 데 인생 쓰는 사람이 제일 많다.' : '남은 건 없다. 초과 ' + dur(s.overUntil) + '. 이걸 자랑이라고 들고 나올 생각은 마라.'));
     p.push(briefingTail(s.day));
     return { kind: 'generated', title: title, asOf: dateKey, paragraphs: p, snapshot: s };
   }
@@ -917,6 +1011,11 @@
     computeStreaksFromKeys: computeStreaksFromKeys,
     computeStreaks: computeStreaks,
     computeStats: computeStats,
+    GOAL_STEP_MINUTES: GOAL_STEP_MINUTES,
+    GOAL_GROWTH_RATE: GOAL_GROWTH_RATE,
+    recentPace: recentPace,
+    roundGoalStep: roundGoalStep,
+    goalPlan: goalPlan,
     calendarWeeks: calendarWeeks,
     briefingsMap: briefingsMap,
     snapshotUntil: snapshotUntil,

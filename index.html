@@ -236,7 +236,7 @@
     <section class="card" aria-labelledby="goalTitle">
       <div class="card__head">
         <h2 id="goalTitle"><span class="card__dot card__dot--lavender" aria-hidden="true"></span>목표 관리</h2>
-        <p class="card__hint">목표는 이 브라우저와 동기화된 기기에 저장됩니다 (원본 JSON은 그대로)</p>
+        <p class="card__hint">기록을 분석해 목표를 조금씩 올립니다 · 추천 목표는 원클릭 적용</p>
       </div>
 
       <div class="goal-panel">
@@ -250,6 +250,8 @@
           <button type="button" class="btn btn--ghost" id="resetGoal">기본 50시간</button>
         </div>
 
+        <p class="goal-trend" id="goalTrend">—</p>
+
         <div class="progress progress--goal" id="goalProgress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="목표 달성률">
           <span class="progress__fill" id="goalProgressFill"></span>
         </div>
@@ -260,6 +262,25 @@
           <div><dt>남은 날</dt><dd id="goalDays">—</dd></div>
           <div><dt>하루 필요</dt><dd id="goalPerDay">—</dd></div>
         </dl>
+
+        <div class="goal-plan">
+          <div class="goal-plan__item">
+            <span class="goal-plan__label">최근 7일 페이스</span>
+            <strong class="goal-plan__value" id="goalPaceWeek">—</strong>
+          </div>
+          <div class="goal-plan__item">
+            <span class="goal-plan__label">기록일 평균</span>
+            <strong class="goal-plan__value" id="goalPaceAvg">—</strong>
+          </div>
+          <div class="goal-plan__item">
+            <span class="goal-plan__label">분석 추천 목표</span>
+            <strong class="goal-plan__value" id="goalRecommend">—</strong>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn--ghost btn--sm goal-apply" id="applyGoal" hidden>추천 목표 적용</button>
+        <p class="goal-why" id="goalWhy"></p>
+        <p class="goal-next" id="goalNext"></p>
 
         <p class="streak-record" id="streakRecord"></p>
       </div>

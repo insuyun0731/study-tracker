@@ -72,7 +72,9 @@ check("모든 날짜가 2026-11", all(k.startswith("2026-11-") for k in days), s
 check("모든 기록이 1분 이상 정수", all(isinstance(v.get("minutes"), int) and v["minutes"] > 0 for v in days.values()))
 py_total = sum(v["minutes"] for v in days.values())
 check("파이썬 합계 3004분", py_total == 3004, py_total)
-check("monthlyGoals 2026-11 = 3000", DATA["monthlyGoals"].get("2026-11") == 3000, DATA["monthlyGoals"])
+check("monthlyGoals 2026-11 = 3600분(60시간)", DATA["monthlyGoals"].get("2026-11") == 3600, DATA["monthlyGoals"])
+check("monthlyGoals 2026-12 = 5100분(85시간)", DATA["monthlyGoals"].get("2026-12") == 5100, DATA["monthlyGoals"])
+check("updatedAt = 2026-11-28", DATA.get("updatedAt") == "2026-11-28", DATA.get("updatedAt"))
 check("briefing 문단 5개 이상", isinstance(DATA["briefing"].get("paragraphs"), list) and len(DATA["briefing"]["paragraphs"]) >= 5)
 check("briefingsByDate 21일치(기록일 전부)", isinstance(DATA.get("briefingsByDate"), dict) and set(DATA["briefingsByDate"]) == set(days), len(DATA.get("briefingsByDate") or {}))
 
@@ -97,10 +99,11 @@ check("최장 연속 10일", stats["streak"]["longest"] == 10, stats["streak"]["
 
 # ---------------------------------------------------------------- 3. 나머지 지표
 section("3. 목표·남은 목표 지표")
-check("목표 3000분(50시간)", stats["goalMinutes"] == 3000, stats["goalMinutes"])
-check("달성률 100.1%", stats["achievedPct"] == 100.1, stats["achievedPct"])
-check("남은 목표 0분", stats["remainingMinutes"] == 0, stats["remainingMinutes"])
-check("초과 4분", stats["overMinutes"] == 4, stats["overMinutes"])
+check("목표 3600분(60시간)", stats["goalMinutes"] == 3600, stats["goalMinutes"])
+check("달성률 83.4%", stats["achievedPct"] == 83.4, stats["achievedPct"])
+check("남은 목표 596분", stats["remainingMinutes"] == 596, stats["remainingMinutes"])
+check("초과 0분", stats["overMinutes"] == 0, stats["overMinutes"])
+check("하루 필요 199분(3시간 19분)", stats["neededPerDay"] == 199 and js("StudyCore.formatDuration(199)") == "3시간 19분", stats["neededPerDay"])
 check("11/28 기준 남은 날 3일(28~30)", stats["daysLeft"] == 3, stats["daysLeft"])
 check("빈 날 9일(11/1,4,5,7,10,17,28,29,30)", len(stats["emptyDays"]) == 9, stats["emptyDays"])
 
@@ -134,6 +137,44 @@ check("스톱워치 분 변환 59999ms → 0분", js("StudyCore.stopwatchMinutes
 check("스톱워치 분 변환 60000ms → 1분", js("StudyCore.stopwatchMinutes(60000)") == 1)
 check("스톱워치 분 변환 3723000ms → 62분", js("StudyCore.stopwatchMinutes(3723000)") == 62)
 check("스톱워치 분 변환 음수/NaN → 0", js("StudyCore.stopwatchMinutes(-5)") == 0 and js("StudyCore.stopwatchMinutes(NaN)") == 0)
+
+# ---------------------------------------------------------------- 3-C. 목표 페이스 분석 · 자동 추천
+section("3-C. 목표 페이스 분석 · 자동 추천 목표")
+nov_plan = js_json("StudyCore.goalPlan(LOG, '2026-11', '2026-11-28')")
+check("11월 plan: 진행 중인 달", nov_plan["isCurrent"] is True and nov_plan["isPast"] is False)
+check("11월 plan: 목표 3600분 · 지난 목표 3000분", nov_plan["goalMinutes"] == 3600 and nov_plan["previousGoalMinutes"] == 3000,
+      (nov_plan["goalMinutes"], nov_plan["previousGoalMinutes"]))
+check("11월 plan: 목표 상향폭 +600분(10시간)", nov_plan["goalDeltaMinutes"] == 600 and js(f"StudyCore.formatDuration({nov_plan['goalDeltaMinutes']})") == "10시간",
+      nov_plan["goalDeltaMinutes"])
+check("최근 7일 합계 722분 · 하루 평균 103.1분", nov_plan["recent"]["totalMinutes"] == 722 and abs(nov_plan["recent"]["perDayMinutes"] - 722 / 7) < 1e-9,
+      nov_plan["recent"])
+check("최근 7일 구간 11/22~11/28 · 6일 기록", nov_plan["recent"]["from"] == "2026-11-22" and nov_plan["recent"]["to"] == "2026-11-28" and nov_plan["recent"]["recordedDays"] == 6,
+      (nov_plan["recent"]["from"], nov_plan["recent"]["to"], nov_plan["recent"]["recordedDays"]))
+check("기록일 평균 143.05분", abs(nov_plan["recordDayAvgMinutes"] - 3004 / 21) < 1e-6, nov_plan["recordDayAvgMinutes"])
+check("지금 페이스는 기록일 평균(143분)", abs(nov_plan["basePerDayMinutes"] - 3004 / 21) < 1e-6, nov_plan["basePerDayMinutes"])
+check("11월 추천 목표 60시간(현재 목표와 같음)", nov_plan["recommendedMinutes"] == 3600 and nov_plan["recommendationDiffMinutes"] == 0,
+      (nov_plan["recommendedMinutes"], nov_plan["recommendationDiffMinutes"]))
+
+dec_plan = js_json("StudyCore.goalPlan(LOG, '2026-12', '2026-11-28')")
+check("12월 plan: 아직 오지 않은 달", dec_plan["isFuture"] is True and dec_plan["days"] == 31)
+check("12월 목표 5100분(85시간) · 지난 목표 3600분", dec_plan["goalMinutes"] == 5100 and dec_plan["previousGoalMinutes"] == 3600,
+      (dec_plan["goalMinutes"], dec_plan["previousGoalMinutes"]))
+check("12월 목표 상향폭 +1500분(25시간)", dec_plan["goalDeltaMinutes"] == 1500)
+check("12월 추천 목표 5400분(90시간)", dec_plan["recommendedMinutes"] == 5400 and js(f"StudyCore.formatDuration({dec_plan['recommendedMinutes']})") == "90시간",
+      dec_plan["recommendedMinutes"])
+check("12월 추천은 지금 목표보다 +300분(5시간)", dec_plan["recommendationDiffMinutes"] == 300)
+check("추천은 5시간 단위", nov_plan["recommendedMinutes"] % 300 == 0 and dec_plan["recommendedMinutes"] % 300 == 0)
+check("목표는 점점 올라간다(12월 추천 ≥ 11월 추천 ≥ 지난 목표)", dec_plan["recommendedMinutes"] >= nov_plan["recommendedMinutes"] >= nov_plan["previousGoalMinutes"])
+
+past_plan = js_json("StudyCore.goalPlan(LOG, '2026-10', '2026-11-28')")
+check("지난 달 plan: isPast · 추천 없음", past_plan["isPast"] is True and past_plan["recommendedMinutes"] == 0, past_plan)
+check("잘못된 달은 null", js("StudyCore.goalPlan(LOG, '2026-13', '2026-11-28')") is None)
+check("roundGoalStep(3518.97) = 3600 · roundGoalStep(5321.4) = 5400",
+      js("StudyCore.roundGoalStep(3518.97)") == 3600 and js("StudyCore.roundGoalStep(5321.4)") == 5400)
+ctx.eval("var LOGG = JSON.parse(JSON.stringify(LOG)); LOGG.monthlyGoals = {};")
+check("목표가 없는 달은 기본 50시간에서 시작해도 추천은 낮아지지 않는다",
+      js_json("StudyCore.goalPlan(LOGG, '2026-12', '2026-11-28')")["recommendedMinutes"] == 5400,
+      js_json("StudyCore.goalPlan(LOGG, '2026-12', '2026-11-28')")["recommendedMinutes"])
 
 # ---------------------------------------------------------------- 4. 연속 계산 규칙
 section("4. 연속 공부일 계산 규칙")
@@ -178,8 +219,8 @@ check("추가 후 평균 2시간 20분 38초", js(f"StudyCore.formatSeconds({s2[
 check("추가 후 현재 연속 11일", s2["streak"]["current"] == 11, s2["streak"]["current"])
 check("추가 후 최장 연속 11일", s2["streak"]["longest"] == 11, s2["streak"]["longest"])
 check("추가 후 최고일은 여전히 11/16", (s2["bestDay"] or {}).get("key") == "2026-11-16", s2["bestDay"])
-check("추가 후 달성률 103.1%", s2["achievedPct"] == 103.1, s2["achievedPct"])
-check("추가 후 남은 목표 0 · 초과 94분", s2["remainingMinutes"] == 0 and s2["overMinutes"] == 94,
+check("추가 후 달성률 85.9%", s2["achievedPct"] == 85.9, s2["achievedPct"])
+check("추가 후 남은 목표 506분 · 초과 0분", s2["remainingMinutes"] == 506 and s2["overMinutes"] == 0,
       (s2["remainingMinutes"], s2["overMinutes"]))
 d2 = js("StudyCharts.dailyBars(LOG2, '2026-11', { width: 640, height: 230, todayKey: TODAY })")
 check("추가 후 막대 22개로 재계산", d2.count('<rect class="bar') == 22, d2.count('<rect class="bar'))
@@ -208,7 +249,7 @@ check("applyOverrides 가 원본을 바꾸지 않음", before == after)
 m = js_json("MERGED")
 check("병합 후 11/28 = 90분", m["days"].get("2026-11-28", {}).get("minutes") == 90)
 check("0분 지정은 기록 삭제", "2026-11-03" not in m["days"])
-check("병합 후 목표 유지", m["monthlyGoals"].get("2026-11") == 3000)
+check("병합 후 목표 유지(60시간)", m["monthlyGoals"].get("2026-11") == 3600)
 exported = js_json("StudyCore.toExportObject(MERGED)")
 check("내보내기 21일(추가 1 · 삭제 1)", len(exported["days"]) == 21, len(exported["days"]))
 check("내보내기에 11/28 반영 · 11/03 제외", "2026-11-28" in exported["days"] and "2026-11-03" not in exported["days"])
@@ -260,13 +301,14 @@ check("누적 꺾은선 path 존재", '<path class="line"' in cum)
 check("누적 차트 NaN 없음", "NaN" not in cum)
 check("누적 점 21개", cum.count('class="line-dot"') == 21, cum.count('class="line-dot"'))
 check("누적 마지막 값 50시간 4분", "누적 50시간 4분" in cum)
-check("목표선 표시", "goal-line" in cum and "목표 50시간" in cum)
+check("목표선 표시(목표 60시간)", "goal-line" in cum and "목표 60시간" in cum)
 
 monthly = js("StudyCharts.monthlyBars(LOG, { width: 640, height: 210 })")
 check("월별 막대 1개", monthly.count('<rect class="bar') == 1, monthly.count('<rect class="bar'))
 check("월별 차트 NaN 없음", "NaN" not in monthly)
 check("월별 합계 라벨 50시간 4분", "50시간 4분" in monthly)
-check("달성 월 표시(bar--goal-met)", "bar--goal-met" in monthly)
+check("목표 미달 월은 bar--goal-met 없음 · 목표 눈금 표시", "bar--goal-met" not in monthly and "goal-tick" in monthly)
+check("월별 차트 목표 60시간", "목표 60시간" in monthly, monthly[-200:])
 
 empty = js("StudyCharts.dailyBars(LOG, '2026-10', { width: 400 })")
 check("기록 없는 달은 안내 문구", "chart-empty" in empty and "기록이 없습니다" in empty)
@@ -300,12 +342,14 @@ ach = js_json("StudyCore.computeAchievements(LOG, '2026-11-28')")
 badges = ach["badges"]
 check("배지 10개", len(badges) == 10, len(badges))
 check("배지 id 중복 없음", len({b["id"] for b in badges}) == 10)
-check("달성 7 / 10", ach["achievedCount"] == 7 and ach["totalCount"] == 10, ach["achievedCount"])
+check("달성 6 / 10 (11월 목표 상향으로 월간 목표 배지 미달)", ach["achievedCount"] == 6 and ach["totalCount"] == 10, ach["achievedCount"])
 earned = [b["name"] for b in badges if b["achieved"]]
-check("달성 배지 목록(첫 발걸음·20일 출석·7/10일 연속·하루 5시간·누적 50시간·월간 목표)",
-      earned == ["첫 발걸음", "20일 출석", "7일 연속", "10일 연속", "하루 5시간", "누적 50시간", "월간 목표 달성"], earned)
+check("달성 배지 목록(첫 발걸음·20일 출석·7/10일 연속·하루 5시간·누적 50시간)",
+      earned == ["첫 발걸음", "20일 출석", "7일 연속", "10일 연속", "하루 5시간", "누적 50시간"], earned)
 locked = [b["id"] for b in badges if not b["achieved"]]
-check("미달 배지 = 25일 출석·30일 연속·누적 100시간", locked == ["days25", "streak30", "hours100"], locked)
+check("미달 배지 = 25일 출석·30일 연속·누적 100시간·월간 목표", locked == ["days25", "streak30", "hours100", "goalmonth"], locked)
+check("월간 목표 배지 진행 0회 / 1회 (11월 83.4% 미달)", next(b for b in badges if b["id"] == "goalmonth")["progressText"] == "0회 / 1회",
+      next(b for b in badges if b["id"] == "goalmonth")["progressText"])
 check("다음 목표는 25일 출석(84%)", ach["next"]["id"] == "days25" and ach["next"]["pct"] == 84, ach["next"])
 b50 = next(b for b in badges if b["id"] == "hours50")
 check("누적 50시간 배지 진행 '50시간 4분 / 50시간'", b50["progressText"] == "50시간 4분 / 50시간", b50["progressText"])
@@ -324,20 +368,22 @@ streak_sum = sum(DATA["days"][k]["minutes"] for k in DATA["days"] if "2026-11-18
 streak_avg = js(f"StudyCore.formatDuration(Math.round({streak_sum} / 10))")
 briefing_expects = [
     ("50시간 4분", js(f"StudyCore.formatDuration({total})")),
-    ("하루 2시간 23분", "하루 " + js(f"StudyCore.formatDuration(Math.round({total} / 21))")),
+    ("목표를 60시간으로", "목표를 " + js(f"StudyCore.formatDuration({stats['goalMinutes']})") + "으로"),
+    ("달성률 83.4%", "달성률 " + str(stats["achievedPct"]) + "%"),
     ("27일 중 21일", "27일 중 " + str(stats["recordedDays"]) + "일"),
     ("11월 16일 6시간", "11월 16일 " + js(f"StudyCore.formatDuration({(best or {}).get('minutes')})")),
     ("연속 10일", "연속 " + str(stats["streak"]["current"]) + "일"),
     ("1303분", str(streak_sum) + "분"),
     ("하루 평균 2시간 10분", "하루 평균 " + streak_avg),
-    ("3000분 중 3004분", f"{stats['goalMinutes']}분 중 {total}분"),
-    ("달성률 100.1%", "달성률 " + str(stats["achievedPct"]) + "%"),
-    ("15일 4시간 24분", "15일 " + js("StudyCore.formatDuration(264)")),
-    ("22일 3시간 13분", "22일 " + js("StudyCore.formatDuration(193)")),
-    ("6일은", "6일은"),
+    ("목표까지 9시간 56분", "목표까지 " + js(f"StudyCore.formatDuration({stats['remainingMinutes']})")),
+    ("하루 3시간 19분씩", "하루 " + js(f"StudyCore.formatDuration({stats['neededPerDay']})") + "씩"),
+    ("기록일 평균은 2시간 23분", "기록일 평균은 " + js(f"StudyCore.formatDuration(Math.round({total} / 21))")),
 ]
 for claimed, computed in briefing_expects:
     check(f"브리핑 '{claimed}' 문장과 계산값 일치", claimed == computed and claimed in text, f"문장={claimed!r} 계산={computed!r} 포함={claimed in text}")
+
+check("총평에 목표 60시간·85시간 안내", "60시간" in text and "85시간" in text)
+check("총평이 옛 목표(50시간 달성률 100.1%)를 주장하지 않음", "100.1%" not in text and "3000분" not in text)
 
 check("브리핑이 통계와 별도 필드", "briefing" in DATA and "days" in DATA and "paragraphs" in DATA["briefing"])
 
@@ -353,6 +399,14 @@ for key in sorted(BD):
     ok = (day_dur in text) and (("누적 " + tot_dur) in text) and (f"기록 {rec}일" in text)
     check(f"{key} 저장 브리핑이 그날 시간·누적·기록일수와 일치", ok,
           f"그날={day_dur} 누적={tot_dur} 기록={rec}일")
+
+pct_bad = []
+for key in sorted(BD):
+    snap = js_json(f"StudyCore.snapshotUntil(LOG, {json.dumps(key)}, {json.dumps(TODAY)})")
+    pct_text = ("%g" % snap["achievedPctUntil"]) + "%"
+    if pct_text not in "\n".join(BD[key]["paragraphs"]):
+        pct_bad.append((key, pct_text))
+check("저장 브리핑 21일치의 달성률 숫자가 재계산 값과 일치", not pct_bad, pct_bad[:3])
 
 stored27 = js_json(f"StudyCore.briefingFor(LOG, '2026-11-27', {json.dumps(TODAY)})")
 check("11/27 은 저장된 브리핑(kind=stored)", stored27["kind"] == "stored", stored27["kind"])
@@ -419,8 +473,8 @@ check("같은 날짜는 더 나중 수정이 이긴다", remote_win["entries"]["
 reset = js_json("StudyCore.mergeSyncState(LOG, { entries: { '2026-11-29': { minutes: 60, at: %d } } }, { resetAt: %d })" % (OLD_AT, NEW_AT))
 check("다른 기기의 '전체 되돌리기'가 오래된 수정을 지운다", "2026-11-29" not in reset["entries"], reset["entries"])
 
-goals = js_json("StudyCore.mergeSyncState(LOG, { monthlyGoals: { '2026-11': { minutes: 3600, at: %d } }, entries: {} }, null)" % NEW_AT)
-check("웹에서 바꾼 목표(60시간)가 병합된다", goals["monthlyGoals"].get("2026-11", {}).get("minutes") == 3600, goals["monthlyGoals"])
+goals = js_json("StudyCore.mergeSyncState(LOG, { monthlyGoals: { '2026-11': { minutes: 4200, at: %d } }, entries: {} }, null)" % NEW_AT)
+check("웹에서 바꾼 목표(70시간)가 병합된다", goals["monthlyGoals"].get("2026-11", {}).get("minutes") == 4200, goals["monthlyGoals"])
 
 gold = js_json("StudyCore.mergeSyncState(LOG, { entries: {} }, { monthlyGoals: { '2026-11': { minutes: 2400, at: %d } } })" % NEW_AT)
 check("원격 목표 수정도 유지", gold["monthlyGoals"].get("2026-11", {}).get("minutes") == 2400, gold["monthlyGoals"])
@@ -432,9 +486,9 @@ check("브리핑은 공식 JSON이 우선", brief["briefingsByDate"]["2026-11-16
 payload = js_json("StudyCore.buildSyncPayload(LOG, { entries: { '2026-11-29': { minutes: 120, at: 1 } }, monthlyGoals: {}, briefingsByDate: {}, resetAt: 0 })")
 check("payload 필드(entries·monthlyGoals·briefingsByDate·baseUpdatedAt)",
       set(payload.keys()) >= {"entries", "monthlyGoals", "briefingsByDate", "baseUpdatedAt", "pushedAt", "resetAt"}, sorted(payload.keys()))
-check("payload.baseUpdatedAt = 2026-11-27", payload["baseUpdatedAt"] == "2026-11-27")
+check("payload.baseUpdatedAt = 2026-11-28", payload["baseUpdatedAt"] == "2026-11-28")
 check("예전 숫자 저장값도 읽는다", js("StudyCore.normalizeSyncPayload({ entries: { '2026-11-29': 42 } }).entries['2026-11-29'].minutes") == 42)
-check("baseUpdateMs 는 KST 자정 기준", js("StudyCore.baseUpdateMs(LOG)") == 1795705200000,
+check("baseUpdateMs 는 KST 자정 기준", js("StudyCore.baseUpdateMs(LOG)") == 1795791600000,
       js("StudyCore.baseUpdateMs(LOG)"))
 
 # ---------------------------------------------------------------- 10-D. D-Day 동기화
@@ -465,7 +519,8 @@ s12 = js_json("StudyCore.computeStats(LOG, '2026-12', '2026-11-28')")
 check("12월 기록일 0일", s12["recordedDays"] == 0)
 check("12월 누적 0분 · 최고일 없음", s12["totalMinutes"] == 0 and s12["bestDay"] is None)
 check("12월 달성률 0%", s12["achievedPct"] == 0)
-check("12월 남은 날 31일 · 하루 97분 필요", s12["daysLeft"] == 31 and s12["neededPerDay"] == 97,
+check("12월 목표 5100분(85시간)", s12["goalMinutes"] == 5100, s12["goalMinutes"])
+check("12월 남은 날 31일 · 하루 165분 필요", s12["daysLeft"] == 31 and s12["neededPerDay"] == 165,
       (s12["daysLeft"], s12["neededPerDay"]))
 check("12월 보기에도 현재 연속은 오늘 기준 10일", s12["streak"]["current"] == 10, s12["streak"]["current"])
 check("평균 0초 표시", js("StudyCore.formatSeconds(0)") == "0초")
@@ -566,7 +621,7 @@ for _ in range(50):
 
 hero = ctx.eval("document.getElementById('heroTotal').textContent")
 check("히어로 총 공부시간 '50시간 4분'", hero == "50시간 4분", hero)
-check("히어로 달성률 '달성률 100.1%'", ctx.eval("document.getElementById('heroPct').textContent") == "달성률 100.1%",
+check("히어로 달성률 '달성률 83.4%'", ctx.eval("document.getElementById('heroPct').textContent") == "달성률 83.4%",
       ctx.eval("document.getElementById('heroPct').textContent"))
 grid = ctx.eval("document.getElementById('metricGrid').innerHTML")
 check("지표 카드 8개", grid.count('<article class="metric') == 8, grid.count('<article class="metric'))
@@ -618,7 +673,7 @@ if pushed:
     check("업로드 payload 에 21일 브리핑 포함", len((row.get("payload") or {}).get("briefingsByDate") or {}) >= 21,
           len((row.get("payload") or {}).get("briefingsByDate") or {}))
 
-check("목표 입력칸 기본 50", ctx.eval("document.getElementById('goalHours').value") == "50",
+check("목표 입력칸 기본 60", ctx.eval("document.getElementById('goalHours').value") == "60",
       ctx.eval("document.getElementById('goalHours').value"))
 check("최장 기록 안내 문구", "최장 기록" in ctx.eval("document.getElementById('streakRecord').textContent"))
 check("데이터 안내에 기록일수", "기록 21일" in ctx.eval("document.getElementById('dataNote').textContent"),
@@ -637,7 +692,7 @@ ctx.eval("""
 __syncRows = [{ sync_key: 'yooninsu1_study_tracker_v1', updated_at: '2026-11-28T12:01:00+00:00',
   payload: { baseUpdatedAt: '2026-11-27', resetAt: 0,
     entries: { '2026-11-29': { minutes: 120, at: __fixedNow } },
-    monthlyGoals: { '2026-11': { minutes: 3600, at: __fixedNow } },
+    monthlyGoals: { '2026-11': { minutes: 5400, at: __fixedNow } },
     briefingsByDate: {} } }];
 """)
 ctx.eval(APP_PATH.read_text(encoding="utf-8"))
@@ -646,7 +701,7 @@ for _ in range(50):
         break
 hero2 = ctx.eval("document.getElementById('heroTotal').textContent")
 check("다른 기기의 11/29 120분을 받아 총 52시간 4분", hero2 == "52시간 4분", hero2)
-check("다른 기기의 목표 변경(60시간) 반영", ctx.eval("document.getElementById('heroGoal').textContent") == "60시간",
+check("다른 기기의 목표 변경(90시간) 반영", ctx.eval("document.getElementById('heroGoal').textContent") == "90시간",
       ctx.eval("document.getElementById('heroGoal').textContent"))
 cal2 = ctx.eval("document.getElementById('calendar').innerHTML")
 check("달력에 11/29 기록 표시", 'data-date="2026-11-29"' in cal2 and "2:00" in cal2)
@@ -690,8 +745,8 @@ check("시험일 안내 '시험일 미설정'", "시험일 미설정" in ctx.eva
 
 bg = ctx.eval("document.getElementById('badgeGrid').innerHTML")
 check("업적 배지 카드 10개", bg.count('<article class="badge ') == 10, bg.count('<article class="badge '))
-check("달성 배지 7개 표시", bg.count("is-earned") == 7, bg.count("is-earned"))
-check("업적 요약 '7 / 10 달성'", ctx.eval("document.getElementById('badgeSummary').textContent").startswith("7 / 10 달성"),
+check("달성 배지 6개 표시", bg.count("is-earned") == 6, bg.count("is-earned"))
+check("업적 요약 '6 / 10 달성'", ctx.eval("document.getElementById('badgeSummary').textContent").startswith("6 / 10 달성"),
       ctx.eval("document.getElementById('badgeSummary').textContent"))
 check("업적 요약에 다음 목표", "25일 출석" in ctx.eval("document.getElementById('badgeSummary').textContent"))
 check("배지 이름·진행도 렌더", "누적 50시간" in bg and "50시간 4분 / 50시간" in bg)
@@ -703,6 +758,49 @@ check("요일 안내 문구", "가장 많이 앉는 날은 일요일" in ctx.eva
 check("스톱워치 초기 00:00", ctx.eval("document.getElementById('swTime').textContent") == "00:00")
 check("오늘 기록 줄에 날짜·기록", "11월 28일" in ctx.eval("document.getElementById('swToday').textContent"),
       ctx.eval("document.getElementById('swToday').textContent"))
+
+# 목표 패널: 상향 폭 · 페이스 분석 · 추천 목표 · 다음 달 안내
+check("목표 추세 줄에 '지난 목표 50시간보다 +10시간'",
+      "지난 목표 50시간보다 +10시간" in ctx.eval("document.getElementById('goalTrend').textContent"),
+      ctx.eval("document.getElementById('goalTrend').textContent"))
+check("최근 7일 페이스 '하루 1시간 43분'",
+      ctx.eval("document.getElementById('goalPaceWeek').textContent") == "하루 1시간 43분",
+      ctx.eval("document.getElementById('goalPaceWeek').textContent"))
+check("기록일 평균 '하루 2시간 23분'",
+      ctx.eval("document.getElementById('goalPaceAvg').textContent") == "하루 2시간 23분",
+      ctx.eval("document.getElementById('goalPaceAvg').textContent"))
+check("추천 목표 칸 '60시간'", ctx.eval("document.getElementById('goalRecommend').textContent") == "60시간",
+      ctx.eval("document.getElementById('goalRecommend').textContent"))
+check("11월은 추천=목표라 적용 버튼 숨김", ctx.eval("document.getElementById('applyGoal').hidden") is True)
+check("추천 근거 문구에 지금 페이스 +20%·남은 3일·최근 7일 기록일",
+      "남은 3일" in ctx.eval("document.getElementById('goalWhy').textContent") and
+      "+20%" in ctx.eval("document.getElementById('goalWhy').textContent") and
+      "최근 7일 중 6일 기록" in ctx.eval("document.getElementById('goalWhy').textContent") and
+      "58시간 39분" in ctx.eval("document.getElementById('goalWhy').textContent"),
+      ctx.eval("document.getElementById('goalWhy').textContent"))
+check("다음 달 안내 '2026년 12월 목표는 85시간 · +25시간 · 하루 2시간 45분'",
+      "2026년 12월 목표는 85시간" in ctx.eval("document.getElementById('goalNext').textContent") and
+      "+25시간" in ctx.eval("document.getElementById('goalNext').textContent") and
+      "하루 2시간 45분" in ctx.eval("document.getElementById('goalNext').textContent"),
+      ctx.eval("document.getElementById('goalNext').textContent"))
+
+ctx.eval("StudyTracker.state.monthKey = '2026-12'; StudyTracker.refresh();")
+check("12월 화면에서 적용 버튼 '추천 90시간 적용' 노출",
+      ctx.eval("document.getElementById('applyGoal').hidden") is False and
+      ctx.eval("document.getElementById('applyGoal').textContent") == "추천 90시간 적용",
+      ctx.eval("document.getElementById('applyGoal').textContent"))
+check("12월 화면 추천 칸 90시간 · 상향 강조 클래스",
+      ctx.eval("document.getElementById('goalRecommend').textContent") == "90시간" and
+      "goal-plan__value--up" in ctx.eval("document.getElementById('goalRecommend').className"),
+      ctx.eval("document.getElementById('goalRecommend').className"))
+ctx.eval("StudyTracker.state.goals['2026-12'] = { minutes: 5400, at: Date.now() }; StudyTracker.refresh();")
+check("추천 적용 후 12월 목표 90시간 반영", ctx.eval("document.getElementById('heroGoal').textContent") == "90시간",
+      ctx.eval("document.getElementById('heroGoal').textContent"))
+check("목표가 추천과 같아지면 적용 버튼 다시 숨김", ctx.eval("document.getElementById('applyGoal').hidden") is True)
+ctx.eval("delete StudyTracker.state.goals['2026-12']; window.localStorage.removeItem('study-tracker:v1:goals');")
+ctx.eval("StudyTracker.state.monthKey = '2026-11'; StudyTracker.refresh();")
+check("11월로 돌아오면 목표 60시간", ctx.eval("document.getElementById('heroGoal').textContent") == "60시간",
+      ctx.eval("document.getElementById('heroGoal').textContent"))
 
 # 시험일 저장 → 상단 배지·패널·localStorage·동기화 payload
 exam_set = js_json("StudyTracker.setExam('2027-03-07', '  소방기술사   실기 ')")
