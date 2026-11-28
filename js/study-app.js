@@ -671,6 +671,10 @@
       var hours = Math.round(stats.goalMinutes / 60 * 10) / 10;
       goalEl.value = String(hours);
     }
+    var resetBtn = $('resetGoal');
+    if (resetBtn) {
+      resetBtn.textContent = '기본 ' + Core.formatDuration(Core.goalFor(state.base, state.monthKey));
+    }
     var pct = clamp(stats.achievedPct, 0, 100);
     $('goalProgressFill').style.width = pct + '%';
     $('goalProgress').setAttribute('aria-valuenow', String(Math.round(pct)));
@@ -1132,7 +1136,7 @@
       writeStore(STORE_GOALS, state.goals);
       scheduleSync();
       applyAll();
-      showToast('목표를 기본값(50시간)으로 되돌렸어요');
+      showToast('목표를 기본값(' + Core.formatDuration(Core.goalFor(state.base, state.monthKey)) + ')으로 되돌렸어요');
     });
 
     $('applyGoal').addEventListener('click', function () {
