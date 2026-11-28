@@ -824,7 +824,7 @@
       monthlyGoals: state.goals,
       resetAt: state.resetAt,
       briefingsByDate: state.remoteBriefings,
-      exam: state.exam
+      exam: currentExam()
     };
   }
 
