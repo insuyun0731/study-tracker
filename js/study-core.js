@@ -232,14 +232,16 @@
       prev = keys[i];
     }
     var current = 0, currentEnd = null;
-    var last = keys.length ? keys[keys.length - 1] : null;
+    // '현재 연속'은 오늘까지만 본다 — 미래 날짜를 미리 적어 둬도 지금 연속이 끊기지 않게.
+    var upTo = todayKey ? keys.filter(function (k) { return k <= todayKey; }) : keys;
+    var last = upTo.length ? upTo[upTo.length - 1] : null;
     if (last) {
       var gap = todayKey ? dayDiff(last, todayKey) : 0;
       if (!todayKey || (gap >= 0 && gap <= 1)) {
         current = 1;
         currentEnd = last;
-        for (i = keys.length - 2; i >= 0; i--) {
-          if (dayDiff(keys[i], keys[i + 1]) === 1) { current += 1; } else { break; }
+        for (i = upTo.length - 2; i >= 0; i--) {
+          if (dayDiff(upTo[i], upTo[i + 1]) === 1) { current += 1; } else { break; }
         }
       }
     }

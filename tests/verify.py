@@ -110,8 +110,13 @@ streak_cases = {
     "2026-11-27": 10,  # 마지막 기록일 당일
     "2026-11-28": 10,  # 기록 다음 날 (진행 중)
     "2026-11-29": 0,   # 이틀 비면 끊김
+    "2026-11-28": 10,
     "2026-12-05": 0,
 }
+# 미래 날짜에 기록이 있어도 연속이 0으로 끊기지 않는다 (예: 11/29를 미리 적어 둔 경우)
+ctx.eval("var LOGF = JSON.parse(JSON.stringify(LOG)); LOGF.days['2026-11-29'] = { minutes: 30 };")
+streak_future = js_json("StudyCore.computeStreaks(LOGF, '2026-11-28')")
+check("미래(11/29) 기록이 섞여도 현재 연속 10일(11/18~27)이 유지된다", streak_future["current"] == 10, streak_future["current"])
 for day, expect in streak_cases.items():
     got = js_json(f"StudyCore.computeStreaks(LOG, {json.dumps(day)})")
     check(f"오늘={day} → 현재 연속 {expect}일", got["current"] == expect, got["current"])
