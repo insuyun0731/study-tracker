@@ -180,6 +180,13 @@
     return total;
   }
 
+  /** 기록 전체(모든 달)의 공부시간 합 */
+  function totalMinutes(data) {
+    var keys = recordedKeys(data), total = 0;
+    for (var i = 0; i < keys.length; i++) { total += minutesOn(data, keys[i]); }
+    return total;
+  }
+
   function goalFor(data, monthKey) {
     var goals = (data && typeof data.monthlyGoals === 'object' && data.monthlyGoals) ? data.monthlyGoals : {};
     var g = Number(goals[monthKey]);
@@ -521,6 +528,162 @@
     return keys.length ? keys[keys.length - 1] : null;
   }
 
+  /* ---------- 시험 D-Day ---------- */
+
+  var DEFAULT_EXAM_LABEL = '시험';
+
+  /** { date, label, at } 형태로 정리한다. 날짜가 없으면 null. */
+  function normalizeExam(exam) {
+    if (!exam || typeof exam !== 'object') { return null; }
+    var date = parseKey(exam.date) ? exam.date : null;
+    if (!date) { return null; }
+    var label = (typeof exam.label === 'string') ? exam.label.replace(/\s+/g, ' ').trim().slice(0, 24) : '';
+    var at = Number(exam.at);
+    return { date: date, label: label, at: (isFinite(at) && at > 0) ? Math.round(at) : 0 };
+  }
+
+  /** 남은 일수 -> 'D-DAY' / 'D-12' / 'D+3' */
+  function ddayText(days) {
+    if (days == null || !isFinite(days)) { return 'D-?'; }
+    if (days === 0) { return 'D-DAY'; }
+    return days > 0 ? ('D-' + days) : ('D+' + Math.abs(days));
+  }
+
+  /** 시험일 표시용: { set, date, label, days, text, dateLabel, weekday, isPast, isToday } */
+  function examInfo(exam, todayKey) {
+    var e = normalizeExam(exam);
+    if (!e) {
+      return { set: false, date: null, label: '', days: null, text: 'D-?', dateLabel: '', weekday: '', isPast: false, isToday: false };
+    }
+    var days = (todayKey && parseKey(todayKey)) ? dayDiff(todayKey, e.date) : null;
+    return {
+      set: true,
+      date: e.date,
+      label: e.label || DEFAULT_EXAM_LABEL,
+      days: days,
+      text: ddayText(days),
+      dateLabel: formatDateLabel(e.date, { year: true }),
+      weekday: weekdayName(e.date),
+      isPast: days != null && days < 0,
+      isToday: days === 0
+    };
+  }
+
+  /* ---------- 공부 스톱워치 ---------- */
+
+  /** 밀리초 -> 'mm:ss' (1시간 이상이면 'h:mm:ss') */
+  function formatStopwatch(ms) {
+    var t = Math.max(0, Math.floor((Number(ms) || 0) / 1000));
+    var h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), s = t % 60;
+    if (h > 0) { return h + ':' + pad2(m) + ':' + pad2(s); }
+    return pad2(m) + ':' + pad2(s);
+  }
+
+  /** 오늘 기록에 더할 수 있는 '완전한 분' (초는 버린다) */
+  function stopwatchMinutes(ms) {
+    var n = Number(ms);
+    if (!isFinite(n) || n <= 0) { return 0; }
+    return Math.floor(Math.floor(n / 1000) / 60);
+  }
+
+  /* ---------- 요일별 공부 패턴 ---------- */
+
+  var WEEKDAY_ORDER = [1, 2, 3, 4, 5, 6, 0]; // 월~일
+
+  /**
+   * 요일별 평균. 평균은 '그 요일에 기록한 날'만으로 나눈다(안 적은 날로 희석하지 않음).
+   * 반환: { days: [{ weekday, name, totalMinutes, days, avgMinutes }], best, worst, recordedDays, totalMinutes }
+   */
+  function weekdayPattern(data) {
+    var totals = [0, 0, 0, 0, 0, 0, 0], counts = [0, 0, 0, 0, 0, 0, 0];
+    var keys = recordedKeys(data), total = 0, i;
+    for (i = 0; i < keys.length; i++) {
+      var w = weekdayIndex(keys[i]);
+      if (w == null) { continue; }
+      var m = minutesOn(data, keys[i]);
+      totals[w] += m;
+      counts[w] += 1;
+      total += m;
+    }
+    var days = [], best = null, worst = null;
+    for (i = 0; i < WEEKDAY_ORDER.length; i++) {
+      var idx = WEEKDAY_ORDER[i];
+      var item = {
+        weekday: idx,
+        name: WEEKDAY_NAMES[idx],
+        totalMinutes: totals[idx],
+        days: counts[idx],
+        avgMinutes: counts[idx] ? totals[idx] / counts[idx] : 0
+      };
+      days.push(item);
+      if (counts[idx] > 0) {
+        if (!best || item.avgMinutes > best.avgMinutes) { best = item; }
+        if (!worst || item.avgMinutes < worst.avgMinutes) { worst = item; }
+      }
+    }
+    return { days: days, best: best, worst: worst, recordedDays: keys.length, totalMinutes: total };
+  }
+
+  /* ---------- 공부 업적 배지 ---------- */
+
+  function achievementProgress(value, target, unit) {
+    var v = Math.max(0, Math.round(Number(value) || 0));
+    var t = Math.max(1, Math.round(Number(target) || 1));
+    if (unit === 'min') { return formatDuration(v) + ' / ' + formatDuration(t); }
+    if (unit === 'count') { return v + '회 / ' + t + '회'; }
+    return v + '일 / ' + t + '일';
+  }
+
+  /**
+   * 실제 기록만으로 계산하는 업적 배지. (지어낸 수치 없음)
+   * 반환: { badges: [...], achievedCount, totalCount, next }
+   */
+  function computeAchievements(data, todayKey) {
+    var keys = recordedKeys(data);
+    var total = 0, best = null, i;
+    for (i = 0; i < keys.length; i++) {
+      var m = minutesOn(data, keys[i]);
+      total += m;
+      if (!best || m > best.minutes) { best = { key: keys[i], minutes: m }; }
+    }
+    var streak = computeStreaks(data, todayKey);
+    var months = monthlyTotals(data), goalMonths = 0;
+    for (i = 0; i < months.length; i++) {
+      if (months[i].recordedDays > 0 && months[i].totalMinutes >= months[i].goalMinutes) { goalMonths += 1; }
+    }
+
+    function badge(id, emoji, name, desc, tone, target, value, unit) {
+      var v = Math.max(0, Math.round(Number(value) || 0));
+      return {
+        id: id, emoji: emoji, name: name, desc: desc, tone: tone,
+        target: target, value: v, unit: unit,
+        achieved: v >= target,
+        pct: target > 0 ? Math.min(100, Math.round(v / target * 1000) / 10) : 0,
+        progressText: achievementProgress(v, target, unit)
+      };
+    }
+
+    var badges = [
+      badge('first', '🌱', '첫 발걸음', '첫 공부 기록 남기기', 'sage', 1, keys.length, 'day'),
+      badge('days20', '📅', '20일 출석', '20일 이상 기록하기', 'sky', 20, keys.length, 'day'),
+      badge('days25', '🗓️', '25일 출석', '25일 이상 기록하기', 'sky', 25, keys.length, 'day'),
+      badge('streak7', '🔥', '7일 연속', '7일 연속으로 앉기', 'coral', 7, streak.longest, 'day'),
+      badge('streak10', '🏃', '10일 연속', '10일 연속으로 앉기', 'coral', 10, streak.longest, 'day'),
+      badge('streak30', '👑', '30일 연속', '30일 연속으로 앉기', 'lavender', 30, streak.longest, 'day'),
+      badge('day5h', '🚀', '하루 5시간', '하루에 5시간 넘게 집중', 'amber', 300, best ? best.minutes : 0, 'min'),
+      badge('hours50', '⏳', '누적 50시간', '누적 50시간 돌파', 'amber', 3000, total, 'min'),
+      badge('hours100', '💎', '누적 100시간', '누적 100시간 돌파', 'lavender', 6000, total, 'min'),
+      badge('goalmonth', '🎯', '월간 목표 달성', '한 달 목표 채우기', 'sage', 1, goalMonths, 'count')
+    ];
+
+    var achievedCount = 0, next = null;
+    for (i = 0; i < badges.length; i++) {
+      if (badges[i].achieved) { achievedCount += 1; }
+      else if (!next || badges[i].pct > next.pct) { next = badges[i]; }
+    }
+    return { badges: badges, achievedCount: achievedCount, totalCount: badges.length, next: next };
+  }
+
   /* ---------- 기기 간 동기화(Supabase) 병합 ---------- */
 
   /** study-log.json 의 updatedAt(날짜)을 KST 자정의 UTC 밀리초로 */
@@ -548,7 +711,7 @@
   /** 서버 payload 를 안전한 형태로 정리한다. */
   function normalizeSyncPayload(payload) {
     var src = (payload && typeof payload === 'object') ? payload : {};
-    var out = { entries: {}, monthlyGoals: {}, briefingsByDate: {}, baseUpdatedAt: src.baseUpdatedAt || null, resetAt: Math.max(0, Number(src.resetAt) || 0) };
+    var out = { entries: {}, monthlyGoals: {}, briefingsByDate: {}, exam: normalizeExam(src.exam), baseUpdatedAt: src.baseUpdatedAt || null, resetAt: Math.max(0, Number(src.resetAt) || 0) };
     var e = (src.entries && typeof src.entries === 'object') ? src.entries : {};
     for (var k in e) {
       if (!has(e, k) || !parseKey(k)) { continue; }
@@ -580,7 +743,7 @@
     var L = normalizeSyncPayload(local);
     var R = normalizeSyncPayload(remotePayload);
     var baseMs = baseUpdateMs(base);
-    var out = { entries: {}, monthlyGoals: {}, briefingsByDate: {}, baseUpdatedAt: (base && base.updatedAt) || null, resetAt: Math.max(L.resetAt, R.resetAt), dropped: [] };
+    var out = { entries: {}, monthlyGoals: {}, briefingsByDate: {}, exam: null, baseUpdatedAt: (base && base.updatedAt) || null, resetAt: Math.max(L.resetAt, R.resetAt), dropped: [] };
     var k;
 
     var dateKeys = {}, hasDate = {};
@@ -619,6 +782,20 @@
         if (has(maps[i], bd) && parseKey(bd) && maps[i][bd]) { out.briefingsByDate[bd] = maps[i][bd]; }
       }
     }
+
+    // 시험 D-Day: 같은 규칙(나중에 고친 쪽·전체 되돌리기·공식 JSON 우선)
+    var baseExam = normalizeExam(base && base.exam);
+    var exA = L.exam, exB = R.exam;
+    var ew = (!exB) ? exA : (!exA ? exB : (exB.at >= exA.at ? exB : exA));
+    if (ew) {
+      var examDroppedByReset = out.resetAt && ew.at && ew.at <= out.resetAt;
+      var officialExamNewer = baseExam && baseMs && ew.at && ew.at <= baseMs &&
+        (baseExam.date !== ew.date || baseExam.label !== ew.label);
+      var sameAsOfficial = baseExam && baseExam.date === ew.date && baseExam.label === ew.label;
+      if (!examDroppedByReset && !officialExamNewer && !sameAsOfficial) {
+        out.exam = { date: ew.date, label: ew.label, at: ew.at };
+      }
+    }
     return out;
   }
 
@@ -631,7 +808,8 @@
       resetAt: Math.max(0, Number(m.resetAt) || 0),
       entries: m.entries || {},
       monthlyGoals: m.monthlyGoals || {},
-      briefingsByDate: m.briefingsByDate || {}
+      briefingsByDate: m.briefingsByDate || {},
+      exam: m.exam || null
     };
   }
 
@@ -732,6 +910,7 @@
     hasRecord: hasRecord,
     memoOn: memoOn,
     monthTotal: monthTotal,
+    totalMinutes: totalMinutes,
     goalFor: goalFor,
     monthlyTotals: monthlyTotals,
     latestRecordedMonth: latestRecordedMonth,
@@ -744,6 +923,15 @@
     generatedBriefing: generatedBriefing,
     briefingFor: briefingFor,
     latestRecordedDate: latestRecordedDate,
+    DEFAULT_EXAM_LABEL: DEFAULT_EXAM_LABEL,
+    normalizeExam: normalizeExam,
+    ddayText: ddayText,
+    examInfo: examInfo,
+    formatStopwatch: formatStopwatch,
+    stopwatchMinutes: stopwatchMinutes,
+    WEEKDAY_ORDER: WEEKDAY_ORDER,
+    weekdayPattern: weekdayPattern,
+    computeAchievements: computeAchievements,
     baseUpdateMs: baseUpdateMs,
     normalizeSyncPayload: normalizeSyncPayload,
     mergeSyncState: mergeSyncState,

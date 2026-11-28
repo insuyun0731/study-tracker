@@ -35,6 +35,11 @@
         </div>
 
         <div class="hero__tools">
+          <button type="button" class="hero__dday is-empty" id="heroDday" title="시험 D-Day — 공부 도구에서 시험일을 정할 수 있어요">
+            <span class="hero__dday-cap">🎯 시험</span>
+            <strong class="hero__dday-value" id="heroDdayValue">D-?</strong>
+            <span class="hero__dday-date" id="heroDdayDate">시험일 미설정</span>
+          </button>
           <span class="sync-badge sync-badge--idle" id="syncStatus" title="폰·태블릿 동기화 상태">☁️ 동기화 준비</span>
           <div class="month-nav" role="group" aria-label="조회할 달 선택">
             <button type="button" class="month-nav__btn" id="prevMonth" aria-label="이전 달">
@@ -97,9 +102,54 @@
       <p class="data-note" id="dataNote"></p>
     </section>
 
+    <section class="card tools" aria-labelledby="toolsTitle">
+      <div class="card__head">
+        <h2 id="toolsTitle"><span class="card__dot card__dot--coral" aria-hidden="true"></span>공부 도구</h2>
+        <p class="card__hint">스톱워치로 잰 시간은 오늘 기록에 바로 더해집니다</p>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="공부 도구 선택">
+        <button type="button" class="tab tab--coral is-active" id="tabStopwatch" role="tab" aria-selected="true" aria-controls="panelStopwatch" data-tab="stopwatch">⏱️ 스톱워치</button>
+        <button type="button" class="tab tab--amber" id="tabExam" role="tab" aria-selected="false" aria-controls="panelExam" data-tab="exam">🎯 시험 D-Day</button>
+      </div>
+
+      <div class="tab-panel" id="panelStopwatch" role="tabpanel" aria-labelledby="tabStopwatch">
+        <div class="stopwatch" id="stopwatch">
+          <p class="stopwatch__time" id="swTime">00:00</p>
+          <p class="stopwatch__hint" id="swHint">시작을 누르고 공부한 만큼 재 두세요. 1분 단위로 오늘 기록에 더해집니다.</p>
+          <div class="stopwatch__actions">
+            <button type="button" class="btn btn--start" id="swStart">▶ 시작</button>
+            <button type="button" class="btn btn--pause" id="swPause" hidden>⏸ 일시정지</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="swReset">초기화</button>
+            <button type="button" class="btn btn--save" id="swAdd">오늘 기록에 추가</button>
+          </div>
+          <p class="stopwatch__today" id="swToday">오늘 기록 —</p>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="panelExam" role="tabpanel" aria-labelledby="tabExam" hidden>
+        <div class="exam" id="exam">
+          <p class="exam__dday" id="examDday">D-?</p>
+          <p class="exam__date" id="examDateText">시험일을 정하면 D-Day가 여기에 표시됩니다.</p>
+          <div class="exam__form">
+            <label class="field" for="examDate">
+              <span class="field__label">시험일</span>
+              <input class="field__input" id="examDate" type="date" />
+            </label>
+            <label class="field" for="examName">
+              <span class="field__label">시험 이름</span>
+              <input class="field__input" id="examName" type="text" maxlength="24" placeholder="소방기술사" />
+            </label>
+            <button type="button" class="btn btn--primary" id="saveExam">저장</button>
+          </div>
+          <p class="exam__note" id="examNote"></p>
+        </div>
+      </div>
+    </section>
+
     <section class="card" aria-labelledby="calendarTitle">
       <div class="card__head">
-        <h2 id="calendarTitle"><span class="card__dot" aria-hidden="true"></span>공부 달력</h2>
+        <h2 id="calendarTitle"><span class="card__dot card__dot--coral" aria-hidden="true"></span>공부 달력</h2>
         <p class="card__hint">날짜를 누르면 그날 기록과 브리핑이 함께 바뀝니다</p>
       </div>
       <div class="calendar" id="calendar"></div>
@@ -142,9 +192,26 @@
     </section>
 
 
+    <section class="card badges" aria-labelledby="badgeTitle">
+      <div class="card__head">
+        <h2 id="badgeTitle"><span class="card__dot card__dot--lavender" aria-hidden="true"></span>공부 업적 배지</h2>
+        <p class="card__hint" id="badgeSummary">—</p>
+      </div>
+      <div class="badge-grid" id="badgeGrid"></div>
+    </section>
+
+    <section class="card" aria-labelledby="weekdayTitle">
+      <div class="card__head">
+        <h2 id="weekdayTitle"><span class="card__dot card__dot--sky" aria-hidden="true"></span>요일별 공부 패턴</h2>
+        <p class="card__hint">월~일요일 평균 — 기록한 날만으로 나눕니다</p>
+      </div>
+      <div class="chart-wrap" id="weekdayChart"></div>
+      <p class="insight" id="weekdayInsight"></p>
+    </section>
+
     <section class="card" aria-labelledby="dailyChartTitle">
       <div class="card__head">
-        <h2 id="dailyChartTitle"><span class="card__dot" aria-hidden="true"></span>일별 공부시간</h2>
+        <h2 id="dailyChartTitle"><span class="card__dot card__dot--sky" aria-hidden="true"></span>일별 공부시간</h2>
         <p class="card__hint">작은 점은 기록이 없는 날 — 0분이 아니라 ‘안 적은 날’입니다</p>
       </div>
       <div class="chart-wrap" id="dailyChart"></div>
@@ -152,7 +219,7 @@
 
     <section class="card" aria-labelledby="cumulativeChartTitle">
       <div class="card__head">
-        <h2 id="cumulativeChartTitle"><span class="card__dot" aria-hidden="true"></span>누적 공부시간</h2>
+        <h2 id="cumulativeChartTitle"><span class="card__dot card__dot--sage" aria-hidden="true"></span>누적 공부시간</h2>
         <p class="card__hint">이 달의 누적과 목표선</p>
       </div>
       <div class="chart-wrap" id="cumulativeChart"></div>
@@ -160,7 +227,7 @@
 
     <section class="card" aria-labelledby="monthlyChartTitle">
       <div class="card__head">
-        <h2 id="monthlyChartTitle"><span class="card__dot" aria-hidden="true"></span>월별 총 공부시간</h2>
+        <h2 id="monthlyChartTitle"><span class="card__dot card__dot--amber" aria-hidden="true"></span>월별 총 공부시간</h2>
         <p class="card__hint">달마다 얼마나 쌓았는지 · 초록 선이 그 달 목표</p>
       </div>
       <div class="chart-wrap" id="monthlyChart"></div>
@@ -168,7 +235,7 @@
 
     <section class="card" aria-labelledby="goalTitle">
       <div class="card__head">
-        <h2 id="goalTitle"><span class="card__dot" aria-hidden="true"></span>목표 관리</h2>
+        <h2 id="goalTitle"><span class="card__dot card__dot--lavender" aria-hidden="true"></span>목표 관리</h2>
         <p class="card__hint">목표는 이 브라우저와 동기화된 기기에 저장됩니다 (원본 JSON은 그대로)</p>
       </div>
 
@@ -200,7 +267,7 @@
 
     <section class="card" aria-labelledby="exportTitle">
       <div class="card__head">
-        <h2 id="exportTitle"><span class="card__dot" aria-hidden="true"></span>데이터 관리</h2>
+        <h2 id="exportTitle"><span class="card__dot card__dot--sage" aria-hidden="true"></span>데이터 관리</h2>
         <p class="card__hint">여기서 고친 기록은 폰·태블릿에 함께 반영됩니다</p>
       </div>
       <div class="export">

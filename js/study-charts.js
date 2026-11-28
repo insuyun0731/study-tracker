@@ -128,7 +128,9 @@
       var top = y(v.minutes);
       var h = Math.max(2, y(0) - top);
       var isBest = i === best;
-      out.push('<rect class="bar' + (isBest ? ' bar--best' : '') + '" x="' + num(cx - barW / 2) + '" y="' + num(top) + '" width="' + num(barW) + '" height="' + num(h) +
+      var wd = Core.weekdayIndex(v.key);
+      var barCls = 'bar' + (isBest ? ' bar--best' : (wd === 0 ? ' bar--sun' : (wd === 6 ? ' bar--sat' : '')));
+      out.push('<rect class="' + barCls + '" x="' + num(cx - barW / 2) + '" y="' + num(top) + '" width="' + num(barW) + '" height="' + num(h) +
         '" rx="' + num(Math.min(4, barW / 2)) + '">' +
         '<title>' + esc(Core.formatDateLabel(v.key) + ' · ' + Core.formatDuration(v.minutes)) + '</title></rect>');
       if (isBest) {
@@ -198,8 +200,8 @@
     out.push('<svg class="chart chart--line" viewBox="0 0 ' + width + ' ' + height + '" width="' + width + '" height="' + height +
       '" role="img" aria-label="' + esc(Core.formatMonthLabel(monthKey) + ' 누적 공부시간 꺾은선그래프') + '">');
     out.push('<defs><linearGradient id="stCumArea" x1="0" y1="0" x2="0" y2="1">' +
-      '<stop offset="0%" stop-color="#B0794B" stop-opacity="0.34"/>' +
-      '<stop offset="100%" stop-color="#B0794B" stop-opacity="0.02"/></linearGradient></defs>');
+      '<stop offset="0%" stop-color="#6BA3C9" stop-opacity="0.34"/>' +
+      '<stop offset="100%" stop-color="#9B87C7" stop-opacity="0.03"/></linearGradient></defs>');
 
     for (var t = 0; t < axis.ticks.length; t++) {
       var gv = axis.ticks[t];
@@ -289,10 +291,78 @@
     return out.join('');
   }
 
+  /* ---------------- 4) 요일별 평균 (미니 컬러 막대) ---------------- */
+
+  var WEEKDAY_CLASS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+
+  function weekdayBars(data, opts) {
+    opts = opts || {};
+    var pattern = Core.weekdayPattern(data);
+    if (!pattern.recordedDays) { return emptyState('기록이 쌓이면 요일별 패턴이 보입니다.'); }
+    var width = Math.max(260, Math.round(opts.width || 660));
+    var height = Math.max(150, Math.round(opts.height || 185));
+    var pad = { l: 34, r: 12, t: 34, b: 26 };
+    var plotW = width - pad.l - pad.r;
+    var plotH = height - pad.t - pad.b;
+    var values = pattern.days, maxAvg = 0, i;
+    for (i = 0; i < values.length; i++) { maxAvg = Math.max(maxAvg, values[i].avgMinutes); }
+    var axis = niceAxis(Math.max(maxAvg, 60), 60, height >= 175 ? 4 : 3);
+    var yMax = axis.max;
+    var y = function (minutes) { return pad.t + plotH - (minutes / yMax) * plotH; };
+    var slot = plotW / values.length;
+    var barW = Math.max(14, Math.min(40, slot * 0.56));
+
+    var out = [];
+    out.push('<svg class="chart chart--weekday" viewBox="0 0 ' + width + ' ' + height + '" width="' + width + '" height="' + height +
+      '" role="img" aria-label="요일별 평균 공부시간 막대그래프">');
+    for (i = 0; i < axis.ticks.length; i++) {
+      var gv = axis.ticks[i];
+      out.push('<line class="grid-line" x1="' + num(pad.l) + '" y1="' + num(y(gv)) + '" x2="' + num(pad.l + plotW) + '" y2="' + num(y(gv)) + '"/>');
+      out.push('<text class="axis-label" x="' + num(pad.l - 6) + '" y="' + num(y(gv) + 3.5) + '" text-anchor="end">' + esc(axisLabel(gv)) + '</text>');
+    }
+    out.push('<line class="axis-line" x1="' + num(pad.l) + '" y1="' + num(y(0)) + '" x2="' + num(pad.l + plotW) + '" y2="' + num(y(0)) + '"/>');
+
+    var avgAll = pattern.recordedDays ? pattern.totalMinutes / pattern.recordedDays : 0;
+    if (avgAll > 0 && avgAll <= yMax) {
+      out.push('<line class="avg-line" x1="' + num(pad.l) + '" y1="' + num(y(avgAll)) + '" x2="' + num(pad.l + plotW) + '" y2="' + num(y(avgAll)) + '"/>');
+    }
+
+    var compact = slot < 40;
+    for (i = 0; i < values.length; i++) {
+      var v = values[i];
+      var cx = pad.l + slot * (i + 0.5);
+      var wd = WEEKDAY_CLASS[v.weekday];
+      if (v.days > 0) {
+        var top = y(v.avgMinutes);
+        var h = Math.max(3, y(0) - top);
+        out.push('<rect class="wb wb--' + wd + '" x="' + num(cx - barW / 2) + '" y="' + num(top) + '" width="' + num(barW) + '" height="' + num(h) +
+          '" rx="' + num(Math.min(7, barW / 2.4)) + '">' +
+          '<title>' + esc(v.name + '요일 · 평균 ' + Core.formatDuration(Math.round(v.avgMinutes)) + ' · ' + v.days + '일 기록') + '</title></rect>');
+        if (!compact) {
+          out.push('<text class="bar-value" x="' + num(cx) + '" y="' + num(Math.max(pad.t - 8, top - 7)) + '" text-anchor="middle">' +
+            esc(Core.formatDuration(Math.round(v.avgMinutes))) + '</text>');
+        }
+      } else {
+        out.push('<circle class="empty-dot" cx="' + num(cx) + '" cy="' + num(y(0) - 2.5) + '" r="1.9">' +
+          '<title>' + esc(v.name + '요일 · 기록 없음') + '</title></circle>');
+      }
+      out.push('<text class="axis-label wd-label wd-label--' + wd + '" x="' + num(cx) + '" y="' + num(pad.t + plotH + 16) + '" text-anchor="middle">' + esc(v.name) + '</text>');
+    }
+    out.push('</svg>');
+
+    var legend = '<div class="chart-legend">' +
+      '<span class="chart-legend__item"><i class="chart-legend__dash chart-legend__dash--avg"></i>기록일 전체 평균 ' +
+      esc(Core.formatDuration(Math.round(avgAll))) + '</span>' +
+      (pattern.best ? '<span class="chart-legend__item">가장 많이 앉는 날 <strong>' + esc(pattern.best.name + '요일') + '</strong></span>' : '') +
+      '</div>';
+    return out.join('') + legend;
+  }
+
   return {
     dailyBars: dailyBars,
     cumulativeLine: cumulativeLine,
     monthlyBars: monthlyBars,
+    weekdayBars: weekdayBars,
     emptyState: emptyState,
     niceAxis: niceAxis,
     niceMax: niceMax,

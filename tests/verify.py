@@ -104,6 +104,37 @@ check("초과 4분", stats["overMinutes"] == 4, stats["overMinutes"])
 check("11/28 기준 남은 날 3일(28~30)", stats["daysLeft"] == 3, stats["daysLeft"])
 check("빈 날 9일(11/1,4,5,7,10,17,28,29,30)", len(stats["emptyDays"]) == 9, stats["emptyDays"])
 
+# ---------------------------------------------------------------- 3-B. 시험 D-Day · 스톱워치
+section("3-B. 시험 D-Day 카운트다운 · 스톱워치 계산")
+exam_none = js_json("StudyCore.examInfo(null, '2026-11-28')")
+check("시험일이 없으면 set=false · D-?", exam_none["set"] is False and exam_none["text"] == "D-?", exam_none)
+
+exam_main = js_json("StudyCore.examInfo({ date: '2027-03-07', label: '소방기술사 실기' }, '2026-11-28')")
+check("2027-03-07 → D-99", exam_main["days"] == 99 and exam_main["text"] == "D-99", exam_main)
+check("D-Day 날짜 표기 2027년 3월 7일 (일)", exam_main["dateLabel"] == "2027년 3월 7일 (일)" and exam_main["weekday"] == "일", exam_main["dateLabel"])
+check("D-Day 라벨 유지", exam_main["label"] == "소방기술사 실기")
+
+exam_today = js_json("StudyCore.examInfo({ date: '2026-11-28' }, '2026-11-28')")
+check("시험일 당일은 D-DAY", exam_today["text"] == "D-DAY" and exam_today["isToday"] is True, exam_today)
+check("라벨이 비면 '시험'", exam_today["label"] == "시험", exam_today["label"])
+
+exam_past = js_json("StudyCore.examInfo({ date: '2026-11-20' }, '2026-11-28')")
+check("지난 시험일은 D+8 · isPast", exam_past["text"] == "D+8" and exam_past["isPast"] is True, exam_past)
+
+check("잘못된 시험일은 버린다", js("StudyCore.normalizeExam({ date: '2027-13-01' })") is None)
+check("시험일 형식 검사 통과", js_json("StudyCore.normalizeExam({ date: '2027-03-07', label: '  소방   기술사  ' })")["label"] == "소방 기술사",
+      js_json("StudyCore.normalizeExam({ date: '2027-03-07', label: '  소방   기술사  ' })"))
+check("긴 시험 이름은 24자로 자름", len(js_json("StudyCore.normalizeExam({ date: '2027-03-07', label: '%s' })" % ("가" * 40))["label"]) == 24)
+
+sw_cases = [(0, "00:00"), (90000, "01:30"), (3599000, "59:59"), (3600000, "1:00:00"), (3723000, "1:02:03")]
+for ms, expect in sw_cases:
+    got = js(f"StudyCore.formatStopwatch({ms})")
+    check(f"스톱워치 표시 {ms}ms → '{expect}'", got == expect, got)
+check("스톱워치 분 변환 59999ms → 0분", js("StudyCore.stopwatchMinutes(59999)") == 0)
+check("스톱워치 분 변환 60000ms → 1분", js("StudyCore.stopwatchMinutes(60000)") == 1)
+check("스톱워치 분 변환 3723000ms → 62분", js("StudyCore.stopwatchMinutes(3723000)") == 62)
+check("스톱워치 분 변환 음수/NaN → 0", js("StudyCore.stopwatchMinutes(-5)") == 0 and js("StudyCore.stopwatchMinutes(NaN)") == 0)
+
 # ---------------------------------------------------------------- 4. 연속 계산 규칙
 section("4. 연속 공부일 계산 규칙")
 streak_cases = {
@@ -241,6 +272,51 @@ empty = js("StudyCharts.dailyBars(LOG, '2026-10', { width: 400 })")
 check("기록 없는 달은 안내 문구", "chart-empty" in empty and "기록이 없습니다" in empty)
 check("막대 0개(빈 달)", '<rect class="bar' not in empty)
 
+# ---------------------------------------------------------------- 9-B. 요일별 공부 패턴
+section("9-B. 요일별 공부 패턴 (월~일 평균)")
+pattern = js_json("StudyCore.weekdayPattern(LOG)")
+check("요일 7개 · 월~일 순서", [d["name"] for d in pattern["days"]] == ["월", "화", "수", "목", "금", "토", "일"],
+      [d["name"] for d in pattern["days"]])
+check("요일별 기록일수 [4,2,3,3,4,2,3]", [d["days"] for d in pattern["days"]] == [4, 2, 3, 3, 4, 2, 3],
+      [d["days"] for d in pattern["days"]])
+check("요일별 평균(분) [168,113,144,98,135,86,224]",
+      js_json("StudyCore.weekdayPattern(LOG).days.map(function (d) { return Math.round(d.avgMinutes); })") == [168, 113, 144, 98, 135, 86, 224],
+      js_json("StudyCore.weekdayPattern(LOG).days.map(function (d) { return Math.round(d.avgMinutes); })"))
+check("요일별 합계 = 3004분", sum(d["totalMinutes"] for d in pattern["days"]) == 3004)
+check("가장 많이 앉는 날 일요일(평균 224분)", pattern["best"]["name"] == "일" and js("Math.round(StudyCore.weekdayPattern(LOG).best.avgMinutes)") == 224, pattern["best"])
+check("가장 짧은 날 토요일(평균 86분)", pattern["worst"]["name"] == "토" and js("Math.round(StudyCore.weekdayPattern(LOG).worst.avgMinutes)") == 86, pattern["worst"])
+
+wd = js("StudyCharts.weekdayBars(LOG, { width: 640, height: 195 })")
+check("요일 미니 차트 막대 7개", wd.count('class="wb ') == 7, wd.count('class="wb '))
+check("요일 차트 NaN 없음", "NaN" not in wd)
+check("토·일 막대는 다른 색(wb--sat/wb--sun)", "wb--sat" in wd and "wb--sun" in wd)
+check("요일 차트 범례에 최다 요일", "가장 많이 앉는 날 <strong>일요일</strong>" in wd, wd[-160:])
+check("요일 차트 평균 표시(2시간 23분)", "2시간 23분" in wd, wd[-200:])
+check("기록 없는 데이터는 안내 문구", "chart-empty" in js("StudyCharts.weekdayBars({ days: {} }, { width: 400 })"))
+
+# ---------------------------------------------------------------- 9-C. 업적 배지
+section("9-C. 공부 업적 배지")
+ach = js_json("StudyCore.computeAchievements(LOG, '2026-11-28')")
+badges = ach["badges"]
+check("배지 10개", len(badges) == 10, len(badges))
+check("배지 id 중복 없음", len({b["id"] for b in badges}) == 10)
+check("달성 7 / 10", ach["achievedCount"] == 7 and ach["totalCount"] == 10, ach["achievedCount"])
+earned = [b["name"] for b in badges if b["achieved"]]
+check("달성 배지 목록(첫 발걸음·20일 출석·7/10일 연속·하루 5시간·누적 50시간·월간 목표)",
+      earned == ["첫 발걸음", "20일 출석", "7일 연속", "10일 연속", "하루 5시간", "누적 50시간", "월간 목표 달성"], earned)
+locked = [b["id"] for b in badges if not b["achieved"]]
+check("미달 배지 = 25일 출석·30일 연속·누적 100시간", locked == ["days25", "streak30", "hours100"], locked)
+check("다음 목표는 25일 출석(84%)", ach["next"]["id"] == "days25" and ach["next"]["pct"] == 84, ach["next"])
+b50 = next(b for b in badges if b["id"] == "hours50")
+check("누적 50시간 배지 진행 '50시간 4분 / 50시간'", b50["progressText"] == "50시간 4분 / 50시간", b50["progressText"])
+b5h = next(b for b in badges if b["id"] == "day5h")
+check("하루 5시간 배지 진행 '6시간 / 5시간'", b5h["progressText"] == "6시간 / 5시간", b5h["progressText"])
+b20 = next(b for b in badges if b["id"] == "days20")
+check("20일 출석 배지 진행 '21일 / 20일'", b20["progressText"] == "21일 / 20일", b20["progressText"])
+check("모든 진행률 0~100", all(0 <= b["pct"] <= 100 for b in badges))
+check("기록이 줄면 연속 배지도 따라 내려간다",
+      next(b for b in js_json("StudyCore.computeAchievements(LOG4, '2026-11-28')")["badges"] if b["id"] == "streak10")["achieved"] is False)
+
 # ---------------------------------------------------------------- 10. 브리핑 숫자 정합성
 section("10. 브리핑 문장 숫자 ↔ 실제 통계")
 text = "\n".join(DATA["briefing"]["paragraphs"])
@@ -361,6 +437,28 @@ check("예전 숫자 저장값도 읽는다", js("StudyCore.normalizeSyncPayload
 check("baseUpdateMs 는 KST 자정 기준", js("StudyCore.baseUpdateMs(LOG)") == 1795705200000,
       js("StudyCore.baseUpdateMs(LOG)"))
 
+# ---------------------------------------------------------------- 10-D. D-Day 동기화
+section("10-D. 시험 D-Day 동기화 (Supabase payload)")
+check("payload 에 시험일이 들어간다",
+      js_json("StudyCore.buildSyncPayload(LOG, { entries: {}, monthlyGoals: {}, briefingsByDate: {}, resetAt: 0, exam: { date: '2027-03-07', label: '소방기술사', at: 1 } })")["exam"]["date"] == "2027-03-07")
+check("서버 payload 의 시험일을 읽는다",
+      js("StudyCore.normalizeSyncPayload({ exam: { date: '2027-03-07', label: ' 소방 기술사 ', at: 5 } }).exam.label") == "소방 기술사",
+      js("StudyCore.normalizeSyncPayload({ exam: { date: '2027-03-07', label: ' 소방 기술사 ', at: 5 } }).exam.label"))
+check("잘못된 서버 시험일은 버린다", js("StudyCore.normalizeSyncPayload({ exam: { date: 'nope' } }).exam") is None)
+
+exam_local = js_json("StudyCore.mergeSyncState(LOG, { entries: {}, exam: { date: '2027-03-07', label: '소방기술사', at: %d } }, null)" % NEW_AT)
+check("서버가 비어도 이 기기의 시험일 유지", exam_local["exam"]["date"] == "2027-03-07", exam_local["exam"])
+exam_remote = js_json("StudyCore.mergeSyncState(LOG, { entries: {}, exam: { date: '2027-03-07', label: 'A', at: %d } }, { exam: { date: '2027-04-11', label: 'B', at: %d } })" % (OLD_AT, NEW_AT))
+check("다른 기기의 더 새 시험일이 이긴다", exam_remote["exam"]["date"] == "2027-04-11", exam_remote["exam"])
+exam_reset = js_json("StudyCore.mergeSyncState(LOG, { entries: {}, exam: { date: '2027-03-07', at: %d } }, { resetAt: %d })" % (OLD_AT, NEW_AT))
+check("전체 되돌리기는 오래된 시험일도 지운다", exam_reset["exam"] is None, exam_reset["exam"])
+
+ctx.eval("var LOGX = JSON.parse(JSON.stringify(LOG)); LOGX.exam = { date: '2027-04-11', label: '공식' };")
+exam_official = js_json("StudyCore.mergeSyncState(LOGX, { entries: {}, exam: { date: '2027-03-07', label: '지난수정', at: %d } }, null)" % OLD_AT)
+check("공식 JSON 시험일이 더 새로우면 그 수정은 버린다", exam_official["exam"] is None, exam_official["exam"])
+exam_same = js_json("StudyCore.mergeSyncState(LOGX, { entries: {}, exam: { date: '2027-04-11', label: '공식', at: %d } }, null)" % NEW_AT)
+check("공식 시험일과 같은 값은 다시 저장하지 않는다", exam_same["exam"] is None, exam_same["exam"])
+
 # ---------------------------------------------------------------- 11. 기록 없는 달
 section("11. 기록 없는 달(2026-12) 보기")
 s12 = js_json("StudyCore.computeStats(LOG, '2026-12', '2026-11-28')")
@@ -414,6 +512,7 @@ var document = {
 var navigator = { clipboard: null };
 var __syncRows = [];      // 서버에 이미 있는 행(시나리오에서 바꾼다)
 var __syncPushed = [];    // 이 브라우저가 올린 payload
+var __timers = [];        // setTimeout 콜백을 모아 두고 테스트에서 직접 실행
 function __fetchStub(url, opts) {
   var u = String(url || '');
   var method = (opts && opts.method) || 'GET';
@@ -436,14 +535,23 @@ var window = {
       removeItem: function (k) { delete s[k]; } }; })(),
   fetch: __fetchStub,
   addEventListener: function () {},
-  setTimeout: function () { return 0; },
+  setTimeout: function (fn) { __timers.push(fn); return __timers.length; },
   clearTimeout: function () {},
+  setInterval: function () { return 0; },
+  clearInterval: function () {},
   confirm: function () { return false; }
 };
 window.window = window;
 var fetch = __fetchStub;
 var setTimeout = window.setTimeout;
 var clearTimeout = window.clearTimeout;
+function __drainTimers() {
+  for (var i = 0; i < 50; i++) {
+    var fn = __timers.shift();
+    if (!fn) { return; }
+    fn();
+  }
+}
 var URL = { createObjectURL: function () { return "blob:x"; }, revokeObjectURL: function () {} };
 var Blob = function () {};
 """
@@ -547,6 +655,114 @@ check("병합 결과를 localStorage 에도 저장", isinstance(stored, dict) an
 check("병합 후에도 배지 '☁️ 동기화됨'", ctx.eval("document.getElementById('syncStatus').textContent") == "☁️ 동기화됨",
       ctx.eval("document.getElementById('syncStatus').textContent"))
 ctx.eval("__syncRows = [];")
+
+# ---------------------------------------------------------------- 13-C. 새 기능 화면
+section("13-C. 새 기능 화면 (D-Day · 스톱워치 · 업적 · 요일 패턴)")
+
+
+def drain(rounds=8):
+    for _ in range(rounds):
+        ctx.eval("__drainTimers();")
+        for _ in range(60):
+            if not ctx.execute_pending_job():
+                break
+
+
+ctx.eval("""
+window.localStorage.removeItem('study-tracker:v1:days');
+window.localStorage.removeItem('study-tracker:v1:goals');
+window.localStorage.removeItem('study-tracker:v1:meta');
+window.localStorage.removeItem('study-tracker:v1:exam');
+window.localStorage.removeItem('study-tracker:v1:stopwatch');
+__syncRows = []; __syncPushed = []; __timers = [];
+""")
+ctx.eval(APP_PATH.read_text(encoding="utf-8"))
+ctx.eval("var StudyTracker = window.StudyTracker;")
+drain(2)
+
+check("새로 열면 총 공부시간 50시간 4분", ctx.eval("document.getElementById('heroTotal').textContent") == "50시간 4분",
+      ctx.eval("document.getElementById('heroTotal').textContent"))
+check("시험일 미설정 배지 D-?", ctx.eval("document.getElementById('heroDdayValue').textContent") == "D-?",
+      ctx.eval("document.getElementById('heroDdayValue').textContent"))
+check("시험일 미설정이면 흐린 배지(is-empty)", "is-empty" in ctx.eval("document.getElementById('heroDday').className"),
+      ctx.eval("document.getElementById('heroDday').className"))
+check("시험일 안내 '시험일 미설정'", "시험일 미설정" in ctx.eval("document.getElementById('heroDdayDate').textContent"))
+
+bg = ctx.eval("document.getElementById('badgeGrid').innerHTML")
+check("업적 배지 카드 10개", bg.count('<article class="badge ') == 10, bg.count('<article class="badge '))
+check("달성 배지 7개 표시", bg.count("is-earned") == 7, bg.count("is-earned"))
+check("업적 요약 '7 / 10 달성'", ctx.eval("document.getElementById('badgeSummary').textContent").startswith("7 / 10 달성"),
+      ctx.eval("document.getElementById('badgeSummary').textContent"))
+check("업적 요약에 다음 목표", "25일 출석" in ctx.eval("document.getElementById('badgeSummary').textContent"))
+check("배지 이름·진행도 렌더", "누적 50시간" in bg and "50시간 4분 / 50시간" in bg)
+
+wchart = ctx.eval("document.getElementById('weekdayChart').innerHTML")
+check("요일 패턴 차트 렌더", "chart--weekday" in wchart and wchart.count('class="wb ') == 7, wchart.count('class="wb '))
+check("요일 안내 문구", "가장 많이 앉는 날은 일요일" in ctx.eval("document.getElementById('weekdayInsight').textContent"),
+      ctx.eval("document.getElementById('weekdayInsight').textContent"))
+check("스톱워치 초기 00:00", ctx.eval("document.getElementById('swTime').textContent") == "00:00")
+check("오늘 기록 줄에 날짜·기록", "11월 28일" in ctx.eval("document.getElementById('swToday').textContent"),
+      ctx.eval("document.getElementById('swToday').textContent"))
+
+# 시험일 저장 → 상단 배지·패널·localStorage·동기화 payload
+exam_set = js_json("StudyTracker.setExam('2027-03-07', '  소방기술사   실기 ')")
+drain(3)
+check("시험일 저장 결과 D-99", exam_set["text"] == "D-99" and exam_set["date"] == "2027-03-07", exam_set)
+check("저장 후 상단 배지 D-99", ctx.eval("document.getElementById('heroDdayValue').textContent") == "D-99",
+      ctx.eval("document.getElementById('heroDdayValue').textContent"))
+check("상단 배지에 시험 이름·날짜", "소방기술사 실기" in ctx.eval("document.getElementById('heroDdayDate').textContent") and
+      "3월 7일" in ctx.eval("document.getElementById('heroDdayDate').textContent"),
+      ctx.eval("document.getElementById('heroDdayDate').textContent"))
+check("상단 배지 is-empty 해제", "is-empty" not in ctx.eval("document.getElementById('heroDday').className"),
+      ctx.eval("document.getElementById('heroDday').className"))
+check("D-Day 패널도 D-99", ctx.eval("document.getElementById('examDday').textContent") == "D-99")
+check("D-Day 패널 날짜 표기", "2027년 3월 7일" in ctx.eval("document.getElementById('examDateText').textContent"),
+      ctx.eval("document.getElementById('examDateText').textContent"))
+check("D-Day 예상치 문구", "시험까지 99일" in ctx.eval("document.getElementById('examNote').textContent"),
+      ctx.eval("document.getElementById('examNote').textContent"))
+stored_exam = json.loads(ctx.eval("window.localStorage.getItem('study-tracker:v1:exam')"))
+check("시험일이 localStorage 에 저장", stored_exam.get("date") == "2027-03-07" and stored_exam.get("label") == "소방기술사 실기", stored_exam)
+pushed_exam = [p for p in json.loads(ctx.eval("JSON.stringify(__syncPushed)"))]
+last_payload = pushed_exam[-1][0].get("payload", {}) if pushed_exam else {}
+check("시험일이 Supabase payload 로 올라간다", (last_payload.get("exam") or {}).get("date") == "2027-03-07", last_payload.get("exam"))
+check("payload 시험일 라벨 공백 정리", (last_payload.get("exam") or {}).get("label") == "소방기술사 실기", (last_payload.get("exam") or {}).get("label"))
+
+# 스톱워치 2분 5초 → '오늘 기록에 추가' = 2분만 더해지고 5초는 남는다
+ctx.eval("StudyTracker.state.sw.accumulatedMs = 125000; StudyTracker.state.sw.running = false; StudyTracker.state.sw.startedAt = 0; StudyTracker.refresh();")
+check("스톱워치 2분 5초 표시", ctx.eval("document.getElementById('swTime').textContent") == "02:05",
+      ctx.eval("document.getElementById('swTime').textContent"))
+ctx.eval("StudyTracker.addStopwatchToToday();")
+drain(2)
+check("추가 후 오늘 기록 2분", "기록 2분" in ctx.eval("document.getElementById('swToday').textContent"),
+      ctx.eval("document.getElementById('swToday').textContent"))
+check("추가 후 남은 시간 00:05", ctx.eval("document.getElementById('swTime').textContent") == "00:05",
+      ctx.eval("document.getElementById('swTime').textContent"))
+check("추가 후 히어로 50시간 6분", ctx.eval("document.getElementById('heroTotal').textContent") == "50시간 6분",
+      ctx.eval("document.getElementById('heroTotal').textContent"))
+check("스톱워치 2분 추가 후에도 초는 안 버려진다", ctx.eval("StudyTracker.elapsedMs()") == 5000, ctx.eval("StudyTracker.elapsedMs()"))
+
+ctx.eval("StudyTracker.addMinutesToToday(25);")
+drain(3)
+check("25분 더하면 히어로 50시간 31분", ctx.eval("document.getElementById('heroTotal').textContent") == "50시간 31분",
+      ctx.eval("document.getElementById('heroTotal').textContent"))
+stored_days = json.loads(ctx.eval("window.localStorage.getItem('study-tracker:v1:days')"))
+check("오늘(11/28) 27분이 localStorage 에 저장", stored_days.get("2026-11-28", {}).get("minutes") == 27, stored_days.get("2026-11-28"))
+cal_new = ctx.eval("document.getElementById('calendar').innerHTML")
+check("달력 11/28 칸에 0:27 표시", "0:27" in cal_new, cal_new[:80])
+pushed2 = json.loads(ctx.eval("JSON.stringify(__syncPushed)"))
+payload2 = pushed2[-1][0].get("payload", {}) if pushed2 else {}
+check("27분이 Supabase payload entries 에 들어간다", (payload2.get("entries") or {}).get("2026-11-28", {}).get("minutes") == 27,
+      (payload2.get("entries") or {}).get("2026-11-28"))
+
+# 탭 전환
+ctx.eval("StudyTracker.setTab('exam');")
+check("D-Day 탭 선택 시 패널 전환", ctx.eval("document.getElementById('panelExam').hidden") is False and
+      ctx.eval("document.getElementById('panelStopwatch').hidden") is True)
+check("탭 aria-selected 갱신", ctx.eval("document.getElementById('tabExam').getAttribute('aria-selected')") == "true" and
+      ctx.eval("document.getElementById('tabStopwatch').getAttribute('aria-selected')") == "false")
+ctx.eval("StudyTracker.setTab('stopwatch');")
+check("스톱워치 탭으로 되돌아오기", ctx.eval("document.getElementById('panelStopwatch').hidden") is False and
+      ctx.eval("document.getElementById('panelExam').hidden") is True)
 
 # ---------------------------------------------------------------- 13. 페이지·보안 정적 검사
 section("14. index.html 배선 및 비밀정보 검사")

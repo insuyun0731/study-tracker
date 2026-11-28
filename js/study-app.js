@@ -14,6 +14,8 @@
   var STORE_DAYS = 'study-tracker:v1:days';
   var STORE_GOALS = 'study-tracker:v1:goals';
   var STORE_META = 'study-tracker:v1:meta';
+  var STORE_EXAM = 'study-tracker:v1:exam';
+  var STORE_SW = 'study-tracker:v1:stopwatch';
 
   var state = {
     base: null,
@@ -26,6 +28,9 @@
     overrides: {},        // applyOverrides 용 분 단위 map (파생)
     goalOverrides: {},    // 파생
     remoteBriefings: {},  // 다른 기기가 올린 브리핑 (공식 JSON 우선)
+    exam: null,           // { date: '2027-03-07', label: '소방기술사', at: ... }
+    sw: { running: false, startedAt: 0, accumulatedMs: 0 },
+    tab: 'stopwatch',
     resetAt: 0,
     sync: { status: 'idle', detail: '', at: null },
     syncReady: false,
@@ -83,6 +88,29 @@
     writeStore(STORE_META, { resetAt: state.resetAt, lastSyncAt: state.sync.at || 0 });
   }
 
+  /* ---------------- 시험일 · 스톱워치 저장소 ---------------- */
+
+  function readExam() { return Core.normalizeExam(readStore(STORE_EXAM)); }
+  function writeExam() {
+    if (state.exam) { writeStore(STORE_EXAM, state.exam); }
+    else { writeStore(STORE_EXAM, {}); }
+  }
+
+  function readStopwatch() {
+    var raw = readStore(STORE_SW);
+    var accumulatedMs = Math.max(0, Number(raw.accumulatedMs) || 0);
+    var startedAt = Math.max(0, Number(raw.startedAt) || 0);
+    var running = !!raw.running && startedAt > 0;
+    return { running: running, startedAt: running ? startedAt : 0, accumulatedMs: accumulatedMs };
+  }
+  function writeStopwatch() {
+    writeStore(STORE_SW, {
+      running: !!state.sw.running,
+      startedAt: state.sw.startedAt || 0,
+      accumulatedMs: Math.max(0, Math.round(state.sw.accumulatedMs || 0))
+    });
+  }
+
   /* ---------------- 데이터 로드 ---------------- */
 
   function isValidLog(obj) {
@@ -136,7 +164,15 @@
       if (has(baseBriefings, k) && Core.parseKey(k)) { briefings[k] = baseBriefings[k]; }
     }
     merged.briefingsByDate = briefings;
+    merged.exam = Core.normalizeExam(state.exam) || Core.normalizeExam(state.base && state.base.exam);
     return merged;
+  }
+
+  /** 지금 보여 줄 시험일 — 이 기기/서버 값이 없으면 공식 JSON 값 */
+  function currentExam() {
+    var e = Core.normalizeExam(state.exam);
+    if (e) { return e; }
+    return Core.normalizeExam(state.base && state.base.exam);
   }
 
   /* ---------------- 초기 달·날짜 선택 ---------------- */
@@ -221,14 +257,14 @@
       : (stats.daysLeft > 0 ? '남은 ' + stats.daysLeft + '일 · 하루 ' + Core.formatDuration(stats.neededPerDay) : '이번 달이 끝났어요');
 
     var cards = [
-      { icon: 'clock', label: '이번 달 총 공부시간', value: Core.formatDuration(stats.totalMinutes), sub: stats.totalMinutes + '분 · ' + stats.label, tone: 'primary' },
-      { icon: 'calendar', label: '기록한 날', value: stats.recordedDays + '일', sub: stats.monthDays + '일 중 ' + stats.recordedDays + '일 기록' },
-      { icon: 'average', label: '기록일 평균', value: stats.recordedDays ? Core.formatSeconds(stats.avgSeconds) : '—', sub: '공부한 날만 기준' },
-      { icon: 'trophy', label: '하루 최고', value: best ? Core.formatDuration(best.minutes) : '—', sub: best ? best.label : '기록 없음' },
-      { icon: 'flame', label: '현재 연속', value: streak.current + '일', sub: streakSub, tone: 'accent' },
-      { icon: 'medal', label: '최장 연속', value: streak.longest + '일', sub: streak.longest ? Core.formatDateLabel(streak.longestStart) + ' ~ ' + Core.formatDateLabel(streak.longestEnd) : '기록 없음' },
-      { icon: 'target', label: '이번 달 목표', value: Core.formatDuration(stats.goalMinutes), sub: '달성률 ' + stats.achievedPct + '%' },
-      { icon: 'flag', label: '남은 목표', value: remainValue, sub: remainSub }
+      { icon: 'clock', label: '이번 달 총 공부시간', value: Core.formatDuration(stats.totalMinutes), sub: stats.totalMinutes + '분 · ' + stats.label, tone: 'coral' },
+      { icon: 'calendar', label: '기록한 날', value: stats.recordedDays + '일', sub: stats.monthDays + '일 중 ' + stats.recordedDays + '일 기록', tone: 'sky' },
+      { icon: 'average', label: '기록일 평균', value: stats.recordedDays ? Core.formatSeconds(stats.avgSeconds) : '—', sub: '공부한 날만 기준', tone: 'sage' },
+      { icon: 'trophy', label: '하루 최고', value: best ? Core.formatDuration(best.minutes) : '—', sub: best ? best.label : '기록 없음', tone: 'amber' },
+      { icon: 'flame', label: '현재 연속', value: streak.current + '일', sub: streakSub, tone: 'terracotta' },
+      { icon: 'medal', label: '최장 연속', value: streak.longest + '일', sub: streak.longest ? Core.formatDateLabel(streak.longestStart) + ' ~ ' + Core.formatDateLabel(streak.longestEnd) : '기록 없음', tone: 'lavender' },
+      { icon: 'target', label: '이번 달 목표', value: Core.formatDuration(stats.goalMinutes), sub: '달성률 ' + stats.achievedPct + '%', tone: 'rose' },
+      { icon: 'flag', label: '남은 목표', value: remainValue, sub: remainSub, tone: 'sky' }
     ];
 
     var html = '';
@@ -355,6 +391,249 @@
     setEntry(key, total);
     applyAll();
     showToast(total > 0 ? '저장했어요 · 다른 기기에도 반영합니다' : '이 날 기록을 지웠어요 · 다른 기기에도 반영합니다');
+  }
+
+  /* ---------------- 렌더: 시험 D-Day ---------------- */
+
+  function renderExam(stats) {
+    var info = Core.examInfo(currentExam(), state.today);
+    var raw = Core.normalizeExam(currentExam()) || {};
+
+    var hero = $('heroDday');
+    if (hero) {
+      hero.className = 'hero__dday' + (info.set ? (info.isPast ? ' is-past' : '') : ' is-empty');
+      hero.setAttribute('aria-label', info.set
+        ? (info.label + ' ' + info.dateLabel + ' · ' + info.text)
+        : '시험일 미설정 — 눌러서 시험일 정하기');
+    }
+    if ($('heroDdayValue')) { $('heroDdayValue').textContent = info.set ? info.text : 'D-?'; }
+    if ($('heroDdayDate')) {
+      $('heroDdayDate').textContent = info.set
+        ? info.label + ' · ' + info.dateLabel.replace(/^\d{4}년 /, '')
+        : '시험일 미설정';
+    }
+
+    var examBox = $('examDday');
+    var examWrap = $('exam');
+    if (examWrap && examWrap.classList) {
+      examWrap.classList.remove('is-empty');
+      examWrap.classList.remove('is-past');
+      if (!info.set) { examWrap.classList.add('is-empty'); }
+      else if (info.isPast) { examWrap.classList.add('is-past'); }
+    }
+    if (examBox) { examBox.textContent = info.set ? info.text : 'D-?'; }
+    if ($('examDateText')) {
+      $('examDateText').textContent = info.set
+        ? info.dateLabel + ' · ' + info.label
+        : '시험일을 정하면 D-Day가 여기에 표시됩니다.';
+    }
+
+    var dateEl = $('examDate'), nameEl = $('examName');
+    if (dateEl && document.activeElement !== dateEl) { dateEl.value = info.set ? info.date : ''; }
+    if (nameEl && document.activeElement !== nameEl) { nameEl.value = raw.label || ''; }
+
+    var note = $('examNote');
+    if (note) {
+      if (!info.set) {
+        note.textContent = '시험일을 저장하면 폰·태블릿에도 함께 표시됩니다.';
+      } else if (info.isPast) {
+        note.textContent = '시험일이 지났어요 — 새 목표일을 정해 보세요. 지금까지 누적 ' + Core.formatDuration(Core.totalMinutes(state.data)) + '.';
+      } else {
+        var avg = stats && stats.recordedDays ? Math.round(stats.avgMinutes) : 0;
+        var projection = avg > 0 && info.days > 0 ? Math.round(avg * info.days) : 0;
+        note.textContent = '시험까지 ' + (info.days === 0 ? '오늘' : info.days + '일') +
+          ' · 지금 페이스(기록일 평균 ' + Core.formatDuration(avg) + ')라면 약 ' + Core.formatDuration(projection) + ' 더 쌓을 수 있어요.';
+      }
+    }
+  }
+
+  /* ---------------- 렌더: 스톱워치 ---------------- */
+
+  var swTimer = null;
+
+  function stopwatchElapsed() {
+    var ms = Math.max(0, Number(state.sw.accumulatedMs) || 0);
+    if (state.sw.running && state.sw.startedAt) {
+      ms += Math.max(0, Date.now() - state.sw.startedAt);
+    }
+    return Math.max(0, ms);
+  }
+
+  function swTick() {
+    var el = $('swTime');
+    if (el) { el.textContent = Core.formatStopwatch(stopwatchElapsed()); }
+  }
+
+  function startSwTimer() {
+    stopSwTimer();
+    if (typeof window.setInterval !== 'function') { return; }
+    swTimer = window.setInterval(swTick, 500);
+  }
+
+  function stopSwTimer() {
+    if (swTimer != null && typeof window.clearInterval === 'function') { window.clearInterval(swTimer); }
+    swTimer = null;
+  }
+
+  function renderStopwatch() {
+    var ms = stopwatchElapsed();
+    var timeEl = $('swTime');
+    if (timeEl) { timeEl.textContent = Core.formatStopwatch(ms); }
+
+    var startBtn = $('swStart'), pauseBtn = $('swPause');
+    if (startBtn) { startBtn.hidden = !!state.sw.running; }
+    if (pauseBtn) { pauseBtn.hidden = !state.sw.running; }
+
+    var box = $('stopwatch');
+    if (box && box.classList) {
+      if (state.sw.running) { box.classList.add('is-running'); } else { box.classList.remove('is-running'); }
+    }
+
+    var hint = $('swHint');
+    if (hint) {
+      hint.textContent = state.sw.running
+        ? '재는 중 — 멈추면 그때까지의 시간이 남아 있어요.'
+        : (ms > 0
+          ? '일시정지 상태 — 시작을 누르면 이어서 잽니다. ‘오늘 기록에 추가’를 누르면 1분 단위로 더해져요.'
+          : '시작을 누르고 공부한 만큼 재 두세요. 1분 단위로 오늘 기록에 더해집니다.');
+    }
+
+    var today = $('swToday');
+    if (today) {
+      var m = Core.minutesOn(state.data, state.today);
+      today.textContent = '오늘(' + Core.formatDateLabel(state.today) + ') 기록 ' +
+        (m > 0 ? Core.formatDuration(m) : '아직 없음') + ' · 잰 시간 ' + Core.formatStopwatch(ms);
+    }
+  }
+
+  function swStart() {
+    if (state.sw.running) { return; }
+    state.sw.startedAt = Date.now();
+    state.sw.running = true;
+    writeStopwatch();
+    startSwTimer();
+    renderStopwatch();
+  }
+
+  function swPause() {
+    if (!state.sw.running) { return; }
+    state.sw.accumulatedMs = stopwatchElapsed();
+    state.sw.running = false;
+    state.sw.startedAt = 0;
+    writeStopwatch();
+    stopSwTimer();
+    renderStopwatch();
+  }
+
+  function swReset(silent) {
+    var ms = stopwatchElapsed();
+    if (!silent && ms > 60000 && !window.confirm('지금까지 잰 ' + Core.formatStopwatch(ms) + '를 지울까요? 오늘 기록은 그대로 남습니다.')) { return; }
+    state.sw = { running: false, startedAt: 0, accumulatedMs: 0 };
+    writeStopwatch();
+    stopSwTimer();
+    renderStopwatch();
+    if (!silent) { showToast('스톱워치를 0:00으로 되돌렸어요'); }
+  }
+
+  /** 오늘 기록에 minutes 만큼 더한다(즉시 저장·동기화). */
+  function addToToday(minutes) {
+    var add = Math.round(Number(minutes) || 0);
+    if (!Core.parseKey(state.today) || add <= 0) { return null; }
+    var before = Core.minutesOn(state.data, state.today);
+    setEntry(state.today, before + add);
+    applyAll();
+    return { added: add, before: before, after: before + add };
+  }
+
+  function swAdd() {
+    var ms = stopwatchElapsed();
+    var minutes = Core.stopwatchMinutes(ms);
+    if (minutes < 1) { showToast('1분 이상 재야 기록에 더할 수 있어요'); return; }
+    var res = addToToday(minutes);
+    if (!res) { return; }
+    state.sw.accumulatedMs = Math.max(0, ms - minutes * 60000);
+    state.sw.startedAt = state.sw.running ? Date.now() : 0;
+    writeStopwatch();
+    renderStopwatch();
+    showToast(minutes + '분을 오늘 기록에 더했어요 · 오늘 ' + Core.formatDuration(res.after));
+  }
+
+  function setExam(dateKey, label) {
+    if (!Core.parseKey(dateKey)) {
+      showToast('시험일을 날짜 형식으로 정해 주세요.');
+      return null;
+    }
+    var name = String(label == null ? '' : label).replace(/\s+/g, ' ').trim().slice(0, 24);
+    state.exam = { date: dateKey, label: name, at: Date.now() };
+    writeExam();
+    scheduleSync();
+    applyAll();
+    var info = Core.examInfo(state.exam, state.today);
+    showToast(info.label + ' ' + info.text + '로 저장했어요 · 다른 기기에도 반영합니다');
+    return info;
+  }
+
+  /* ---------------- 렌더: 업적 배지 · 요일 패턴 ---------------- */
+
+  function renderBadges() {
+    var result = Core.computeAchievements(state.data, state.today);
+    var summary = $('badgeSummary');
+    if (summary) {
+      summary.textContent = result.achievedCount + ' / ' + result.totalCount + ' 달성' +
+        (result.next ? ' · 다음은 ' + result.next.name : ' · 전부 달성!');
+    }
+    var grid = $('badgeGrid');
+    if (!grid) { return; }
+    var html = '';
+    for (var i = 0; i < result.badges.length; i++) {
+      var b = result.badges[i];
+      html += '<article class="badge badge--' + b.tone + (b.achieved ? ' is-earned' : '') + '" title="' + esc(b.desc) + '">' +
+        '<span class="badge__emoji" aria-hidden="true">' + b.emoji + '</span>' +
+        '<p class="badge__name">' + esc(b.name) + '</p>' +
+        '<p class="badge__desc">' + esc(b.desc) + '</p>' +
+        '<div class="badge__track"><span class="badge__fill" style="width:' + b.pct + '%"></span></div>' +
+        '<p class="badge__value">' + esc(b.progressText) + (b.achieved ? ' · 달성' : '') + '</p>' +
+        '</article>';
+    }
+    grid.innerHTML = html;
+  }
+
+  function renderWeekday() {
+    var el = $('weekdayChart');
+    if (!el) { return; }
+    var w = chartWidth('weekdayChart', 640);
+    el.innerHTML = Charts.weekdayBars(state.data, { width: w, height: w < 520 ? 172 : 195 });
+
+    var insight = $('weekdayInsight');
+    if (!insight) { return; }
+    var pattern = Core.weekdayPattern(state.data);
+    if (!pattern.recordedDays || !pattern.best) {
+      insight.textContent = '기록이 쌓이면 요일별로 언제 많이 앉는지 보여 드려요.';
+      return;
+    }
+    var text = '가장 많이 앉는 날은 ' + pattern.best.name + '요일(평균 ' +
+      Core.formatDuration(Math.round(pattern.best.avgMinutes)) + ')';
+    if (pattern.worst && pattern.worst.weekday !== pattern.best.weekday) {
+      text += ', 가장 짧은 날은 ' + pattern.worst.name + '요일(' +
+        Core.formatDuration(Math.round(pattern.worst.avgMinutes)) + ')';
+    }
+    insight.textContent = text + '. 기록한 날 ' + pattern.recordedDays + '일만으로 계산했어요.';
+  }
+
+  /* ---------------- 탭 ---------------- */
+
+  function setTab(name) {
+    state.tab = (name === 'exam') ? 'exam' : 'stopwatch';
+    var pairs = [['stopwatch', 'tabStopwatch', 'panelStopwatch'], ['exam', 'tabExam', 'panelExam']];
+    for (var i = 0; i < pairs.length; i++) {
+      var on = pairs[i][0] === state.tab;
+      var btn = $(pairs[i][1]), panel = $(pairs[i][2]);
+      if (btn) {
+        if (on) { btn.classList.add('is-active'); } else { btn.classList.remove('is-active'); }
+        btn.setAttribute('aria-selected', on ? 'true' : 'false');
+      }
+      if (panel) { panel.hidden = !on; }
+    }
   }
 
   /* ---------------- 렌더: 차트 ---------------- */
@@ -522,7 +801,7 @@
 
   /* ---------------- 동기화 ---------------- */
 
-  function sig(entries, goals, resetAt) {
+  function sig(entries, goals, resetAt, exam) {
     var parts = [];
     var ek = Object.keys(entries || {}).sort();
     for (var i = 0; i < ek.length; i++) {
@@ -534,6 +813,8 @@
       var g = goals[gk[j]] || {};
       parts.push('g:' + gk[j] + '=' + (Number(g.minutes) || 0));
     }
+    var ex = Core.normalizeExam(exam);
+    parts.push('exam:' + (ex ? ex.date + '|' + ex.label : ''));
     return parts.join('|') + '#' + (Number(resetAt) || 0);
   }
 
@@ -542,7 +823,8 @@
       entries: state.entries,
       monthlyGoals: state.goals,
       resetAt: state.resetAt,
-      briefingsByDate: state.remoteBriefings
+      briefingsByDate: state.remoteBriefings,
+      exam: state.exam
     };
   }
 
@@ -566,6 +848,12 @@
     }
     if (JSON.stringify(merged.briefingsByDate || {}) !== JSON.stringify(state.remoteBriefings || {})) {
       state.remoteBriefings = merged.briefingsByDate || {};
+      changed = true;
+    }
+    var nextExam = Core.normalizeExam(merged.exam);
+    if (JSON.stringify(nextExam) !== JSON.stringify(Core.normalizeExam(state.exam))) {
+      state.exam = nextExam;
+      writeExam();
       changed = true;
     }
     return changed;
@@ -605,8 +893,8 @@
       applyAll();
 
       var remoteNorm = Core.normalizeSyncPayload(remote && remote.payload);
-      var remoteSig = remote ? sig(remoteNorm.entries, remoteNorm.monthlyGoals, remoteNorm.resetAt) : null;
-      var want = sig(state.entries, state.goals, state.resetAt);
+      var remoteSig = remote ? sig(remoteNorm.entries, remoteNorm.monthlyGoals, remoteNorm.resetAt, remoteNorm.exam) : null;
+      var want = sig(state.entries, state.goals, state.resetAt, currentExam());
       if (!remote || remoteSig !== want) { return pushNow(); }
       setSyncBadge('ok');
       return null;
@@ -668,10 +956,14 @@
       state.selectedDate = pickDateInMonth(state.monthKey);
     }
     renderHero(stats);
+    renderExam(stats);
+    renderStopwatch();
     renderMetrics(stats);
     renderCalendar(stats);
     renderDayDetail(stats);
     renderCharts();
+    renderWeekday();
+    renderBadges();
     renderGoal(stats);
     renderBriefing();
     renderDataManagement();
@@ -754,9 +1046,14 @@
       if (!window.confirm('이 브라우저에서 고친 기록과 목표를 모두 되돌릴까요? (원본 JSON은 그대로입니다)')) { return; }
       state.entries = {};
       state.goals = {};
+      state.exam = null;
+      state.sw = { running: false, startedAt: 0, accumulatedMs: 0 };
       state.resetAt = Date.now();
       writeStore(STORE_DAYS, {});
       writeStore(STORE_GOALS, {});
+      writeExam();
+      writeStopwatch();
+      stopSwTimer();
       writeMeta();
       applyAll();
       scheduleSync();
@@ -784,12 +1081,41 @@
       document.body.removeChild(ta);
     });
 
+    var tabSw = $('tabStopwatch'), tabExam = $('tabExam');
+    if (tabSw) { tabSw.addEventListener('click', function () { setTab('stopwatch'); }); }
+    if (tabExam) { tabExam.addEventListener('click', function () { setTab('exam'); }); }
+
+    var heroDday = $('heroDday');
+    if (heroDday) {
+      heroDday.addEventListener('click', function () {
+        setTab('exam');
+        var target = $('toolsTitle');
+        if (target && typeof target.scrollIntoView === 'function') {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    }
+
+    var swStartBtn = $('swStart'), swPauseBtn = $('swPause'), swResetBtn = $('swReset'), swAddBtn = $('swAdd');
+    if (swStartBtn) { swStartBtn.addEventListener('click', swStart); }
+    if (swPauseBtn) { swPauseBtn.addEventListener('click', swPause); }
+    if (swResetBtn) { swResetBtn.addEventListener('click', function () { swReset(false); }); }
+    if (swAddBtn) { swAddBtn.addEventListener('click', swAdd); }
+
+    var saveExamBtn = $('saveExam');
+    if (saveExamBtn) {
+      saveExamBtn.addEventListener('click', function () {
+        setExam(($('examDate') || {}).value, ($('examName') || {}).value);
+      });
+    }
+
     var resizeTimer = null;
     window.addEventListener('resize', function () {
       window.clearTimeout(resizeTimer);
       resizeTimer = window.setTimeout(function () {
         if (!state.data) { return; }
         renderCharts();
+        renderWeekday();
       }, 140);
     });
   }
@@ -827,6 +1153,8 @@
     state.today = Core.kstTodayKey();
     state.entries = readEntryMap(STORE_DAYS);
     state.goals = readEntryMap(STORE_GOALS);
+    state.exam = readExam();
+    state.sw = readStopwatch();
     var meta = readMeta();
     state.resetAt = meta.resetAt;
     if (meta.lastSyncAt) { state.sync.at = meta.lastSyncAt; }
@@ -836,11 +1164,30 @@
       state.source = res.source;
       state.monthKey = initialMonth();
       applyAll();
+      setTab(state.tab);
+      if (state.sw.running) { startSwTimer(); renderStopwatch(); }
       initSync();
     }).catch(function (err) {
       showFatal(err && err.message ? err.message : '알 수 없는 오류');
     });
   }
+
+  /* ---------------- 개발·검증용 훅 (창에서 현재 상태를 그대로 조작) ---------------- */
+
+  window.StudyTracker = {
+    version: 1,
+    state: state,
+    setTab: setTab,
+    setExam: setExam,
+    exam: function () { return Core.examInfo(currentExam(), state.today); },
+    addMinutesToToday: addToToday,
+    addStopwatchToToday: swAdd,
+    startStopwatch: swStart,
+    pauseStopwatch: swPause,
+    resetStopwatch: function () { swReset(true); },
+    elapsedMs: stopwatchElapsed,
+    refresh: applyAll
+  };
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', boot);
