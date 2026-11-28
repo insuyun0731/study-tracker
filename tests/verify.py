@@ -12,6 +12,8 @@ import re
 import sys
 
 import quickjs
+import html5lib
+import tinycss2
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA_PATH = ROOT / "data" / "study-log.json"
@@ -141,6 +143,12 @@ check("추가 후 최고일은 여전히 11/16", (s2["bestDay"] or {}).get("key"
 check("추가 후 달성률 103.1%", s2["achievedPct"] == 103.1, s2["achievedPct"])
 check("추가 후 남은 목표 0 · 초과 94분", s2["remainingMinutes"] == 0 and s2["overMinutes"] == 94,
       (s2["remainingMinutes"], s2["overMinutes"]))
+d2 = js("StudyCharts.dailyBars(LOG2, '2026-11', { width: 640, height: 230, todayKey: TODAY })")
+check("추가 후 막대 22개로 재계산", d2.count('<rect class="bar') == 22, d2.count('<rect class="bar'))
+c2 = js("StudyCharts.cumulativeLine(LOG2, '2026-11', { width: 640, height: 210 })")
+check("추가 후 누적 마지막 51시간 34분", "누적 51시간 34분" in c2)
+m2 = js("StudyCharts.monthlyBars(LOG2, { width: 640, height: 210 })")
+check("추가 후 월별 합계 51시간 34분", "51시간 34분" in m2)
 
 ctx.eval("var LOG3 = JSON.parse(JSON.stringify(LOG2)); LOG3.days['2026-11-16'] = { minutes: 200 };")
 s3 = js_json("StudyCore.computeStats(LOG3, '2026-11', '2026-11-28')")
@@ -169,6 +177,12 @@ check("내보내기에 11/28 반영 · 11/03 제외", "2026-11-28" in exported["
 check("내보내기 항목은 minutes 만", all(set(v.keys()) == {"minutes"} for v in exported["days"].values()))
 check("내보내기 시간대 Asia/Seoul", exported["timezone"] == "Asia/Seoul")
 check("내보내기 브리핑 유지", isinstance(exported["briefing"], dict))
+check("원본 내보내기 = 원본 JSON", js_json("StudyCore.toExportObject(LOG)") == DATA)
+
+ctx.eval("var LOGC = JSON.parse(JSON.stringify(LOG)); LOGC.days['2026-11-05'] = { minutes: 45, memo: '화재안전기준 3장' };")
+mm = js_json("StudyCore.toExportObject(StudyCore.applyOverrides(LOGC, { '2026-11-05': 60 }))")
+check("메모는 수정·내보내기에도 유지", mm["days"].get("2026-11-05") == {"minutes": 60, "memo": "화재안전기준 3장"},
+      mm["days"].get("2026-11-05"))
 
 # ---------------------------------------------------------------- 8. 포맷터
 section("8. 표시 형식")
@@ -220,15 +234,51 @@ empty = js("StudyCharts.dailyBars(LOG, '2026-10', { width: 400 })")
 check("기록 없는 달은 안내 문구", "chart-empty" in empty and "기록이 없습니다" in empty)
 check("막대 0개(빈 달)", '<rect class="bar' not in empty)
 
-# ---------------------------------------------------------------- 10. 오프라인 사본 일치
-section("10. 오프라인 사본(data/study-log.embed.js)")
+# ---------------------------------------------------------------- 10. 브리핑 숫자 정합성
+section("10. 브리핑 문장 숫자 ↔ 실제 통계")
+text = "\n".join(DATA["briefing"]["paragraphs"])
+streak_sum = sum(DATA["days"][k]["minutes"] for k in DATA["days"] if "2026-11-18" <= k <= "2026-11-27")
+streak_avg = js(f"StudyCore.formatDuration(Math.round({streak_sum} / 10))")
+briefing_expects = [
+    ("50시간 4분", js(f"StudyCore.formatDuration({total})")),
+    ("하루 2시간 23분", "하루 " + js(f"StudyCore.formatDuration(Math.round({total} / 21))")),
+    ("27일 중 21일", "27일 중 " + str(stats["recordedDays"]) + "일"),
+    ("11월 16일 6시간", "11월 16일 " + js(f"StudyCore.formatDuration({(best or {}).get('minutes')})")),
+    ("연속 10일", "연속 " + str(stats["streak"]["current"]) + "일"),
+    ("1303분", str(streak_sum) + "분"),
+    ("하루 평균 2시간 10분", "하루 평균 " + streak_avg),
+    ("3000분 중 3004분", f"{stats['goalMinutes']}분 중 {total}분"),
+    ("달성률 100.1%", "달성률 " + str(stats["achievedPct"]) + "%"),
+    ("15일 4시간 24분", "15일 " + js("StudyCore.formatDuration(264)")),
+    ("22일 3시간 13분", "22일 " + js("StudyCore.formatDuration(193)")),
+    ("6일은", "6일은"),
+]
+for claimed, computed in briefing_expects:
+    check(f"브리핑 '{claimed}' 문장과 계산값 일치", claimed == computed and claimed in text, f"문장={claimed!r} 계산={computed!r} 포함={claimed in text}")
+
+check("브리핑이 통계와 별도 필드", "briefing" in DATA and "days" in DATA and "paragraphs" in DATA["briefing"])
+
+# ---------------------------------------------------------------- 11. 기록 없는 달
+section("11. 기록 없는 달(2026-12) 보기")
+s12 = js_json("StudyCore.computeStats(LOG, '2026-12', '2026-11-28')")
+check("12월 기록일 0일", s12["recordedDays"] == 0)
+check("12월 누적 0분 · 최고일 없음", s12["totalMinutes"] == 0 and s12["bestDay"] is None)
+check("12월 달성률 0%", s12["achievedPct"] == 0)
+check("12월 남은 날 31일 · 하루 97분 필요", s12["daysLeft"] == 31 and s12["neededPerDay"] == 97,
+      (s12["daysLeft"], s12["neededPerDay"]))
+check("12월 보기에도 현재 연속은 오늘 기준 10일", s12["streak"]["current"] == 10, s12["streak"]["current"])
+check("평균 0초 표시", js("StudyCore.formatSeconds(0)") == "0초")
+check("12월 막대차트는 빈 상태", "chart-empty" in js("StudyCharts.dailyBars(LOG, '2026-12', { width: 400 })"))
+
+# ---------------------------------------------------------------- 12. 오프라인 사본 일치
+section("12. 오프라인 사본(data/study-log.embed.js)")
 ctx.eval("var window = {};")
 ctx.eval(EMBED_PATH.read_text(encoding="utf-8"))
 embed = js_json("window.STUDY_LOG_FALLBACK")
 check("오프라인 사본이 JSON과 동일", embed == DATA)
 
 # ---------------------------------------------------------------- 11. 앱 렌더링 (DOM 스텁)
-section("11. 화면 렌더링 스모크 테스트 (DOM 스텁 + QuickJS)")
+section("13. 화면 렌더링 스모크 테스트 (DOM 스텁 + QuickJS)")
 shim = r"""
 var __fixedNow = Date.UTC(2026, 10, 28, 12, 0, 0);   // 2026-11-28 21:00 KST
 Date.now = function () { return __fixedNow; };
@@ -324,8 +374,8 @@ for src, delta, expect in [("2026-11", -1, "2026-10"), ("2026-03", -1, "2026-02"
     got = js(f"StudyCore.shiftMonth('{src}', {delta})")
     check(f"월 이동 {src} {delta:+d} → {expect}", got == expect, got)
 
-# ---------------------------------------------------------------- 12. 페이지·보안 정적 검사
-section("12. index.html 배선 및 비밀정보 검사")
+# ---------------------------------------------------------------- 13. 페이지·보안 정적 검사
+section("14. index.html 배선 및 비밀정보 검사")
 html = HTML_PATH.read_text(encoding="utf-8")
 app_src = APP_PATH.read_text(encoding="utf-8")
 assets = re.findall(r'(?:src|href)="([^"]+)"', html)
@@ -353,6 +403,20 @@ check("외부 JS 라이브러리 의존 없음", not re.search(r'src="https?://(
 check("모바일 viewport 메타", 'name="viewport"' in html)
 check("한국어 lang 속성", '<html lang="ko">' in html)
 check("폰트 폴백 포함", "Apple SD Gothic Neo" in (ROOT / "assets" / "styles.css").read_text(encoding="utf-8"))
+
+# ---------------------------------------------------------------- 15. CSS/HTML 문법
+section("15. CSS·HTML 문법 검사")
+css_text = (ROOT / "assets" / "styles.css").read_text(encoding="utf-8")
+rules = tinycss2.parse_stylesheet(css_text, skip_whitespace=True, skip_comments=True)
+css_errors = [r for r in rules if r.type == "error"]
+for rule in rules:
+    if rule.type == "qualified-rule":
+        css_errors += [d for d in tinycss2.parse_declaration_list(rule.content, skip_whitespace=True, skip_comments=True) if d.type == "error"]
+check(f"CSS 규칙 {len(rules)}개 파싱 오류 없음", not css_errors, css_errors[:3])
+
+html_parser = html5lib.HTMLParser(strict=False)
+html_parser.parse(html)
+check("HTML 파싱 오류 없음", not html_parser.errors, html_parser.errors[:3])
 
 # ---------------------------------------------------------------- 결과
 print()

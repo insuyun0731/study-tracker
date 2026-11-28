@@ -222,7 +222,7 @@
         if (c.minutes == null) { classes.push('day--none'); }
         if (c.isToday) { classes.push('day--today'); }
         if (state.selectedDate === c.key) { classes.push('day--selected'); }
-        var label = c.day + '일 · ' + (c.minutes != null ? Core.formatDuration(c.minutes) : '기록 없음');
+        var label = Core.formatDateLabel(c.key) + ' · ' + (c.minutes != null ? Core.formatDuration(c.minutes) : '기록 없음');
         html += '<button type="button" class="' + classes.join(' ') + '" role="gridcell" data-date="' + c.key + '" aria-label="' + esc(label) + '"' +
           (state.selectedDate === c.key ? ' aria-current="true"' : '') + '>' +
           '<span class="day__num">' + c.day + '</span>' +

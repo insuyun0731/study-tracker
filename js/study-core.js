@@ -378,7 +378,11 @@
         var val = Number(overrides[k]);
         if (!isFinite(val)) { continue; }
         if (val <= 0) { delete copy.days[k]; }
-        else { copy.days[k] = { minutes: Math.round(val) }; }
+        else {
+          var prev = days[k];
+          var memo = (prev && typeof prev === 'object' && typeof prev.memo === 'string' && prev.memo) ? prev.memo : null;
+          copy.days[k] = memo ? { minutes: Math.round(val), memo: memo } : { minutes: Math.round(val) };
+        }
         copy.overriddenDays += 1;
       }
     }
@@ -392,7 +396,10 @@
     var days = daysMap(data), out = {};
     var keys = recordedKeys(data);
     for (var i = 0; i < keys.length; i++) {
-      out[keys[i]] = { minutes: minutesOn(data, keys[i]) };
+      var entry = daysMap(data)[keys[i]];
+      var item = { minutes: minutesOn(data, keys[i]) };
+      if (entry && typeof entry === 'object' && typeof entry.memo === 'string' && entry.memo) { item.memo = entry.memo; }
+      out[keys[i]] = item;
     }
     var goals = {};
     var src = (data && data.monthlyGoals) ? data.monthlyGoals : {};
