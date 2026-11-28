@@ -418,6 +418,21 @@ html_parser = html5lib.HTMLParser(strict=False)
 html_parser.parse(html)
 check("HTML 파싱 오류 없음", not html_parser.errors, html_parser.errors[:3])
 
+# ---------------------------------------------------------------- 16. 배포용 단일 파일
+section("16. 배포용 단일 파일(dist/study-tracker.html)")
+sys.path.insert(0, str(ROOT / "tools"))
+import build_standalone  # noqa: E402
+
+standalone_path = ROOT / "dist" / "study-tracker.html"
+check("dist 파일 존재", standalone_path.exists())
+if standalone_path.exists():
+    standalone = standalone_path.read_text(encoding="utf-8")
+    check("dist 가 최신 빌드와 일치 (수정 후 재빌드 필요 없음)", standalone == build_standalone.build())
+    check("dist 에 CSS·JS·데이터 인라인", "<style>" in standalone and "window.STUDY_LOG_FALLBACK" in standalone)
+    check("dist 에 로컬 참조 없음", not re.search(r'(?:src|href)="(?!#|https://)', standalone))
+    check("dist 에 11월 기록 포함", '"2026-11-02"' in standalone and '"2026-11-27"' in standalone)
+    check("dist 에 비밀키 없음", not secret_pat.search(standalone))
+
 # ---------------------------------------------------------------- 결과
 print()
 if failures:

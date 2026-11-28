@@ -22,6 +22,9 @@ python3 -m http.server 8000
 
 서버로 열면 항상 `data/study-log.json` 원본을 읽습니다.
 
+3. **폰에서 바로 보기** — `dist/study-tracker.html` 파일 하나만 있으면 됩니다. CSS·JS·데이터가
+   모두 한 파일에 들어 있어서 채팅 첨부로 받아 열거나(크롬) 파일 앱에서 열면 그대로 동작합니다.
+
 ## 화면 구성
 
 | 위치 | 내용 |
@@ -45,8 +48,11 @@ study-tracker/
 ├── js/study-app.js            화면 렌더링·이벤트·localStorage
 ├── data/study-log.json        원본 기록 (이 파일이 기준)
 ├── data/study-log.embed.js    위 JSON의 오프라인 사본 (자동 생성)
+├── dist/study-tracker.html    배포용 단일 파일 (CSS·JS·데이터 인라인, 자동 생성)
 ├── tools/embed_fallback.py    JSON → 오프라인 사본 생성
-└── tests/verify.py            검증 스크립트
+├── tools/build_standalone.py  한 파일 빌드
+├── tests/verify.py            검증 스크립트
+└── tests/render_preview.py    차트 PNG 미리보기(개발용)
 ```
 
 ## 데이터 형식
@@ -79,10 +85,11 @@ study-tracker/
 
 1. 사이트에서 날짜를 눌러 시간·분을 입력하고 **저장** (브라우저에만 저장됨).
 2. **데이터 관리 → JSON 내려받기** 로 `study-log.json` 을 받아 `data/study-log.json` 을 덮어쓰기.
-3. 오프라인 사본 갱신:
+3. 오프라인 사본과 단일 파일 갱신:
 
 ```bash
-python3 tools/embed_fallback.py
+python3 tools/embed_fallback.py     # data/study-log.embed.js
+python3 tools/build_standalone.py   # dist/study-tracker.html
 ```
 
 ## 검증
