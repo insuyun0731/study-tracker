@@ -1073,7 +1073,7 @@ code {
 }
 @supports ((-webkit-background-clip: text) or (background-clip: text)) {
   .stopwatch__time {
-    background: linear-gradient(112deg, #C15C43 0%, #E3AE4E 48%, #7FA46B 100%);
+    background: linear-gradient(112deg, #B0492F 0%, #C08A2E 38%, #B9732A 62%, #5F8450 100%);
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -1395,6 +1395,12 @@ code {
   .briefing__body p { font-size: 14px; }
   .badge-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
   .badge__name { font-size: 13px; }
+}
+
+@media (max-width: 380px) {
+  .metric__label { font-size: 10px; letter-spacing: -0.025em; }
+  .metric__value { font-size: 17px; }
+  .metric { padding: 11px 11px 10px; }
 }
 
 @media (max-width: 420px) {
