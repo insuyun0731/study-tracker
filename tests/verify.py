@@ -171,6 +171,14 @@ check("지난 달 plan: isPast · 추천 없음", past_plan["isPast"] is True an
 check("잘못된 달은 null", js("StudyCore.goalPlan(LOG, '2026-13', '2026-11-28')") is None)
 check("roundGoalStep(3518.97) = 3600 · roundGoalStep(5321.4) = 5400",
       js("StudyCore.roundGoalStep(3518.97)") == 3600 and js("StudyCore.roundGoalStep(5321.4)") == 5400)
+ctx.eval("var LOGH = JSON.parse(JSON.stringify(LOG)); LOGH.monthlyGoals['2026-11'] = 6000;")
+high_goal = js_json("StudyCore.goalPlan(LOGH, '2026-11', '2026-11-28')")
+check("목표를 100시간으로 잡아 둔 달: 추천은 분석값(60시간) 그대로, 목표보다 낮음",
+      high_goal["goalMinutes"] == 6000 and high_goal["recommendedMinutes"] == 3600 and high_goal["recommendationDiffMinutes"] == -2400,
+      (high_goal["goalMinutes"], high_goal["recommendedMinutes"], high_goal["recommendationDiffMinutes"]))
+check("추천은 이번 달 목표 때문에 부풀지 않는다(점화식: 페이스+20%·5시간 단위)",
+      high_goal["recommendedMinutes"] == js("StudyCore.roundGoalStep(3004 + 3 * (3004 / 21) * 1.2)"))
+
 ctx.eval("var LOGG = JSON.parse(JSON.stringify(LOG)); LOGG.monthlyGoals = {};")
 check("목표가 없는 달은 기본 50시간에서 시작해도 추천은 낮아지지 않는다",
       js_json("StudyCore.goalPlan(LOGG, '2026-12', '2026-11-28')")["recommendedMinutes"] == 5400,
@@ -800,6 +808,21 @@ check("목표가 추천과 같아지면 적용 버튼 다시 숨김", ctx.eval("
 ctx.eval("delete StudyTracker.state.goals['2026-12']; window.localStorage.removeItem('study-tracker:v1:goals');")
 ctx.eval("StudyTracker.state.monthKey = '2026-11'; StudyTracker.refresh();")
 check("11월로 돌아오면 목표 60시간", ctx.eval("document.getElementById('heroGoal').textContent") == "60시간",
+      ctx.eval("document.getElementById('heroGoal').textContent"))
+
+ctx.eval("StudyTracker.state.goals['2026-11'] = { minutes: 6000, at: Date.now() }; StudyTracker.refresh();")
+check("웹에서 목표를 100시간으로 올려 둔 경우 추세 줄이 100시간을 보여 준다",
+      "100시간" in ctx.eval("document.getElementById('goalTrend').textContent"),
+      ctx.eval("document.getElementById('goalTrend').textContent"))
+check("그때 추천 칸은 분석값 60시간 · 적용 버튼 숨김",
+      ctx.eval("document.getElementById('goalRecommend').textContent") == "60시간" and
+      ctx.eval("document.getElementById('applyGoal').hidden") is True,
+      ctx.eval("document.getElementById('goalRecommend').textContent"))
+check("근거 문구가 '지금 목표(100시간)가 그보다 높으니'로 이어진다",
+      "지금 목표(100시간)가 그보다 높으니" in ctx.eval("document.getElementById('goalWhy').textContent"),
+      ctx.eval("document.getElementById('goalWhy').textContent"))
+ctx.eval("delete StudyTracker.state.goals['2026-11']; window.localStorage.removeItem('study-tracker:v1:goals'); StudyTracker.refresh();")
+check("되돌리면 다시 11월 목표 60시간", ctx.eval("document.getElementById('heroGoal').textContent") == "60시간",
       ctx.eval("document.getElementById('heroGoal').textContent"))
 
 # 시험일 저장 → 상단 배지·패널·localStorage·동기화 payload

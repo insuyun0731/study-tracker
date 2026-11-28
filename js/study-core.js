@@ -389,7 +389,8 @@
 
     var previousGoal = goalFor(data, monthKeyOf(addDays(keyOf(info.y, info.m, 1), -1)));
     var recommended = roundGoalStep(projected);
-    if (!isPast) { recommended = Math.max(recommended, previousGoal, month.goalMinutes); }
+    // 목표는 내려가지 않는다: 지난달 목표보다 낮은 추천은 하지 않는다(이번 달 목표가 더 높으면 그대로 둔다).
+    if (!isPast) { recommended = Math.max(recommended, previousGoal); }
 
     return {
       monthKey: monthKey,

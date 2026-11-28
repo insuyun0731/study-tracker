@@ -753,8 +753,14 @@
         head = recentNote + pace + '으로 ' + plan.days + '일을 채우면 ' + dur(round(plan.projectedMinutes)) +
           ' → 5시간 단위로 ' + dur(plan.recommendedMinutes) + '을 추천합니다.';
       }
-      if (head && plan.recommendationDiffMinutes > 0) {
-        head += ' 지금 목표보다 ' + dur(plan.recommendationDiffMinutes) + ' 높은 수치예요.';
+      if (head) {
+        if (plan.recommendationDiffMinutes > 0) {
+          head += ' 지금 목표보다 ' + dur(plan.recommendationDiffMinutes) + ' 높은 수치예요.';
+        } else if (plan.recommendationDiffMinutes === 0) {
+          head += ' 지금 목표와 같은 수준이라 더 올릴 건 없어요.';
+        } else {
+          head += ' 지금 목표(' + dur(plan.goalMinutes) + ')가 그보다 높으니, 남은 날은 지금 페이스보다 더 앉아야 채워집니다.';
+        }
       }
       why.textContent = head;
     }
