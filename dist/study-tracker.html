@@ -1094,6 +1094,36 @@ code {
       <div class="day-detail" id="dayDetail"></div>
     </section>
 
+    <section class="card briefing" aria-labelledby="briefingTitle">
+      <svg class="briefing__art" viewBox="0 0 96 74" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M22 48c0-11 7-18 17-18s17 7 17 18c0 12-7 18-17 18s-17-6-17-18Z" />
+        <path d="M28 33l-3-11 10 4M50 33l3-11-10 4" />
+        <path d="M31 45c1.2 1.6 3 1.6 4.2 0M43 45c1.2 1.6 3 1.6 4.2 0" />
+        <path d="M38 51h1.4M38.7 51v2M36.6 54.4c1.3 1.3 2.7 1.3 4 0" />
+        <rect x="62" y="52" width="26" height="7" rx="3.5" />
+        <rect x="65" y="44" width="21" height="7" rx="3.5" />
+        <path d="M70 32h12v9a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5v-9Z" />
+        <path d="M82 34h2.5a4 4 0 0 1 0 8H82" />
+        <path d="M73 26c1.8-2.4 0-4.2 1.2-6.6M79 26c1.8-2.4 0-4.2 1.2-6.6" />
+      </svg>
+      <div class="card__head card__head--briefing">
+        <div>
+          <h2 id="briefingTitle">공부갤 AI 브리핑</h2>
+          <p class="card__hint card__hint--briefing">선택한 날짜의 공부시간과 그날까지의 누적을 반영합니다</p>
+        </div>
+        <button type="button" class="btn btn--chip" id="briefingJump" hidden>최근 기록일로</button>
+      </div>
+      <p class="chip chip--dark" id="briefingMeta">—</p>
+      <div class="briefing__file">
+        <div class="briefing__bar" aria-hidden="true"><i></i><i></i><i></i></div>
+        <p class="briefing__filename" id="briefingFile">[공부갤] 공부 실적 근황.txt</p>
+        <p class="briefing__info" id="briefingInfo"></p>
+        <div class="briefing__body" id="briefingBody"></div>
+        <p class="briefing__note" id="briefingNote">※ 브리핑 문장은 날짜별로 저장되고, 위 숫자는 프로그램이 같은 데이터에서 계산합니다.</p>
+      </div>
+    </section>
+
+
     <section class="card" aria-labelledby="dailyChartTitle">
       <div class="card__head">
         <h2 id="dailyChartTitle"><span class="card__dot" aria-hidden="true"></span>일별 공부시간</h2>
@@ -1147,35 +1177,6 @@ code {
         </dl>
 
         <p class="streak-record" id="streakRecord"></p>
-      </div>
-    </section>
-
-    <section class="card briefing" aria-labelledby="briefingTitle">
-      <svg class="briefing__art" viewBox="0 0 96 74" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M22 48c0-11 7-18 17-18s17 7 17 18c0 12-7 18-17 18s-17-6-17-18Z" />
-        <path d="M28 33l-3-11 10 4M50 33l3-11-10 4" />
-        <path d="M31 45c1.2 1.6 3 1.6 4.2 0M43 45c1.2 1.6 3 1.6 4.2 0" />
-        <path d="M38 51h1.4M38.7 51v2M36.6 54.4c1.3 1.3 2.7 1.3 4 0" />
-        <rect x="62" y="52" width="26" height="7" rx="3.5" />
-        <rect x="65" y="44" width="21" height="7" rx="3.5" />
-        <path d="M70 32h12v9a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5v-9Z" />
-        <path d="M82 34h2.5a4 4 0 0 1 0 8H82" />
-        <path d="M73 26c1.8-2.4 0-4.2 1.2-6.6M79 26c1.8-2.4 0-4.2 1.2-6.6" />
-      </svg>
-      <div class="card__head card__head--briefing">
-        <div>
-          <h2 id="briefingTitle">공부갤 AI 브리핑</h2>
-          <p class="card__hint card__hint--briefing">선택한 날짜의 공부시간과 그날까지의 누적을 반영합니다</p>
-        </div>
-        <button type="button" class="btn btn--chip" id="briefingJump" hidden>최근 기록일로</button>
-      </div>
-      <p class="chip chip--dark" id="briefingMeta">—</p>
-      <div class="briefing__file">
-        <div class="briefing__bar" aria-hidden="true"><i></i><i></i><i></i></div>
-        <p class="briefing__filename" id="briefingFile">[공부갤] 공부 실적 근황.txt</p>
-        <p class="briefing__info" id="briefingInfo"></p>
-        <div class="briefing__body" id="briefingBody"></div>
-        <p class="briefing__note" id="briefingNote">※ 브리핑 문장은 날짜별로 저장되고, 위 숫자는 프로그램이 같은 데이터에서 계산합니다.</p>
       </div>
     </section>
 
@@ -1904,6 +1905,7 @@ window.STUDY_LOG_FALLBACK = {
       day: p.d,
       weekday: weekdayName(dateKey),
       dateLabel: formatDateLabel(dateKey),
+      dateShort: p.m + '월 ' + p.d + '일',
       minutes: minutes,
       hasRecord: minutes > 0,
       totalUntil: total,
@@ -1950,7 +1952,7 @@ window.STUDY_LOG_FALLBACK = {
     var avg = Math.round(s.avgMinutesUntil);
 
     if (s.isFuture) {
-      p.push(s.dateLabel + '. 아직 오지 않은 날이다. 결산은커녕 출발도 안 했다.');
+      p.push(s.dateShort + '. 아직 오지 않은 날이다. 결산은커녕 출발도 안 했다.');
       p.push('오늘(' + formatDateLabel(todayKey) + ')까지 누적 ' + dur(s.totalUntil) + ', 기록한 날 ' + s.recordedDaysUntil + '일 / 지난 ' + s.elapsedDays + '일.');
       if (s.remainingUntil > 0) {
         var need = Math.ceil(s.remainingUntil / Math.max(1, s.daysLeftFromDate));
@@ -1963,7 +1965,7 @@ window.STUDY_LOG_FALLBACK = {
     }
 
     if (!s.hasRecord) {
-      p.push(s.dateLabel + '. 기록 없다. 0분이 아니라 안 적은 날이다. 책을 안 폈는지, 폈는데 손으로 안 남겼는지는 이 글 보는 놈이 알아서 우기면 된다.');
+      p.push(s.dateShort + '. 기록 없다. 0분이 아니라 안 적은 날이다. 책을 안 폈는지, 폈는데 손으로 안 남겼는지는 이 글 보는 놈이 알아서 우기면 된다.');
       p.push('이날까지 누적 ' + dur(s.totalUntil) + '. 지난 ' + s.elapsedDays + '일 중 ' + s.recordedDaysUntil + '일만 기록했다.');
       if (s.recordedDaysUntil > 0) {
         p.push('기록일 평균 ' + dur(avg) + '. 하루 빠진 자리는 다음 날 두 배로 메꾸는 수밖에 없다.');
@@ -1976,7 +1978,7 @@ window.STUDY_LOG_FALLBACK = {
       return { kind: 'generated', title: title, asOf: dateKey, paragraphs: p, snapshot: s };
     }
 
-    p.push(s.dateLabel + ' ' + dur(s.minutes) + '. ' + s.weekday + '요일 하루치다.');
+    p.push(s.dateShort + ' ' + dur(s.minutes) + '. ' + s.weekday + '요일 하루치다.');
     p.push('이날까지 누적 ' + dur(s.totalUntil) + ', 기록한 날 ' + s.recordedDaysUntil + '일. 기록일 평균 ' + dur(avg) + '.');
     var diff = Math.round(s.minutes - s.avgMinutesUntil);
     p.push(diff === 0

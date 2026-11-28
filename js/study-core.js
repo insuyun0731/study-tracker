@@ -387,6 +387,7 @@
       day: p.d,
       weekday: weekdayName(dateKey),
       dateLabel: formatDateLabel(dateKey),
+      dateShort: p.m + '월 ' + p.d + '일',
       minutes: minutes,
       hasRecord: minutes > 0,
       totalUntil: total,
@@ -433,7 +434,7 @@
     var avg = Math.round(s.avgMinutesUntil);
 
     if (s.isFuture) {
-      p.push(s.dateLabel + '. 아직 오지 않은 날이다. 결산은커녕 출발도 안 했다.');
+      p.push(s.dateShort + '. 아직 오지 않은 날이다. 결산은커녕 출발도 안 했다.');
       p.push('오늘(' + formatDateLabel(todayKey) + ')까지 누적 ' + dur(s.totalUntil) + ', 기록한 날 ' + s.recordedDaysUntil + '일 / 지난 ' + s.elapsedDays + '일.');
       if (s.remainingUntil > 0) {
         var need = Math.ceil(s.remainingUntil / Math.max(1, s.daysLeftFromDate));
@@ -446,7 +447,7 @@
     }
 
     if (!s.hasRecord) {
-      p.push(s.dateLabel + '. 기록 없다. 0분이 아니라 안 적은 날이다. 책을 안 폈는지, 폈는데 손으로 안 남겼는지는 이 글 보는 놈이 알아서 우기면 된다.');
+      p.push(s.dateShort + '. 기록 없다. 0분이 아니라 안 적은 날이다. 책을 안 폈는지, 폈는데 손으로 안 남겼는지는 이 글 보는 놈이 알아서 우기면 된다.');
       p.push('이날까지 누적 ' + dur(s.totalUntil) + '. 지난 ' + s.elapsedDays + '일 중 ' + s.recordedDaysUntil + '일만 기록했다.');
       if (s.recordedDaysUntil > 0) {
         p.push('기록일 평균 ' + dur(avg) + '. 하루 빠진 자리는 다음 날 두 배로 메꾸는 수밖에 없다.');
@@ -459,7 +460,7 @@
       return { kind: 'generated', title: title, asOf: dateKey, paragraphs: p, snapshot: s };
     }
 
-    p.push(s.dateLabel + ' ' + dur(s.minutes) + '. ' + s.weekday + '요일 하루치다.');
+    p.push(s.dateShort + ' ' + dur(s.minutes) + '. ' + s.weekday + '요일 하루치다.');
     p.push('이날까지 누적 ' + dur(s.totalUntil) + ', 기록한 날 ' + s.recordedDaysUntil + '일. 기록일 평균 ' + dur(avg) + '.');
     var diff = Math.round(s.minutes - s.avgMinutesUntil);
     p.push(diff === 0
