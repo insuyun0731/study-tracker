@@ -349,6 +349,289 @@
     return weeks;
   }
 
+  /* ---------- 날짜별 브리핑 ---------- */
+
+  function briefingsMap(data) {
+    var map = (data && typeof data.briefingsByDate === 'object' && data.briefingsByDate) ? data.briefingsByDate : null;
+    return map || {};
+  }
+
+  /**
+   * 특정 날짜 시점의 스냅샷 — 그날 공부시간과 '그날까지의 누적'을 함께 계산한다.
+   * 기록이 없는 날은 minutes 0 이 아니라 hasRecord false 로 구분한다.
+   */
+  function snapshotUntil(data, dateKey, todayKey) {
+    var p = parseKey(dateKey);
+    if (!p) { return null; }
+    var mk = monthKeyOf(dateKey);
+    var info = monthInfo(mk);
+    var total = 0, recorded = 0, best = null;
+    for (var d = 1; d <= p.d; d++) {
+      var key = keyOf(p.y, p.m, d);
+      var m = minutesOn(data, key);
+      if (m > 0) {
+        total += m;
+        recorded += 1;
+        if (!best || m > best.minutes) { best = { key: key, minutes: m, label: formatDateLabel(key) }; }
+      }
+    }
+    var minutes = minutesOn(data, dateKey);
+    var goal = goalFor(data, mk);
+    var keys = recordedKeys(data).filter(function (k) { return k <= dateKey; });
+    var streak = computeStreaksFromKeys(keys, dateKey);
+    var isFuture = !!(todayKey && dayDiff(todayKey, dateKey) > 0);
+    return {
+      date: dateKey,
+      monthKey: mk,
+      monthLabel: formatMonthLabel(mk),
+      day: p.d,
+      weekday: weekdayName(dateKey),
+      dateLabel: formatDateLabel(dateKey),
+      minutes: minutes,
+      hasRecord: minutes > 0,
+      totalUntil: total,
+      recordedDaysUntil: recorded,
+      elapsedDays: p.d,
+      avgMinutesUntil: recorded ? total / recorded : 0,
+      bestUntil: best,
+      goalMinutes: goal,
+      remainingUntil: Math.max(0, goal - total),
+      overUntil: Math.max(0, total - goal),
+      achievedPctUntil: goal > 0 ? Math.round(total / goal * 1000) / 10 : 0,
+      daysLeftFromDate: info.days - p.d + 1,
+      monthDays: info.days,
+      monthTotalAll: monthTotal(data, mk),
+      streakCurrentUntil: streak.current,
+      streakStartUntil: streak.currentStart,
+      streakEndUntil: streak.currentEnd,
+      isToday: !!todayKey && todayKey === dateKey,
+      isFuture: isFuture
+    };
+  }
+
+  var BRIEFING_TAILS = [
+    '요약: 이 날 하루로 달이 바뀌지 않는다. 이런 날이 여섯 번 모이면 달이 끝난다.',
+    '정리: 달력에 색칠하는 재미로 앉아 있는 거면 차라리 낮잠을 자라. 책은 펴야 한다.',
+    '기록은 거짓말을 안 한다. 손으로 안 남긴 시간은 공부가 아니라 앉아 있던 시간이다.',
+    '다음 날 몫까지 미루지 마라. 미룬 건 결국 이 글에 숫자로 남는다.',
+    '이 글 쓰는 사람은 네 편이 아니다. 숫자만 본다. 숫자를 늘려라.',
+    '오늘 하나 더 앉으면 내일 이 문장이 조금 덜 창피해진다. 그게 전부다.',
+    '목표는 벽에 붙은 종이가 아니라 이 표의 합계다. 합계를 봐라.'
+  ];
+  function briefingTail(day) {
+    var i = Math.abs(Math.round(Number(day) || 0)) % BRIEFING_TAILS.length;
+    return BRIEFING_TAILS[i];
+  }
+
+  /** briefingsByDate 에 없는 날짜의 브리핑을 '계산값만' 으로 만든다. */
+  function generatedBriefing(data, dateKey, todayKey) {
+    var s = snapshotUntil(data, dateKey, todayKey);
+    if (!s) { return null; }
+    var dur = formatDuration;
+    var p = [];
+    var title = '[공부갤] ' + parseKey(dateKey).m + '월 ' + s.day + '일 근황.txt';
+    var avg = Math.round(s.avgMinutesUntil);
+
+    if (s.isFuture) {
+      p.push(s.dateLabel + '. 아직 오지 않은 날이다. 결산은커녕 출발도 안 했다.');
+      p.push('오늘(' + formatDateLabel(todayKey) + ')까지 누적 ' + dur(s.totalUntil) + ', 기록한 날 ' + s.recordedDaysUntil + '일 / 지난 ' + s.elapsedDays + '일.');
+      if (s.remainingUntil > 0) {
+        var need = Math.ceil(s.remainingUntil / Math.max(1, s.daysLeftFromDate));
+        p.push('목표 ' + dur(s.goalMinutes) + '까지 ' + dur(s.remainingUntil) + ' 남았고, 이 날부터 ' + s.daysLeftFromDate + '일이 남는다. 하루 ' + dur(need) + '씩이면 계산은 맞는다. 그 계산을 몸으로 하는 놈이 몇이나 되겠냐만.');
+      } else {
+        p.push('목표 ' + dur(s.goalMinutes) + '는 이미 ' + dur(s.overUntil) + ' 초과했다. 남은 날은 덤으로 채우는 칸이다.');
+      }
+      p.push(briefingTail(s.day));
+      return { kind: 'generated', title: title, asOf: dateKey, paragraphs: p, snapshot: s };
+    }
+
+    if (!s.hasRecord) {
+      p.push(s.dateLabel + '. 기록 없다. 0분이 아니라 안 적은 날이다. 책을 안 폈는지, 폈는데 손으로 안 남겼는지는 이 글 보는 놈이 알아서 우기면 된다.');
+      p.push('이날까지 누적 ' + dur(s.totalUntil) + '. 지난 ' + s.elapsedDays + '일 중 ' + s.recordedDaysUntil + '일만 기록했다.');
+      if (s.recordedDaysUntil > 0) {
+        p.push('기록일 평균 ' + dur(avg) + '. 하루 빠진 자리는 다음 날 두 배로 메꾸는 수밖에 없다.');
+      } else {
+        p.push('이달 첫 기록도 아직 없다. 누적 0분짜리 달력은 벽지와 다를 게 없다.');
+      }
+      p.push('목표 ' + dur(s.goalMinutes) + ' 중 ' + dur(s.totalUntil) + ', 달성률 ' + s.achievedPctUntil + '%. ' +
+        (s.remainingUntil > 0 ? '남은 ' + dur(s.remainingUntil) + '.' : '초과분 ' + dur(s.overUntil) + '. 이걸 자랑이라고 들고 나올 생각은 마라.'));
+      p.push(briefingTail(s.day));
+      return { kind: 'generated', title: title, asOf: dateKey, paragraphs: p, snapshot: s };
+    }
+
+    p.push(s.dateLabel + ' ' + dur(s.minutes) + '. ' + s.weekday + '요일 하루치다.');
+    p.push('이날까지 누적 ' + dur(s.totalUntil) + ', 기록한 날 ' + s.recordedDaysUntil + '일. 기록일 평균 ' + dur(avg) + '.');
+    var diff = Math.round(s.minutes - s.avgMinutesUntil);
+    p.push(diff === 0
+      ? '이 날은 평균과 정확히 같은 시간. 잘한 것도 못한 것도 아닌, 제자리 한 칸이다.'
+      : '이 날은 평균보다 ' + dur(Math.abs(diff)) + (diff > 0 ? ' 많다.' : ' 적다.') + (diff > 0 ? ' 이 정도면 그날은 앉긴 앉았다.' : ' 이걸로 위로받을 생각이면 접어라.'));
+    if (s.bestUntil) {
+      p.push('이날까지 최고 기록은 ' + s.bestUntil.label + ' ' + dur(s.bestUntil.minutes) + '. ' +
+        (s.bestUntil.key === s.date ? '그게 바로 이 날이다.' : '이 날은 그 기록의 ' + (s.bestUntil.minutes > 0 ? Math.round(s.minutes / s.bestUntil.minutes * 100) : 0) + '% 수준.'));
+    }
+    if (s.streakCurrentUntil > 1) {
+      p.push('연속 ' + s.streakCurrentUntil + '일(' + formatDateLabel(s.streakStartUntil) + '~' + formatDateLabel(s.streakEndUntil) + ')이다. 끊기면 다시 1일부터다.');
+    } else {
+      p.push('연속 기록은 이 날 1일. 여기서 또 비면 다음 날도 1일이다.');
+    }
+    p.push('목표 ' + dur(s.goalMinutes) + ' 중 ' + dur(s.totalUntil) + ', 달성률 ' + s.achievedPctUntil + '%. ' +
+      (s.remainingUntil > 0 ? '남은 ' + dur(s.remainingUntil) + ', 남은 날 ' + s.daysLeftFromDate + '일.' : '남은 건 없다. 초과 ' + dur(s.overUntil) + '.'));
+    p.push(briefingTail(s.day));
+    return { kind: 'generated', title: title, asOf: dateKey, paragraphs: p, snapshot: s };
+  }
+
+  /**
+   * 날짜별 브리핑. briefingsByDate[date] 가 있으면 그 문장을, 없으면 계산값으로 만든 문장을 돌려준다.
+   * 반환: { date, kind: 'stored'|'generated', title, asOf, paragraphs, snapshot }
+   */
+  function briefingFor(data, dateKey, todayKey) {
+    var key = parseKey(dateKey) ? dateKey : null;
+    if (!key) { return null; }
+    var snapshot = snapshotUntil(data, key, todayKey);
+    var stored = briefingsMap(data)[key];
+    var paragraphs = null, title = null, asOf = key;
+    if (typeof stored === 'string' && stored) {
+      paragraphs = [stored];
+    } else if (Array.isArray(stored) && stored.length) {
+      paragraphs = stored.slice();
+    } else if (stored && typeof stored === 'object' && Array.isArray(stored.paragraphs) && stored.paragraphs.length) {
+      paragraphs = stored.paragraphs.slice();
+      if (stored.title) { title = stored.title; }
+      if (stored.asOf) { asOf = stored.asOf; }
+    }
+    if (paragraphs) {
+      return {
+        date: key,
+        kind: 'stored',
+        title: title || ('[공부갤] ' + parseKey(key).m + '월 ' + parseKey(key).d + '일 근황.txt'),
+        asOf: asOf,
+        paragraphs: paragraphs,
+        snapshot: snapshot
+      };
+    }
+    return generatedBriefing(data, key, todayKey);
+  }
+
+  /** 데이터 안에서 가장 최근에 기록이 있는 날짜키(없으면 null) */
+  function latestRecordedDate(data) {
+    var keys = recordedKeys(data);
+    return keys.length ? keys[keys.length - 1] : null;
+  }
+
+  /* ---------- 기기 간 동기화(Supabase) 병합 ---------- */
+
+  /** study-log.json 의 updatedAt(날짜)을 KST 자정의 UTC 밀리초로 */
+  function baseUpdateMs(data) {
+    var p = parseKey(data && data.updatedAt);
+    return p ? Date.UTC(p.y, p.m - 1, p.d) - KST_OFFSET_MS : 0;
+  }
+
+  /** {minutes, at} 또는 숫자 → {minutes, at} (at: 그 값을 고친 시각, 모르면 0) */
+  function normalizeEntryValue(v) {
+    if (v == null) { return null; }
+    if (typeof v === 'object') {
+      var n = Number(v.minutes);
+      if (!isFinite(n)) { return null; }
+      var at = Number(v.at);
+      return { minutes: Math.max(0, Math.round(n)), at: isFinite(at) && at > 0 ? at : 0 };
+    }
+    var num = Number(v);
+    if (!isFinite(num)) { return null; }
+    return { minutes: Math.max(0, Math.round(num)), at: 0 };
+  }
+
+  function has(obj, key) { return !!obj && Object.prototype.hasOwnProperty.call(obj, key); }
+
+  /** 서버 payload 를 안전한 형태로 정리한다. */
+  function normalizeSyncPayload(payload) {
+    var src = (payload && typeof payload === 'object') ? payload : {};
+    var out = { entries: {}, monthlyGoals: {}, briefingsByDate: {}, baseUpdatedAt: src.baseUpdatedAt || null, resetAt: Math.max(0, Number(src.resetAt) || 0) };
+    var e = (src.entries && typeof src.entries === 'object') ? src.entries : {};
+    for (var k in e) {
+      if (!has(e, k) || !parseKey(k)) { continue; }
+      var v = normalizeEntryValue(e[k]);
+      if (v) { out.entries[k] = v; }
+    }
+    var g = (src.monthlyGoals && typeof src.monthlyGoals === 'object') ? src.monthlyGoals : {};
+    for (var mk in g) {
+      if (!has(g, mk) || !monthInfo(mk)) { continue; }
+      var gv = normalizeEntryValue(g[mk]);
+      if (gv) { out.monthlyGoals[mk] = gv; }
+    }
+    var b = (src.briefingsByDate && typeof src.briefingsByDate === 'object') ? src.briefingsByDate : {};
+    for (var d in b) {
+      if (has(b, d) && parseKey(d) && b[d]) { out.briefingsByDate[d] = b[d]; }
+    }
+    return out;
+  }
+
+  /**
+   * 로컬 수정(entries·monthlyGoals)과 원격 payload 를 합친다.
+   * 규칙
+   *  - 같은 날짜는 더 나중에 고친 쪽(at이 큰 쪽)이 이긴다.
+   *  - 단, study-log.json 공식 기록이 그 수정보다 새로우면(updatedAt >= at) 공식 값이 이긴다.
+   *  - 공식 값과 같은 수정은 저장하지 않는다(no-op 정리).
+   *  - briefingsByDate 는 공식 JSON 우선, 원격은 비어 있는 날짜만 채운다.
+   */
+  function mergeSyncState(base, local, remotePayload) {
+    var L = normalizeSyncPayload(local);
+    var R = normalizeSyncPayload(remotePayload);
+    var baseMs = baseUpdateMs(base);
+    var out = { entries: {}, monthlyGoals: {}, briefingsByDate: {}, baseUpdatedAt: (base && base.updatedAt) || null, resetAt: Math.max(L.resetAt, R.resetAt), dropped: [] };
+    var k;
+
+    var dateKeys = {}, hasDate = {};
+    function noteDates(map) { for (var dk in map) { if (has(map, dk)) { hasDate[dk] = true; } } }
+    noteDates(L.entries); noteDates(R.entries);
+    for (var dk in hasDate) {
+      if (!has(hasDate, dk)) { continue; }
+      var a = L.entries[dk], b = R.entries[dk];
+      var win = (!b) ? a : (!a ? b : (b.at >= a.at ? b : a));
+      if (!win) { continue; }
+      var official = has(daysMap(base), dk);
+      if (out.resetAt && (!win.at || win.at <= out.resetAt)) { out.dropped.push(dk); continue; }
+      if (official && baseMs && (!win.at || win.at <= baseMs)) { out.dropped.push(dk); continue; }
+      if (official && win.minutes === minutesOn(base, dk)) { out.dropped.push(dk); continue; }
+      out.entries[dk] = { minutes: win.minutes, at: win.at };
+    }
+
+    var monthKeys = {};
+    for (k in L.monthlyGoals) { if (has(L.monthlyGoals, k)) { monthKeys[k] = true; } }
+    for (k in R.monthlyGoals) { if (has(R.monthlyGoals, k)) { monthKeys[k] = true; } }
+    var baseGoals = (base && typeof base.monthlyGoals === 'object' && base.monthlyGoals) ? base.monthlyGoals : {};
+    for (var mk in monthKeys) {
+      if (!has(monthKeys, mk)) { continue; }
+      var ga = L.monthlyGoals[mk], gb = R.monthlyGoals[mk];
+      var gw = (!gb) ? ga : (!ga ? gb : (gb.at >= ga.at ? gb : ga));
+      if (!gw || gw.minutes <= 0) { continue; }
+      if (out.resetAt && (!gw.at || gw.at <= out.resetAt)) { continue; }
+      if (has(baseGoals, mk) && baseMs && (!gw.at || gw.at <= baseMs)) { continue; }
+      if (has(baseGoals, mk) && Math.round(Number(baseGoals[mk])) === gw.minutes) { continue; }
+      out.monthlyGoals[mk] = { minutes: gw.minutes, at: gw.at };
+    }
+
+    var maps = [R.briefingsByDate, L.briefingsByDate, briefingsMap(base)];
+    for (var i = 0; i < maps.length; i++) {
+      for (var bd in maps[i]) {
+        if (has(maps[i], bd) && parseKey(bd) && maps[i][bd]) { out.briefingsByDate[bd] = maps[i][bd]; }
+      }
+    }
+    return out;
+  }
+
+  /** 병합 결과를 Supabase payload 로 만든다. */
+  function buildSyncPayload(base, merged) {
+    var m = merged || {};
+    return {
+      baseUpdatedAt: (base && base.updatedAt) || null,
+      pushedAt: Date.now(),
+      resetAt: Math.max(0, Number(m.resetAt) || 0),
+      entries: m.entries || {},
+      monthlyGoals: m.monthlyGoals || {},
+      briefingsByDate: m.briefingsByDate || {}
+    };
+  }
+
   /* ---------- 로컬 수정값 병합 ---------- */
 
   /** overrides: { "2026-11-28": 90, ... } — 원본 data 는 건드리지 않는다 */
@@ -361,6 +644,7 @@
       days: {},
       monthlyGoals: {},
       briefing: base.briefing || null,
+      briefingsByDate: briefingsMap(base),
       overriddenDays: 0
     };
     var k;
@@ -414,7 +698,8 @@
       updatedAt: (data && data.updatedAt) || null,
       days: out,
       monthlyGoals: goals,
-      briefing: (data && data.briefing) || null
+      briefing: (data && data.briefing) || null,
+      briefingsByDate: briefingsMap(data)
     };
   }
 
@@ -451,6 +736,15 @@
     computeStreaks: computeStreaks,
     computeStats: computeStats,
     calendarWeeks: calendarWeeks,
+    briefingsMap: briefingsMap,
+    snapshotUntil: snapshotUntil,
+    generatedBriefing: generatedBriefing,
+    briefingFor: briefingFor,
+    latestRecordedDate: latestRecordedDate,
+    baseUpdateMs: baseUpdateMs,
+    normalizeSyncPayload: normalizeSyncPayload,
+    mergeSyncState: mergeSyncState,
+    buildSyncPayload: buildSyncPayload,
     applyOverrides: applyOverrides,
     toExportObject: toExportObject
   };

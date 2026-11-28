@@ -40,6 +40,9 @@ STYLE = {
     'class="goal-line"': 'stroke="#6F8F6A" stroke-width="1.4" stroke-dasharray="5 4"',
     'class="goal-label"': 'fill="#5C7A57" font-size="9.5" font-family="Noto Sans CJK KR, sans-serif"',
     'class="goal-tick"': 'stroke="#6F8F6A" stroke-width="2"',
+    'class="label-chip"': 'fill="#FFFDF9" fill-opacity="0.94"',
+    'class="avg-line"': 'stroke="#BFA98F" stroke-width="1" stroke-dasharray="4 4"',
+    'class="avg-label"': 'fill="#9A8571" font-size="10" font-family="Noto Sans CJK KR, sans-serif"',
 }
 
 

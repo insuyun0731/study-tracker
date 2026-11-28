@@ -14,7 +14,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "index.html"
 DST = ROOT / "dist" / "study-tracker.html"
 CSS = ROOT / "assets" / "styles.css"
-SCRIPTS = ["data/study-log.embed.js", "js/study-core.js", "js/study-charts.js", "js/study-app.js"]
+SCRIPTS = ["data/study-log.embed.js", "js/study-core.js", "js/study-charts.js", "js/study-sync.js", "js/study-app.js"]
 
 
 def build() -> str:

@@ -20,6 +20,7 @@ DATA_PATH = ROOT / "data" / "study-log.json"
 EMBED_PATH = ROOT / "data" / "study-log.embed.js"
 CORE_PATH = ROOT / "js" / "study-core.js"
 CHARTS_PATH = ROOT / "js" / "study-charts.js"
+SYNC_PATH = ROOT / "js" / "study-sync.js"
 APP_PATH = ROOT / "js" / "study-app.js"
 HTML_PATH = ROOT / "index.html"
 
@@ -73,6 +74,7 @@ py_total = sum(v["minutes"] for v in days.values())
 check("파이썬 합계 3004분", py_total == 3004, py_total)
 check("monthlyGoals 2026-11 = 3000", DATA["monthlyGoals"].get("2026-11") == 3000, DATA["monthlyGoals"])
 check("briefing 문단 5개 이상", isinstance(DATA["briefing"].get("paragraphs"), list) and len(DATA["briefing"]["paragraphs"]) >= 5)
+check("briefingsByDate 21일치(기록일 전부)", isinstance(DATA.get("briefingsByDate"), dict) and set(DATA["briefingsByDate"]) == set(days), len(DATA.get("briefingsByDate") or {}))
 
 # ---------------------------------------------------------------- 2. 핵심 6수치
 section("2. 검증용 통계 6수치 (프로그램 계산)")
@@ -258,6 +260,102 @@ for claimed, computed in briefing_expects:
 
 check("브리핑이 통계와 별도 필드", "briefing" in DATA and "days" in DATA and "paragraphs" in DATA["briefing"])
 
+# ---------------------------------------------------------------- 10-B. 날짜별 브리핑
+section("10-B. 날짜별 브리핑 (briefingsByDate)")
+BD = DATA["briefingsByDate"]
+for key in sorted(BD):
+    snap = js_json(f"StudyCore.snapshotUntil(LOG, {json.dumps(key)}, {json.dumps(TODAY)})")
+    text = "\n".join(BD[key]["paragraphs"])
+    day_dur = js(f"StudyCore.formatDuration({snap['minutes']})")
+    tot_dur = js(f"StudyCore.formatDuration({snap['totalUntil']})")
+    rec = snap["recordedDaysUntil"]
+    ok = (day_dur in text) and (("누적 " + tot_dur) in text) and (f"기록 {rec}일" in text)
+    check(f"{key} 저장 브리핑이 그날 시간·누적·기록일수와 일치", ok,
+          f"그날={day_dur} 누적={tot_dur} 기록={rec}일")
+
+stored27 = js_json(f"StudyCore.briefingFor(LOG, '2026-11-27', {json.dumps(TODAY)})")
+check("11/27 은 저장된 브리핑(kind=stored)", stored27["kind"] == "stored", stored27["kind"])
+check("11/27 브리핑 문장이 JSON 그대로", stored27["paragraphs"] == BD["2026-11-27"]["paragraphs"])
+check("11/27 브리핑 제목", "11월 27일" in stored27["title"], stored27["title"])
+
+# 기록이 없는 날 → 저장된 문장 없이 계산값으로 생성
+non = js_json(f"StudyCore.briefingFor(LOG, '2026-11-17', {json.dumps(TODAY)})")
+non_text = "\n".join(non["paragraphs"])
+check("기록 없는 11/17 은 자동 계산 브리핑", non["kind"] == "generated", non["kind"])
+check("11/17 브리핑이 '기록 없다'로 시작", "기록 없다" in non_text, non["paragraphs"][0])
+check("11/17 스냅샷은 기록 없음(0분으로 저장하지 않음)",
+      non["snapshot"]["minutes"] == 0 and non["snapshot"]["hasRecord"] is False)
+check("11/17 브리핑 누적은 11/16까지 = 28시간 21분", "누적 28시간 21분" in non_text, non_text[:160])
+check("11/17 브리핑에 기록일수 반영(지난 17일 중 11일)", "17일 중 11일만 기록했다" in non_text, non_text[:200])
+
+fut = js_json(f"StudyCore.briefingFor(LOG, '2026-11-30', {json.dumps(TODAY)})")
+fut_text = "\n".join(fut["paragraphs"])
+check("미래 날짜 11/30 도 자동 계산", fut["kind"] == "generated")
+check("11/30 브리핑은 '아직 오지 않은 날'", "아직 오지 않은 날" in fut_text, fut_text[:120])
+check("11/30 누적은 11/30까지의 실제 합(50시간 4분)", "누적 50시간 4분" in fut_text)
+check("미래 날짜를 0분으로 단정하지 않음", "기록 없다" not in fut_text)
+
+dec = js_json(f"StudyCore.briefingFor(LOG, '2026-12-01', {json.dumps(TODAY)})")
+check("12/01 브리핑도 오류 없이 생성", dec["kind"] == "generated" and len(dec["paragraphs"]) >= 3)
+check("12/01 브리핑에 undefined/NaN 없음", "undefined" not in "\n".join(dec["paragraphs"]) and "NaN" not in "\n".join(dec["paragraphs"]),
+      dec["paragraphs"][:2])
+
+ctx.eval("var LOGN = JSON.parse(JSON.stringify(LOG)); delete LOGN.briefingsByDate['2026-11-16'];")
+gen16 = js_json(f"StudyCore.briefingFor(LOGN, '2026-11-16', {json.dumps(TODAY)})")
+gen16_text = "\n".join(gen16["paragraphs"])
+check("저장 문장이 없는 기록일도 자동 계산", gen16["kind"] == "generated")
+check("11/16 자동 브리핑에 6시간·누적 28시간 21분", "6시간" in gen16_text and "누적 28시간 21분" in gen16_text)
+check("11/16 자동 브리핑에 연속 6일", "연속 6일" in gen16_text, gen16_text[:200])
+check("lastRecordedDate = 2026-11-27", js("StudyCore.latestRecordedDate(LOG)") == "2026-11-27")
+
+# 시나리오: 모든 날짜의 브리핑이 계산값과 어긋나지 않는지
+all_days = [f"2026-11-{d:02d}" for d in range(1, 31)] + ["2026-12-01", "2026-12-15"]
+bad_brief = []
+for key in all_days:
+    b = js_json(f"StudyCore.briefingFor(LOG, {json.dumps(key)}, {json.dumps(TODAY)})")
+    joined = "\n".join(b["paragraphs"])
+    if "undefined" in joined or "NaN" in joined or not b["paragraphs"]:
+        bad_brief.append(key)
+check("11월 전날 + 12월 표본 모두 문장 생성 성공", not bad_brief, bad_brief)
+
+# ---------------------------------------------------------------- 10-C. 동기화 병합 규칙
+section("10-C. 기기 간 동기화 병합 (Supabase payload)")
+NEW_AT = 1795867858715          # 2026-11-28 무렵(테스트 고정값)
+OLD_AT = 1795000000000          # 2026-11-27 이전
+merged = js_json("StudyCore.mergeSyncState(LOG, { entries: { '2026-11-29': { minutes: 120, at: %d } }, monthlyGoals: {}, briefingsByDate: {} }, null)" % NEW_AT)
+check("서버가 비어도 로컬 수정은 유지", merged["entries"].get("2026-11-29", {}).get("minutes") == 120, merged["entries"])
+
+old_win = js_json("StudyCore.mergeSyncState(LOG, { entries: { '2026-11-27': { minutes: 5, at: %d } } }, null)" % OLD_AT)
+check("공식 JSON(11/27 updatedAt)이 더 새로우면 그 날 수정은 버린다", "2026-11-27" not in old_win["entries"], old_win["entries"])
+check("버린 날짜를 dropped 에 기록", "2026-11-27" in old_win["dropped"])
+
+same_val = js_json("StudyCore.mergeSyncState(LOG, { entries: { '2026-11-27': { minutes: 60, at: %d } } }, null)" % NEW_AT)
+check("공식 값과 같은 수정은 저장하지 않음", "2026-11-27" not in same_val["entries"], same_val["entries"])
+
+remote_win = js_json("StudyCore.mergeSyncState(LOG, { entries: { '2026-11-30': { minutes: 30, at: %d } } }, { entries: { '2026-11-30': { minutes: 90, at: %d } } })" % (OLD_AT, NEW_AT))
+check("같은 날짜는 더 나중 수정이 이긴다", remote_win["entries"]["2026-11-30"]["minutes"] == 90, remote_win["entries"])
+
+reset = js_json("StudyCore.mergeSyncState(LOG, { entries: { '2026-11-29': { minutes: 60, at: %d } } }, { resetAt: %d })" % (OLD_AT, NEW_AT))
+check("다른 기기의 '전체 되돌리기'가 오래된 수정을 지운다", "2026-11-29" not in reset["entries"], reset["entries"])
+
+goals = js_json("StudyCore.mergeSyncState(LOG, { monthlyGoals: { '2026-11': { minutes: 3600, at: %d } }, entries: {} }, null)" % NEW_AT)
+check("웹에서 바꾼 목표(60시간)가 병합된다", goals["monthlyGoals"].get("2026-11", {}).get("minutes") == 3600, goals["monthlyGoals"])
+
+gold = js_json("StudyCore.mergeSyncState(LOG, { entries: {} }, { monthlyGoals: { '2026-11': { minutes: 2400, at: %d } } })" % NEW_AT)
+check("원격 목표 수정도 유지", gold["monthlyGoals"].get("2026-11", {}).get("minutes") == 2400, gold["monthlyGoals"])
+
+brief = js_json("StudyCore.mergeSyncState(LOG, { entries: {} }, { briefingsByDate: { '2026-11-17': { paragraphs: ['원격 문장'] }, '2026-11-16': { paragraphs: ['엉뚱한 문장'] } } })")
+check("원격 브리핑이 비어 있는 날짜를 채운다", brief["briefingsByDate"].get("2026-11-17", {}).get("paragraphs") == ["원격 문장"], brief["briefingsByDate"].get("2026-11-17"))
+check("브리핑은 공식 JSON이 우선", brief["briefingsByDate"]["2026-11-16"]["paragraphs"] != ["엉뚱한 문장"])
+
+payload = js_json("StudyCore.buildSyncPayload(LOG, { entries: { '2026-11-29': { minutes: 120, at: 1 } }, monthlyGoals: {}, briefingsByDate: {}, resetAt: 0 })")
+check("payload 필드(entries·monthlyGoals·briefingsByDate·baseUpdatedAt)",
+      set(payload.keys()) >= {"entries", "monthlyGoals", "briefingsByDate", "baseUpdatedAt", "pushedAt", "resetAt"}, sorted(payload.keys()))
+check("payload.baseUpdatedAt = 2026-11-27", payload["baseUpdatedAt"] == "2026-11-27")
+check("예전 숫자 저장값도 읽는다", js("StudyCore.normalizeSyncPayload({ entries: { '2026-11-29': 42 } }).entries['2026-11-29'].minutes") == 42)
+check("baseUpdateMs 는 KST 자정 기준", js("StudyCore.baseUpdateMs(LOG)") == 1795705200000,
+      js("StudyCore.baseUpdateMs(LOG)"))
+
 # ---------------------------------------------------------------- 11. 기록 없는 달
 section("11. 기록 없는 달(2026-12) 보기")
 s12 = js_json("StudyCore.computeStats(LOG, '2026-12', '2026-11-28')")
@@ -309,6 +407,21 @@ var document = {
   addEventListener: function () {}
 };
 var navigator = { clipboard: null };
+var __syncRows = [];      // 서버에 이미 있는 행(시나리오에서 바꾼다)
+var __syncPushed = [];    // 이 브라우저가 올린 payload
+function __fetchStub(url, opts) {
+  var u = String(url || '');
+  var method = (opts && opts.method) || 'GET';
+  if (u.indexOf('quiz_sync') >= 0) {
+    if (method === 'POST') {
+      try { __syncPushed.push(JSON.parse(opts.body)); } catch (e) {}
+      return Promise.resolve({ ok: true, json: function () {
+        return Promise.resolve([{ sync_key: 'yooninsu1_study_tracker_v1', updated_at: '2026-11-28T12:00:00+00:00' }]); } });
+    }
+    return Promise.resolve({ ok: true, json: function () { return Promise.resolve(__syncRows); } });
+  }
+  return Promise.resolve({ ok: true, json: function () { return Promise.resolve(LOG); } });
+}
 var window = {
   StudyCore: StudyCore,
   StudyCharts: StudyCharts,
@@ -316,19 +429,22 @@ var window = {
       getItem: function (k) { return Object.prototype.hasOwnProperty.call(s, k) ? s[k] : null; },
       setItem: function (k, v) { s[k] = String(v); },
       removeItem: function (k) { delete s[k]; } }; })(),
-  fetch: function () {
-    return Promise.resolve({ ok: true, json: function () { return Promise.resolve(LOG); } });
-  },
+  fetch: __fetchStub,
   addEventListener: function () {},
   setTimeout: function () { return 0; },
   clearTimeout: function () {},
   confirm: function () { return false; }
 };
 window.window = window;
+var fetch = __fetchStub;
+var setTimeout = window.setTimeout;
+var clearTimeout = window.clearTimeout;
 var URL = { createObjectURL: function () { return "blob:x"; }, revokeObjectURL: function () {} };
 var Blob = function () {};
 """
 ctx.eval(shim)
+ctx.eval(SYNC_PATH.read_text(encoding="utf-8"))
+ctx.eval("window.StudySync = StudySync;")
 ctx.eval(APP_PATH.read_text(encoding="utf-8"))
 # fetch -> Promise 체인 실행
 for _ in range(50):
@@ -358,8 +474,36 @@ check("누적 차트 렌더", "chart--line" in ctx.eval("document.getElementById
 check("월별 차트 렌더", "chart--months" in ctx.eval("document.getElementById('monthlyChart').innerHTML"))
 
 brief = ctx.eval("document.getElementById('briefingBody').innerHTML")
-check("브리핑 문단 렌더", brief.count("<p>") >= 5, brief.count("<p>"))
-check("브리핑 숫자 실제 통계와 일치", "50시간 4분" in brief and "10일" in brief)
+check("브리핑 문단 렌더", brief.count("<p>") >= 4, brief.count("<p>"))
+check("브리핑 숫자 실제 통계와 일치", "50시간 4분" in brief)
+
+# 날짜별 브리핑: 기본은 마지막 기록일(11/27), 달력 날짜 선택에 따라 바뀐다
+b_file = ctx.eval("document.getElementById('briefingFile').textContent")
+b_meta = ctx.eval("document.getElementById('briefingMeta').textContent")
+b_info = ctx.eval("document.getElementById('briefingInfo').textContent")
+check("기본 브리핑은 마지막 기록일(11월 27일)", "11월 27일" in b_file, b_file)
+check("브리핑 배지에 날짜·저장 표시", "11월 27일" in b_meta and "저장된 브리핑" in b_meta, b_meta)
+check("브리핑 정보줄에 그날 시간·누적", "이날 1시간" in b_info and "누적 50시간 4분" in b_info, b_info)
+check("브리핑 저장 문장 안내", "briefingsByDate" in ctx.eval("document.getElementById('briefingNote').textContent"))
+check("달력 기본 선택이 11/27", "day--selected" in cal and 'data-date="2026-11-27"' in cal)
+check("달력에 일/토 색 구분 클래스", "day--sun" in cal and "day--sat" in cal)
+
+# 동기화: 서버가 비었으면 한 번 올라간다
+check("sync_key = yooninsu1_study_tracker_v1", ctx.eval("StudySync.SYNC_KEY") == "yooninsu1_study_tracker_v1")
+check("Supabase REST 엔드포인트", ctx.eval("StudySync.ENDPOINT").endswith("/rest/v1/quiz_sync"), ctx.eval("StudySync.ENDPOINT"))
+check("상단 동기화 배지 '☁️ 동기화됨'", ctx.eval("document.getElementById('syncStatus').textContent") == "☁️ 동기화됨",
+      ctx.eval("document.getElementById('syncStatus').textContent"))
+check("데이터 관리에 동기화 상태 줄", "동기화됨" in ctx.eval("document.getElementById('syncNote').textContent"),
+      ctx.eval("document.getElementById('syncNote').textContent"))
+pushed = json.loads(ctx.eval("JSON.stringify(__syncPushed)"))
+check("서버가 빈 경우 첫 동기화에서 1회 업로드", len(pushed) == 1, len(pushed))
+if pushed:
+    row = pushed[0][0]
+    check("업로드 sync_key", row.get("sync_key") == "yooninsu1_study_tracker_v1", row.get("sync_key"))
+    check("업로드 payload 필드", set((row.get("payload") or {}).keys()) >= {"entries", "monthlyGoals", "briefingsByDate", "baseUpdatedAt"},
+          sorted((row.get("payload") or {}).keys()))
+    check("업로드 payload 에 21일 브리핑 포함", len((row.get("payload") or {}).get("briefingsByDate") or {}) >= 21,
+          len((row.get("payload") or {}).get("briefingsByDate") or {}))
 
 check("목표 입력칸 기본 50", ctx.eval("document.getElementById('goalHours').value") == "50",
       ctx.eval("document.getElementById('goalHours').value"))
@@ -373,6 +517,31 @@ for src, delta, expect in [("2026-11", -1, "2026-10"), ("2026-03", -1, "2026-02"
                           ("2026-12", 1, "2027-01"), ("2026-11", 1, "2026-12")]:
     got = js(f"StudyCore.shiftMonth('{src}', {delta})")
     check(f"월 이동 {src} {delta:+d} → {expect}", got == expect, got)
+
+# ---------------------------------------------------------------- 13-B. 다른 기기 기록을 받는 경우
+section("13-B. 다른 기기(Supabase) 기록 병합 후 화면")
+ctx.eval("""
+__syncRows = [{ sync_key: 'yooninsu1_study_tracker_v1', updated_at: '2026-11-28T12:01:00+00:00',
+  payload: { baseUpdatedAt: '2026-11-27', resetAt: 0,
+    entries: { '2026-11-29': { minutes: 120, at: __fixedNow } },
+    monthlyGoals: { '2026-11': { minutes: 3600, at: __fixedNow } },
+    briefingsByDate: {} } }];
+""")
+ctx.eval(APP_PATH.read_text(encoding="utf-8"))
+for _ in range(50):
+    if not ctx.execute_pending_job():
+        break
+hero2 = ctx.eval("document.getElementById('heroTotal').textContent")
+check("다른 기기의 11/29 120분을 받아 총 52시간 4분", hero2 == "52시간 4분", hero2)
+check("다른 기기의 목표 변경(60시간) 반영", ctx.eval("document.getElementById('heroGoal').textContent") == "60시간",
+      ctx.eval("document.getElementById('heroGoal').textContent"))
+cal2 = ctx.eval("document.getElementById('calendar').innerHTML")
+check("달력에 11/29 기록 표시", 'data-date="2026-11-29"' in cal2 and "2:00" in cal2)
+stored = json.loads(ctx.eval("window.localStorage.getItem('study-tracker:v1:days')"))
+check("병합 결과를 localStorage 에도 저장", isinstance(stored, dict) and stored.get("2026-11-29", {}).get("minutes") == 120, stored)
+check("병합 후에도 배지 '☁️ 동기화됨'", ctx.eval("document.getElementById('syncStatus').textContent") == "☁️ 동기화됨",
+      ctx.eval("document.getElementById('syncStatus').textContent"))
+ctx.eval("__syncRows = [];")
 
 # ---------------------------------------------------------------- 13. 페이지·보안 정적 검사
 section("14. index.html 배선 및 비밀정보 검사")

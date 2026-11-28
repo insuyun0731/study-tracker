@@ -1,17 +1,19 @@
 /*!
  * study-app.js — 화면 렌더링과 상호작용
  * 데이터: data/study-log.json (http) 또는 data/study-log.embed.js (file:// 오프라인)
- * 계산: StudyCore / 차트: StudyCharts
+ * 계산: StudyCore / 차트: StudyCharts / 동기화: StudySync (Supabase)
  */
 (function () {
   'use strict';
 
   var Core = window.StudyCore;
   var Charts = window.StudyCharts;
+  var Sync = window.StudySync || null;
   if (!Core || !Charts) { return; }
 
   var STORE_DAYS = 'study-tracker:v1:days';
   var STORE_GOALS = 'study-tracker:v1:goals';
+  var STORE_META = 'study-tracker:v1:meta';
 
   var state = {
     base: null,
@@ -19,8 +21,15 @@
     monthKey: null,
     today: null,
     selectedDate: null,
-    overrides: {},
-    goalOverrides: {},
+    entries: {},          // { '2026-11-28': { minutes: 90, at: 1764... } }
+    goals: {},            // { '2026-11': { minutes: 3300, at: ... } }
+    overrides: {},        // applyOverrides 용 분 단위 map (파생)
+    goalOverrides: {},    // 파생
+    remoteBriefings: {},  // 다른 기기가 올린 브리핑 (공식 JSON 우선)
+    resetAt: 0,
+    sync: { status: 'idle', detail: '', at: null },
+    syncReady: false,
+    syncDirty: false,
     source: 'json',
     fatal: null
   };
@@ -32,6 +41,7 @@
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
   function clamp(n, lo, hi) { return Math.min(hi, Math.max(lo, n)); }
+  function has(o, k) { return !!o && Object.prototype.hasOwnProperty.call(o, k); }
 
   /* ---------------- 저장소 ---------------- */
 
@@ -46,6 +56,31 @@
   function writeStore(key, obj) {
     try { window.localStorage.setItem(key, JSON.stringify(obj)); return true; }
     catch (e) { return false; }
+  }
+
+  /** 저장된 값을 { minutes, at } 형태로 통일한다 (예전 숫자 저장값도 읽는다). */
+  function readEntryMap(key) {
+    var raw = readStore(key), out = {};
+    for (var k in raw) {
+      if (!has(raw, k)) { continue; }
+      var v = raw[k];
+      var minutes = (v && typeof v === 'object') ? Number(v.minutes) : Number(v);
+      var at = (v && typeof v === 'object') ? Number(v.at) : 0;
+      if (!isFinite(minutes)) { continue; }
+      out[k] = { minutes: Math.max(0, Math.round(minutes)), at: isFinite(at) && at > 0 ? Math.round(at) : 0 };
+    }
+    return out;
+  }
+
+  function readMeta() {
+    var m = readStore(STORE_META);
+    return {
+      resetAt: Math.max(0, Number(m.resetAt) || 0),
+      lastSyncAt: Number(m.lastSyncAt) || 0
+    };
+  }
+  function writeMeta() {
+    writeStore(STORE_META, { resetAt: state.resetAt, lastSyncAt: state.sync.at || 0 });
   }
 
   /* ---------------- 데이터 로드 ---------------- */
@@ -75,17 +110,36 @@
   }
 
   function mergeData() {
-    var merged = Core.applyOverrides(state.base, state.overrides);
-    for (var k in state.goalOverrides) {
-      if (Object.prototype.hasOwnProperty.call(state.goalOverrides, k)) {
-        var v = Number(state.goalOverrides[k]);
-        if (isFinite(v) && v > 0) { merged.monthlyGoals[k] = Math.round(v); }
+    var overrides = {};
+    var k;
+    for (k in state.entries) {
+      if (has(state.entries, k) && Core.parseKey(k)) { overrides[k] = state.entries[k].minutes; }
+    }
+    var merged = Core.applyOverrides(state.base, overrides);
+    state.overrides = overrides;
+
+    var goalOverrides = {};
+    for (k in state.goals) {
+      if (has(state.goals, k) && Core.monthInfo(k) && state.goals[k].minutes > 0) {
+        merged.monthlyGoals[k] = state.goals[k].minutes;
+        goalOverrides[k] = state.goals[k].minutes;
       }
     }
+    state.goalOverrides = goalOverrides;
+
+    var briefings = {};
+    for (k in state.remoteBriefings) {
+      if (has(state.remoteBriefings, k) && Core.parseKey(k)) { briefings[k] = state.remoteBriefings[k]; }
+    }
+    var baseBriefings = Core.briefingsMap(state.base);
+    for (k in baseBriefings) {
+      if (has(baseBriefings, k) && Core.parseKey(k)) { briefings[k] = baseBriefings[k]; }
+    }
+    merged.briefingsByDate = briefings;
     return merged;
   }
 
-  /* ---------------- 초기 달 선택 ---------------- */
+  /* ---------------- 초기 달·날짜 선택 ---------------- */
 
   function initialMonth() {
     var thisMonth = Core.monthKeyOf(state.today);
@@ -94,15 +148,18 @@
     return latest || thisMonth;
   }
 
+  /** 그 달의 '마지막 기록일'을 기본 선택한다(없으면 오늘, 그것도 없으면 1일). */
   function pickDateInMonth(monthKey) {
-    if (Core.monthKeyOf(state.today) === monthKey) { return state.today; }
     var info = Core.monthInfo(monthKey);
+    if (!info) { return null; }
     var last = null;
     for (var d = 1; d <= info.days; d++) {
       var key = Core.keyOf(info.y, info.m, d);
       if (Core.minutesOn(state.data, key) > 0) { last = key; }
     }
-    return last || Core.keyOf(info.y, info.m, 1);
+    if (last) { return last; }
+    if (Core.monthKeyOf(state.today) === monthKey) { return state.today; }
+    return Core.keyOf(info.y, info.m, 1);
   }
 
   /* ---------------- 렌더: 헤더 ---------------- */
@@ -207,7 +264,10 @@
     var maxV = stats.bestDay ? stats.bestDay.minutes : 0;
     var html = '<div class="calendar__grid" role="grid" aria-label="' + esc(stats.label + ' 공부 달력') + '">';
     for (var w = 0; w < Core.WEEKDAY_NAMES.length; w++) {
-      html += '<div class="calendar__dow" role="columnheader">' + Core.WEEKDAY_NAMES[w] + '</div>';
+      var dowClass = 'calendar__dow';
+      if (w === 0) { dowClass += ' calendar__dow--sun'; }
+      if (w === 6) { dowClass += ' calendar__dow--sat'; }
+      html += '<div class="' + dowClass + '" role="columnheader">' + Core.WEEKDAY_NAMES[w] + '</div>';
     }
     for (var i = 0; i < weeks.length; i++) {
       var week = weeks[i];
@@ -222,6 +282,8 @@
         if (c.minutes == null) { classes.push('day--none'); }
         if (c.isToday) { classes.push('day--today'); }
         if (state.selectedDate === c.key) { classes.push('day--selected'); }
+        if (c.weekday === 0) { classes.push('day--sun'); }
+        if (c.weekday === 6) { classes.push('day--sat'); }
         var label = Core.formatDateLabel(c.key) + ' · ' + (c.minutes != null ? Core.formatDuration(c.minutes) : '기록 없음');
         html += '<button type="button" class="' + classes.join(' ') + '" role="gridcell" data-date="' + c.key + '" aria-label="' + esc(label) + '"' +
           (state.selectedDate === c.key ? ' aria-current="true"' : '') + '>' +
@@ -243,7 +305,8 @@
     }
     var minutes = Core.minutesOn(state.data, key);
     var baseMinutes = Core.minutesOn(state.base, key);
-    var hasOverride = Object.prototype.hasOwnProperty.call(state.overrides, key);
+    var entry = has(state.entries, key) ? state.entries[key] : null;
+    var hasOverride = !!entry && entry.minutes !== baseMinutes;
     var memo = Core.memoOn(state.data, key);
 
     var compare = '';
@@ -289,14 +352,9 @@
       return;
     }
     var total = Math.round(h * 60 + m);
-    if (total <= 0) {
-      state.overrides[key] = 0;
-    } else {
-      state.overrides[key] = total;
-    }
-    writeStore(STORE_DAYS, state.overrides);
+    setEntry(key, total);
     applyAll();
-    showToast(total > 0 ? '저장했어요 · 이 브라우저에만 보관됩니다' : '이 브라우저에서 그날 기록을 지웠어요');
+    showToast(total > 0 ? '저장했어요 · 다른 기기에도 반영합니다' : '이 날 기록을 지웠어요 · 다른 기기에도 반영합니다');
   }
 
   /* ---------------- 렌더: 차트 ---------------- */
@@ -356,25 +414,45 @@
     $('streakRecord').textContent = text;
   }
 
-  /* ---------------- 렌더: 브리핑 ---------------- */
+  /* ---------------- 렌더: 날짜별 브리핑 ---------------- */
 
   function renderBriefing() {
-    var b = state.base.briefing;
-    if (!b || !Array.isArray(b.paragraphs) || !b.paragraphs.length) {
+    var dateKey = state.selectedDate || state.today;
+    var b = Core.briefingFor(state.data, dateKey, state.today);
+    var body = $('briefingBody');
+    if (!b) {
       $('briefingFile').textContent = '브리핑 없음';
-      $('briefingBody').innerHTML = '<p>study-log.json의 briefing 항목이 비어 있습니다.</p>';
-      $('briefingMeta').textContent = '고정 텍스트';
+      body.innerHTML = '<p>날짜를 확인할 수 없습니다.</p>';
+      $('briefingMeta').textContent = '—';
       $('briefingInfo').textContent = '';
       return;
     }
-    $('briefingFile').textContent = b.title || b.source || '[공부갤] 공부 실적 근황.txt';
-    $('briefingMeta').textContent = (b.asOf || '') + ' 기준 · 고정 텍스트';
-    $('briefingInfo').textContent = '11/27까지의 기록을 한 번 훑고 쓴 글 · 숫자는 그날 기준';
+    var s = b.snapshot;
+    $('briefingFile').textContent = b.title;
+    $('briefingMeta').textContent = s.dateLabel + ' · ' + (b.kind === 'stored' ? '저장된 브리핑' : '자동 계산 브리핑');
+    $('briefingInfo').textContent = '이날 ' + (s.hasRecord ? Core.formatDuration(s.minutes) : '기록 없음') +
+      ' · 이날까지 누적 ' + Core.formatDuration(s.totalUntil) +
+      ' · 기록 ' + s.recordedDaysUntil + '일';
+
     var html = '';
     for (var i = 0; i < b.paragraphs.length; i++) {
       html += '<p>' + esc(b.paragraphs[i]) + '</p>';
     }
-    $('briefingBody').innerHTML = html;
+    body.innerHTML = html;
+
+    var note = $('briefingNote');
+    if (note) {
+      note.textContent = b.kind === 'stored'
+        ? '※ 이 문장은 study-log.json의 briefingsByDate에 저장된 글입니다. 위 시간·누적 숫자는 같은 데이터에서 다시 계산합니다.'
+        : '※ 이 날짜는 저장된 브리핑이 없어, 기록에서 계산한 숫자만으로 문장을 만들었습니다.';
+    }
+    var jump = $('briefingJump');
+    if (jump) {
+      var lastInMonth = pickDateInMonth(state.monthKey);
+      var latest = Core.latestRecordedDate(state.data);
+      jump.setAttribute('data-target', latest || '');
+      jump.hidden = !latest || latest === s.date;
+    }
   }
 
   /* ---------------- 렌더: 데이터 관리 ---------------- */
@@ -390,8 +468,47 @@
     }
     if (goals.length) { parts.push('목표 수정 ' + goals.length + '개월'); }
     $('localNote').textContent = parts.length
-      ? '이 브라우저 저장소에만 반영 중 — ' + parts.join(' · ')
+      ? '이 브라우저와 동기화된 기기에 반영 중 — ' + parts.join(' · ')
       : '로컬 수정 없음 · 원본 JSON과 같습니다';
+
+    var note = $('syncNote');
+    if (note) {
+      var labels = {
+        idle: '☁️ 동기화 준비됨',
+        syncing: '☁️ 동기화 중…',
+        ok: '☁️ 동기화됨',
+        error: '☁️ 오프라인 (이 기기에만 저장)',
+        off: '☁️ 이 브라우저는 동기화를 쓸 수 없음'
+      };
+      var when = '';
+      if (state.sync.at) {
+        var d = new Date(state.sync.at);
+        when = (d.getHours() < 10 ? '0' : '') + d.getHours() + ':' + (d.getMinutes() < 10 ? '0' : '') + d.getMinutes();
+      }
+      note.textContent = (labels[state.sync.status] || labels.idle) +
+        (state.sync.status === 'ok' && when ? ' · 마지막 ' + when : '') +
+        (state.sync.detail && state.sync.status !== 'ok' ? ' · ' + state.sync.detail : '');
+    }
+  }
+
+  function setSyncBadge(kind, detail) {
+    state.sync.status = kind;
+    state.sync.detail = detail || '';
+    if (kind === 'ok') { state.sync.at = Date.now(); writeMeta(); }
+    var badge = $('syncStatus');
+    var labels = {
+      idle: '☁️ 동기화 준비',
+      syncing: '☁️ 동기화 중…',
+      ok: '☁️ 동기화됨',
+      error: '☁️ 오프라인',
+      off: '☁️ 로컬 저장'
+    };
+    if (badge) {
+      badge.textContent = labels[kind] || labels.idle;
+      badge.className = 'sync-badge sync-badge--' + kind;
+      badge.setAttribute('title', detail || (kind === 'ok' ? 'Supabase 와 폰·태블릿이 같은 기록을 봅니다' : ''));
+    }
+    renderDataManagement();
   }
 
   function showToast(message) {
@@ -400,7 +517,144 @@
     el.textContent = message;
     el.classList.add('is-visible');
     window.clearTimeout(showToast._t);
-    showToast._t = window.setTimeout(function () { el.classList.remove('is-visible'); }, 2400);
+    showToast._t = window.setTimeout(function () { el.classList.remove('is-visible'); }, 2600);
+  }
+
+  /* ---------------- 동기화 ---------------- */
+
+  function sig(entries, goals, resetAt) {
+    var parts = [];
+    var ek = Object.keys(entries || {}).sort();
+    for (var i = 0; i < ek.length; i++) {
+      var e = entries[ek[i]] || {};
+      parts.push(ek[i] + '=' + (Number(e.minutes) || 0));
+    }
+    var gk = Object.keys(goals || {}).sort();
+    for (var j = 0; j < gk.length; j++) {
+      var g = goals[gk[j]] || {};
+      parts.push('g:' + gk[j] + '=' + (Number(g.minutes) || 0));
+    }
+    return parts.join('|') + '#' + (Number(resetAt) || 0);
+  }
+
+  function localSnapshot() {
+    return {
+      entries: state.entries,
+      monthlyGoals: state.goals,
+      resetAt: state.resetAt,
+      briefingsByDate: state.remoteBriefings
+    };
+  }
+
+  function applyMergedState(merged) {
+    var changed = false;
+    var nextEntries = merged.entries || {};
+    var nextGoals = merged.monthlyGoals || {};
+    if (JSON.stringify(nextEntries) !== JSON.stringify(state.entries)) {
+      state.entries = nextEntries;
+      writeStore(STORE_DAYS, state.entries);
+      changed = true;
+    }
+    if (JSON.stringify(nextGoals) !== JSON.stringify(state.goals)) {
+      state.goals = nextGoals;
+      writeStore(STORE_GOALS, state.goals);
+      changed = true;
+    }
+    if (merged.resetAt && merged.resetAt !== state.resetAt) {
+      state.resetAt = merged.resetAt;
+      writeMeta();
+    }
+    if (JSON.stringify(merged.briefingsByDate || {}) !== JSON.stringify(state.remoteBriefings || {})) {
+      state.remoteBriefings = merged.briefingsByDate || {};
+      changed = true;
+    }
+    return changed;
+  }
+
+  function pushNow() {
+    if (!Sync || !Sync.available()) { setSyncBadge('off', '서버 동기화를 쓸 수 없습니다'); return Promise.resolve(null); }
+    setSyncBadge('syncing');
+    var payload = Core.buildSyncPayload(state.base, localSnapshot());
+    return Sync.push(payload).then(function (res) {
+      if (res && res.ok) { setSyncBadge('ok'); }
+      else { setSyncBadge('error', (res && res.error) || '전송 실패'); }
+      return res;
+    });
+  }
+
+  /** 저장할 때마다 호출 — 짧게 모아서 한 번만 올린다. */
+  function scheduleSync() {
+    if (!Sync || !Sync.available()) { setSyncBadge('off'); return; }
+    if (!state.syncReady) { state.syncDirty = true; return; }
+    Sync.queuePush(function () {
+      return Core.buildSyncPayload(state.base, localSnapshot());
+    }, function (res) {
+      if (res && res.ok) { setSyncBadge('ok'); }
+      else { setSyncBadge('error', (res && res.error) || '전송 실패'); }
+    });
+  }
+
+  function pullOnce() {
+    if (!Sync || !Sync.available()) { setSyncBadge('off'); return Promise.resolve(); }
+    setSyncBadge('syncing');
+    return Sync.pull().then(function (remote) {
+      var merged = Core.mergeSyncState(state.base, localSnapshot(), remote && remote.payload);
+      applyMergedState(merged);
+      state.syncReady = true;
+      state.syncDirty = false;
+      applyAll();
+
+      var remoteNorm = Core.normalizeSyncPayload(remote && remote.payload);
+      var remoteSig = remote ? sig(remoteNorm.entries, remoteNorm.monthlyGoals, remoteNorm.resetAt) : null;
+      var want = sig(state.entries, state.goals, state.resetAt);
+      if (!remote || remoteSig !== want) { return pushNow(); }
+      setSyncBadge('ok');
+      return null;
+    }).catch(function (err) {
+      state.syncReady = true;
+      setSyncBadge('error', String((err && err.message) || err));
+    });
+  }
+
+  var lastPullAt = 0;
+  function throttledPull() {
+    var now = Date.now();
+    if (now - lastPullAt < 15000) { return; }
+    lastPullAt = now;
+    pullOnce();
+  }
+
+  function initSync() {
+    if (!Sync || !Sync.available()) { setSyncBadge('off'); return; }
+    state.resetAt = readMeta().resetAt || 0;
+    if (readMeta().lastSyncAt) { state.sync.at = readMeta().lastSyncAt; }
+    setSyncBadge('syncing');
+    pullOnce();
+    try {
+      window.addEventListener('online', function () { lastPullAt = 0; throttledPull(); });
+      window.addEventListener('pageshow', function () { throttledPull(); });
+    } catch (e) {}
+    try {
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible') { throttledPull(); }
+      });
+    } catch (e) {}
+  }
+
+  /* ---------------- 로컬 수정 API ---------------- */
+
+  function setEntry(key, minutes) {
+    if (!Core.parseKey(key)) { return; }
+    state.entries[key] = { minutes: Math.max(0, Math.round(minutes)), at: Date.now() };
+    writeStore(STORE_DAYS, state.entries);
+    scheduleSync();
+  }
+
+  function setGoal(monthKey, minutes) {
+    if (!Core.monthInfo(monthKey)) { return; }
+    state.goals[monthKey] = { minutes: Math.max(0, Math.round(minutes)), at: Date.now() };
+    writeStore(STORE_GOALS, state.goals);
+    scheduleSync();
   }
 
   /* ---------------- 전체 렌더 ---------------- */
@@ -431,6 +685,24 @@
     applyAll();
   }
 
+  function selectDate(key) {
+    if (!Core.parseKey(key)) { return; }
+    state.selectedDate = key;
+    if (Core.monthKeyOf(key) !== state.monthKey) { state.monthKey = Core.monthKeyOf(key); }
+    var stats = Core.computeStats(state.data, state.monthKey, state.today);
+    renderCalendar(stats);
+    renderDayDetail(stats);
+    renderBriefing();
+  }
+
+  /** 데이터에 있는 가장 최근 기록일로 바로 이동 */
+  function jumpToLatest() {
+    var latest = Core.latestRecordedDate(state.data);
+    if (!latest) { showToast('아직 기록이 없습니다.'); return; }
+    state.monthKey = Core.monthKeyOf(latest);
+    selectDate(latest);
+  }
+
   /* ---------------- 이벤트 ---------------- */
 
   function bindEvents() {
@@ -440,21 +712,24 @@
     $('calendar').addEventListener('click', function (e) {
       var btn = e.target.closest ? e.target.closest('button[data-date]') : null;
       if (!btn) { return; }
-      state.selectedDate = btn.getAttribute('data-date');
-      var stats = Core.computeStats(state.data, state.monthKey, state.today);
-      renderCalendar(stats);
-      renderDayDetail(stats);
+      selectDate(btn.getAttribute('data-date'));
     });
 
     $('dayDetail').addEventListener('click', function (e) {
       if (e.target.id === 'saveDay') { saveDayFromForm(); return; }
       if (e.target.id === 'resetDay') {
-        delete state.overrides[state.selectedDate];
-        writeStore(STORE_DAYS, state.overrides);
+        var key = state.selectedDate;
+        if (!key) { return; }
+        var baseMinutes = Core.minutesOn(state.base, key);
+        if (baseMinutes > 0) { setEntry(key, baseMinutes); }
+        else { delete state.entries[key]; writeStore(STORE_DAYS, state.entries); scheduleSync(); }
         applyAll();
         showToast('원래 기록으로 되돌렸어요');
       }
     });
+
+    var jump = $('briefingJump');
+    if (jump) { jump.addEventListener('click', jumpToLatest); }
 
     $('saveGoal').addEventListener('click', function () {
       var hours = Number($('goalHours').value);
@@ -462,26 +737,29 @@
         showToast('목표 시간을 0.5~400 사이로 입력해 주세요.');
         return;
       }
-      state.goalOverrides[state.monthKey] = Math.round(hours * 60);
-      writeStore(STORE_GOALS, state.goalOverrides);
+      setGoal(state.monthKey, Math.round(hours * 60));
       applyAll();
       showToast('이 달 목표를 ' + Core.formatDuration(Math.round(hours * 60)) + '으로 저장했어요');
     });
 
     $('resetGoal').addEventListener('click', function () {
-      delete state.goalOverrides[state.monthKey];
-      writeStore(STORE_GOALS, state.goalOverrides);
+      delete state.goals[state.monthKey];
+      writeStore(STORE_GOALS, state.goals);
+      scheduleSync();
       applyAll();
       showToast('목표를 기본값(50시간)으로 되돌렸어요');
     });
 
     $('resetAll').addEventListener('click', function () {
       if (!window.confirm('이 브라우저에서 고친 기록과 목표를 모두 되돌릴까요? (원본 JSON은 그대로입니다)')) { return; }
-      state.overrides = {};
-      state.goalOverrides = {};
+      state.entries = {};
+      state.goals = {};
+      state.resetAt = Date.now();
       writeStore(STORE_DAYS, {});
       writeStore(STORE_GOALS, {});
+      writeMeta();
       applyAll();
+      scheduleSync();
       showToast('모든 로컬 수정을 되돌렸어요');
     });
 
@@ -547,14 +825,18 @@
 
   function boot() {
     state.today = Core.kstTodayKey();
-    state.overrides = readStore(STORE_DAYS);
-    state.goalOverrides = readStore(STORE_GOALS);
+    state.entries = readEntryMap(STORE_DAYS);
+    state.goals = readEntryMap(STORE_GOALS);
+    var meta = readMeta();
+    state.resetAt = meta.resetAt;
+    if (meta.lastSyncAt) { state.sync.at = meta.lastSyncAt; }
     bindEvents();
     loadData().then(function (res) {
       state.base = res.data;
       state.source = res.source;
       state.monthKey = initialMonth();
       applyAll();
+      initSync();
     }).catch(function (err) {
       showFatal(err && err.message ? err.message : '알 수 없는 오류');
     });

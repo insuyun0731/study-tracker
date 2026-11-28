@@ -27,17 +27,49 @@
       '<path d="M14 34V22M24 34V14M34 34V27"/></svg>' +
       '<p>' + esc(text) + '</p></div>';
   }
+
+  /** 눈금은 항상 '시간' 단위로 읽히게 (30분 → 0.5h, 90분 → 1.5h) */
   function axisLabel(minutes) {
-    var m = Math.round(minutes);
-    if (m % 60 === 0) { return (m / 60) + 'h'; }
-    return m + '분';
+    var h = Math.round((Number(minutes) || 0) / 6) / 10; // 분 → 시간(소수 1자리)
+    if (Math.abs(h - Math.round(h)) < 0.001) { return Math.round(h) + 'h'; }
+    return h.toFixed(1) + 'h';
   }
-  function niceMax(v, min) {
-    var floor = min || 60;
-    if (!isFinite(v) || v <= 0) { return floor; }
-    var target = Math.max(v, floor);
-    var step = target <= 120 ? 30 : (target <= 480 ? 60 : 120);
-    return Math.ceil(target / step) * step;
+
+  var STEPS = [30, 60, 120, 180, 240, 300, 360, 480, 600, 720, 900, 1080, 1440, 1800, 2160, 2880];
+
+  /**
+   * 축 범위와 눈금을 고른다. 눈금 간격은 시간 단위로 떨어지는 값만 쓴다.
+   * 반환: { max, step, ticks: [0, step, 2*step, ...] }
+   */
+  function niceAxis(value, floor, maxDiv) {
+    var target = Math.max(Number(value) || 0, Number(floor) || 60);
+    var div = Math.max(2, Math.round(maxDiv || 5));
+    var step = STEPS[0], i, n;
+    for (i = 0; i < STEPS.length; i++) {
+      n = Math.ceil(target / STEPS[i]);
+      if (n >= 2 && n <= div) { step = STEPS[i]; break; }
+      step = STEPS[i];
+    }
+    n = Math.max(2, Math.ceil(target / step));
+    var ticks = [];
+    for (i = 0; i <= n; i++) { ticks.push(i * step); }
+    return { max: step * n, step: step, ticks: ticks };
+  }
+
+  /** 예전 이름 유지: 축 최댓값만 필요할 때 */
+  function niceMax(v, min) { return niceAxis(v, min, 5).max; }
+
+  /** 글자 폭을 대략 계산해 라벨 배경 상자를 그린다 */
+  function labelChip(x, y, text, opts) {
+    opts = opts || {};
+    var anchor = opts.anchor || 'start';
+    var fontSize = opts.fontSize || 10;
+    var padX = 5, h = fontSize + 6;
+    var w = Math.round(text.length * fontSize * 0.92) + padX * 2;
+    var left = anchor === 'end' ? x - w : x;
+    return '<rect class="label-chip" x="' + num(left) + '" y="' + num(y - h + 3) + '" width="' + num(w) + '" height="' + num(h) +
+      '" rx="' + num(h / 2) + '"/>' +
+      '<text class="' + (opts.cls || 'axis-label') + '" x="' + num(left + padX) + '" y="' + num(y) + '">' + esc(text) + '</text>';
   }
 
   /* ---------------- 1) 일별 막대그래프 ---------------- */
@@ -48,7 +80,7 @@
     if (!info) { return emptyState('달 정보를 읽을 수 없습니다.'); }
     var width = Math.max(260, Math.round(opts.width || 660));
     var height = Math.max(170, Math.round(opts.height || 230));
-    var pad = { l: 32, r: 12, t: 22, b: 26 };
+    var pad = { l: 34, r: 12, t: 30, b: 26 };
     var plotW = width - pad.l - pad.r;
     var plotH = height - pad.t - pad.b;
     var values = [], maxV = 0, total = 0, count = 0;
@@ -60,7 +92,8 @@
     }
     if (count === 0) { return emptyState(Core.formatMonthLabel(monthKey) + '에는 기록이 없습니다.'); }
 
-    var yMax = niceMax(Math.max(maxV, 60), 60);
+    var axis = niceAxis(Math.max(maxV, 120), 120, height >= 205 ? 5 : 4);
+    var yMax = axis.max;
     var y = function (minutes) { return pad.t + plotH - (minutes / yMax) * plotH; };
     var slot = plotW / info.days;
     var barW = Math.max(3, Math.min(26, slot * 0.62));
@@ -71,13 +104,18 @@
     out.push('<svg class="chart chart--bars" viewBox="0 0 ' + width + ' ' + height + '" width="' + width + '" height="' + height +
       '" role="img" aria-label="' + esc(Core.formatMonthLabel(monthKey) + ' 일별 공부시간 막대그래프') + '">');
 
-    var ticks = [0, 0.5, 1];
-    for (i = 0; i < ticks.length; i++) {
-      var gv = yMax * ticks[i];
+    for (i = 0; i < axis.ticks.length; i++) {
+      var gv = axis.ticks[i];
       out.push('<line class="grid-line" x1="' + num(pad.l) + '" y1="' + num(y(gv)) + '" x2="' + num(pad.l + plotW) + '" y2="' + num(y(gv)) + '"/>');
       out.push('<text class="axis-label" x="' + num(pad.l - 6) + '" y="' + num(y(gv) + 3.5) + '" text-anchor="end">' + esc(axisLabel(gv)) + '</text>');
     }
     out.push('<line class="axis-line" x1="' + num(pad.l) + '" y1="' + num(y(0)) + '" x2="' + num(pad.l + plotW) + '" y2="' + num(y(0)) + '"/>');
+
+    // 기록일 평균선 — 막대 높이를 한눈에 비교할 기준
+    var avgMinutes = count > 0 ? total / count : 0;
+    if (avgMinutes > 0 && avgMinutes <= yMax) {
+      out.push('<line class="avg-line" x1="' + num(pad.l) + '" y1="' + num(y(avgMinutes)) + '" x2="' + num(pad.l + plotW) + '" y2="' + num(y(avgMinutes)) + '"/>');
+    }
 
     for (i = 0; i < values.length; i++) {
       var v = values[i];
@@ -94,18 +132,27 @@
         '" rx="' + num(Math.min(4, barW / 2)) + '">' +
         '<title>' + esc(Core.formatDateLabel(v.key) + ' · ' + Core.formatDuration(v.minutes)) + '</title></rect>');
       if (isBest) {
-        var lx = Math.min(Math.max(cx, pad.l + 22), pad.l + plotW - 22);
-        out.push('<text class="bar-value" x="' + num(lx) + '" y="' + num(Math.max(pad.t - 4, top - 6)) + '" text-anchor="middle">' +
+        var lx = Math.min(Math.max(cx, pad.l + 24), pad.l + plotW - 24);
+        out.push('<text class="bar-value" x="' + num(lx) + '" y="' + num(Math.max(pad.t - 9, top - 8)) + '" text-anchor="middle">' +
           esc(Core.formatDuration(v.minutes)) + '</text>');
       }
+    }
+
+    // 평균 라벨은 차트 아래 범례로 (막대를 가리지 않게)
+    var legend = '';
+    if (avgMinutes > 0) {
+      legend = '<div class="chart-legend">' +
+        '<span class="chart-legend__item"><i class="chart-legend__dash"></i>기록일 평균 ' + esc(Core.formatDuration(Math.round(avgMinutes))) + '</span>' +
+        '<span class="chart-legend__item"><i class="chart-legend__dot"></i>기록 없는 날</span>' +
+        '<span class="chart-legend__item"><i class="chart-legend__bar"></i>이 달 최고</span></div>';
     }
 
     var todayKey = opts.todayKey || null;
     if (todayKey && Core.monthKeyOf(todayKey) === monthKey) {
       var td = Core.parseKey(todayKey).d;
       var tx = pad.l + slot * (td - 0.5);
-      out.push('<line class="today-line" x1="' + num(tx) + '" y1="' + num(pad.t - 6) + '" x2="' + num(tx) + '" y2="' + num(y(0)) + '"/>');
-      out.push('<text class="today-label" x="' + num(tx) + '" y="' + num(pad.t - 9) + '" text-anchor="middle">오늘</text>');
+      out.push('<line class="today-line" x1="' + num(tx) + '" y1="' + num(pad.t - 8) + '" x2="' + num(tx) + '" y2="' + num(y(0)) + '"/>');
+      out.push('<text class="today-label" x="' + num(tx) + '" y="' + num(pad.t - 11) + '" text-anchor="middle">오늘</text>');
     }
 
     var labelDays = [1, 5, 10, 15, 20, 25, info.days];
@@ -116,7 +163,7 @@
       out.push('<text class="axis-label" x="' + num(pad.l + slot * (ld - 0.5)) + '" y="' + num(pad.t + plotH + 16) + '" text-anchor="middle">' + ld + '</text>');
     }
     out.push('</svg>');
-    return out.join('');
+    return out.join('') + legend;
   }
 
   /* ---------------- 2) 누적 꺾은선그래프 ---------------- */
@@ -127,7 +174,7 @@
     if (!info) { return emptyState('달 정보를 읽을 수 없습니다.'); }
     var width = Math.max(260, Math.round(opts.width || 660));
     var height = Math.max(160, Math.round(opts.height || 210));
-    var pad = { l: 42, r: 14, t: 20, b: 26 };
+    var pad = { l: 44, r: 18, t: 26, b: 26 };
     var plotW = width - pad.l - pad.r;
     var plotH = height - pad.t - pad.b;
     var points = [], cumulative = 0;
@@ -142,18 +189,22 @@
     if (!points.length) { return emptyState(Core.formatMonthLabel(monthKey) + '에는 기록이 없습니다.'); }
 
     var goal = Core.goalFor(data, monthKey);
-    var yMax = niceMax(Math.max(cumulative, goal), 60);
+    var axis = niceAxis(Math.max(cumulative, goal), 120, height >= 195 ? 5 : 4);
+    var yMax = axis.max;
     var x = function (day) { return pad.l + (day - 1) / Math.max(1, info.days - 1) * plotW; };
     var y = function (minutes) { return pad.t + plotH - (minutes / yMax) * plotH; };
 
     var out = [];
     out.push('<svg class="chart chart--line" viewBox="0 0 ' + width + ' ' + height + '" width="' + width + '" height="' + height +
       '" role="img" aria-label="' + esc(Core.formatMonthLabel(monthKey) + ' 누적 공부시간 꺾은선그래프') + '">');
-    var ticks = [0, 0.5, 1];
-    for (var t = 0; t < ticks.length; t++) {
-      var gv = yMax * ticks[t];
+    out.push('<defs><linearGradient id="stCumArea" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0%" stop-color="#B0794B" stop-opacity="0.34"/>' +
+      '<stop offset="100%" stop-color="#B0794B" stop-opacity="0.02"/></linearGradient></defs>');
+
+    for (var t = 0; t < axis.ticks.length; t++) {
+      var gv = axis.ticks[t];
       out.push('<line class="grid-line" x1="' + num(pad.l) + '" y1="' + num(y(gv)) + '" x2="' + num(pad.l + plotW) + '" y2="' + num(y(gv)) + '"/>');
-      out.push('<text class="axis-label" x="' + num(pad.l - 6) + '" y="' + num(y(gv) + 3.5) + '" text-anchor="end">' + esc(axisLabel(gv)) + '</text>');
+      out.push('<text class="axis-label" x="' + num(pad.l - 8) + '" y="' + num(y(gv) + 3.5) + '" text-anchor="end">' + esc(axisLabel(gv)) + '</text>');
     }
 
     var lineD = [], areaD = [];
@@ -163,17 +214,28 @@
     }
     areaD.push('L' + num(x(points[points.length - 1].day)) + ' ' + num(y(0)));
     areaD.push('L' + num(x(points[0].day)) + ' ' + num(y(0)) + 'Z');
-    out.push('<path class="area" d="' + areaD.join(' ') + '"/>');
+    out.push('<path class="area" style="fill:url(#stCumArea)" d="' + areaD.join(' ') + '"/>');
     out.push('<path class="line" d="' + lineD.join(' ') + '"/>');
 
     for (i = 0; i < points.length; i++) {
       out.push('<circle class="line-dot" cx="' + num(x(points[i].day)) + '" cy="' + num(y(points[i].cumulative)) + '" r="2.6">' +
         '<title>' + esc(Core.formatDateLabel(points[i].key) + ' 누적 ' + Core.formatDuration(points[i].cumulative)) + '</title></circle>');
     }
+
     if (goal > 0) {
       out.push('<line class="goal-line" x1="' + num(pad.l) + '" y1="' + num(y(goal)) + '" x2="' + num(pad.l + plotW) + '" y2="' + num(y(goal)) + '"/>');
-      out.push('<text class="goal-label" x="' + num(pad.l + plotW) + '" y="' + num(Math.max(9, y(goal) - 5)) + '" text-anchor="end">목표 ' + esc(Core.formatDuration(goal)) + '</text>');
+      out.push(labelChip(pad.l + 4, y(goal) - 6, '목표 ' + Core.formatDuration(goal), { cls: 'goal-label' }));
     }
+
+    // 마지막 지점 강조 + 값 라벨
+    var lastP = points[points.length - 1];
+    var lastX = x(lastP.day), lastY = y(lastP.cumulative);
+    out.push('<circle class="line-dot-ring" cx="' + num(lastX) + '" cy="' + num(lastY) + '" r="6.5"/>');
+    var lastLabel = Core.formatDuration(lastP.cumulative);
+    var anchorEnd = lastX > pad.l + plotW - 60;
+    out.push(labelChip(anchorEnd ? lastX - 8 : lastX + 8, Math.max(pad.t - 4, lastY - 11), lastLabel,
+      { anchor: anchorEnd ? 'end' : 'start', cls: 'bar-value' }));
+
     var labelDays = [1, 5, 10, 15, 20, 25, info.days];
     for (i = 0; i < labelDays.length; i++) {
       var ld = labelDays[i];
@@ -192,24 +254,24 @@
     if (!months.length) { return emptyState('아직 기록된 달이 없습니다.'); }
     var width = Math.max(240, Math.round(opts.width || 660));
     var height = Math.max(160, Math.round(opts.height || 210));
-    var pad = { l: 42, r: 14, t: 24, b: 30 };
+    var pad = { l: 44, r: 14, t: 28, b: 32 };
     var plotW = width - pad.l - pad.r;
     var plotH = height - pad.t - pad.b;
     var maxV = 0, i;
     for (i = 0; i < months.length; i++) { maxV = Math.max(maxV, months[i].totalMinutes, months[i].goalMinutes); }
-    var yMax = niceMax(maxV, 60);
+    var axis = niceAxis(Math.max(maxV, 120), 120, height >= 195 ? 5 : 4);
+    var yMax = axis.max;
     var y = function (minutes) { return pad.t + plotH - (minutes / yMax) * plotH; };
     var slot = plotW / months.length;
-    var barW = Math.max(14, Math.min(60, slot * 0.5));
+    var barW = Math.max(14, Math.min(48, slot * 0.5));
 
     var out = [];
     out.push('<svg class="chart chart--months" viewBox="0 0 ' + width + ' ' + height + '" width="' + width + '" height="' + height +
       '" role="img" aria-label="월별 총 공부시간 비교 막대그래프">');
-    var ticks = [0, 0.5, 1];
-    for (i = 0; i < ticks.length; i++) {
-      var gv = yMax * ticks[i];
+    for (i = 0; i < axis.ticks.length; i++) {
+      var gv = axis.ticks[i];
       out.push('<line class="grid-line" x1="' + num(pad.l) + '" y1="' + num(y(gv)) + '" x2="' + num(pad.l + plotW) + '" y2="' + num(y(gv)) + '"/>');
-      out.push('<text class="axis-label" x="' + num(pad.l - 6) + '" y="' + num(y(gv) + 3.5) + '" text-anchor="end">' + esc(axisLabel(gv)) + '</text>');
+      out.push('<text class="axis-label" x="' + num(pad.l - 8) + '" y="' + num(y(gv) + 3.5) + '" text-anchor="end">' + esc(axisLabel(gv)) + '</text>');
     }
     for (i = 0; i < months.length; i++) {
       var mm = months[i];
@@ -217,10 +279,10 @@
       var top = y(mm.totalMinutes);
       var h = Math.max(3, y(0) - top);
       out.push('<rect class="bar' + (mm.totalMinutes >= mm.goalMinutes ? ' bar--goal-met' : '') + '" x="' + num(cx - barW / 2) + '" y="' + num(top) +
-        '" width="' + num(barW) + '" height="' + num(h) + '" rx="5">' +
+        '" width="' + num(barW) + '" height="' + num(h) + '" rx="6">' +
         '<title>' + esc(mm.label + ' · ' + Core.formatDuration(mm.totalMinutes) + ' / 목표 ' + Core.formatDuration(mm.goalMinutes)) + '</title></rect>');
-      out.push('<line class="goal-tick" x1="' + num(cx - barW / 2 - 4) + '" y1="' + num(y(mm.goalMinutes)) + '" x2="' + num(cx + barW / 2 + 4) + '" y2="' + num(y(mm.goalMinutes)) + '"/>');
-      out.push('<text class="bar-value" x="' + num(cx) + '" y="' + num(Math.max(pad.t - 6, top - 7)) + '" text-anchor="middle">' + esc(Core.formatDuration(mm.totalMinutes)) + '</text>');
+      out.push('<line class="goal-tick" x1="' + num(cx - barW / 2 - 5) + '" y1="' + num(y(mm.goalMinutes)) + '" x2="' + num(cx + barW / 2 + 5) + '" y2="' + num(y(mm.goalMinutes)) + '"/>');
+      out.push('<text class="bar-value" x="' + num(cx) + '" y="' + num(Math.max(pad.t - 8, top - 8)) + '" text-anchor="middle">' + esc(Core.formatDuration(mm.totalMinutes)) + '</text>');
       out.push('<text class="axis-label" x="' + num(cx) + '" y="' + num(pad.t + plotH + 18) + '" text-anchor="middle">' + esc(mm.monthKey.slice(2, 4) + '.' + mm.monthKey.slice(5, 7)) + '</text>');
     }
     out.push('</svg>');
@@ -232,6 +294,8 @@
     cumulativeLine: cumulativeLine,
     monthlyBars: monthlyBars,
     emptyState: emptyState,
-    niceMax: niceMax
+    niceAxis: niceAxis,
+    niceMax: niceMax,
+    axisLabel: axisLabel
   };
 });
