@@ -421,6 +421,7 @@ html[data-theme="dark"] .stopwatch__time {
 
 /* ⏱️ 공부시간 — 이 페이지가 곧 공부시간 탭이라 탭바 맨 앞에서 눈에 띄게 */
 .fx-tab--study {
+  order: -1;
   color: #4A2B00 !important;
   background: linear-gradient(180deg, #FFE49B 0%, #FBBF24 100%) !important;
   border: 1.5px solid #F59E0B !important;
