@@ -14,7 +14,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "index.html"
 DST = ROOT / "dist" / "study-tracker.html"
 CSS = ROOT / "assets" / "styles.css"
-SCRIPTS = ["data/study-log.embed.js", "js/study-core.js", "js/study-charts.js", "js/study-sync.js", "js/study-app.js"]
+SCRIPTS = ["data/study-log.embed.js", "js/study-core.js", "js/study-charts.js", "js/study-sync.js", "js/study-app.js", "js/fx.js"]
 
 
 def build() -> str:
@@ -27,6 +27,14 @@ def build() -> str:
     )
     if "assets/styles.css" in html:
         raise SystemExit("styles.css link 를 찾지 못했습니다 (index.html 형식 확인)")
+
+    fx_css = (ROOT / "assets" / "fx.css").read_text(encoding="utf-8")
+    html = html.replace(
+        '<link rel="stylesheet" href="assets/fx.css" />',
+        "<style>\n" + fx_css + "\n  </style>",
+    )
+    if "assets/fx.css" in html:
+        raise SystemExit("fx.css link 를 찾지 못했습니다 (index.html 형식 확인)")
 
     for rel in SCRIPTS:
         tag = f'<script src="{rel}"></script>'

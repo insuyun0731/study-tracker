@@ -10,6 +10,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;family=Noto+Serif+KR:wght@600;700&amp;display=swap" />
   <link rel="stylesheet" href="assets/styles.css" />
+  <link rel="stylesheet" href="assets/fx.css" />
+  <script>try{var t=localStorage.getItem("fx_theme");if(t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
 </head>
 <body>
   <a class="skip-link" href="#dashboard">본문으로 바로가기</a>
@@ -35,7 +37,7 @@
         </div>
 
         <div class="hero__tools">
-          <a class="sync-badge sync-badge--idle" style="text-decoration:none" href="https://insuyun0731.github.io/fire-quiz/" title="소방기술사 퀴즈·특강으로 이동">🔥 퀴즈·특강 →</a>
+          <button type="button" class="theme-toggle" data-theme-toggle aria-label="다크 모드로 바꾸기" aria-pressed="false">🌙</button>
           <button type="button" class="hero__dday is-empty" id="heroDday" title="시험 D-Day — 공부 도구에서 시험일을 정할 수 있어요">
             <span class="hero__dday-cap">🎯 시험</span>
             <strong class="hero__dday-value" id="heroDdayValue">D-?</strong>
@@ -53,6 +55,17 @@
           </div>
         </div>
       </div>
+
+      <nav class="fx-nav" aria-label="학습 페이지 이동">
+        <a class="fx-tab" href="https://insuyun0731.github.io/fire-quiz/?v=8">🔥 화안기 30문제</a>
+        <a class="fx-tab" href="https://insuyun0731.github.io/fire-quiz/pe.html?v=8">📝 기술사 30문제</a>
+        <a class="fx-tab" href="https://insuyun0731.github.io/fire-quiz/essay.html?v=8">✍️ 서술형</a>
+        <a class="fx-tab" href="https://insuyun0731.github.io/fire-quiz/calc.html?v=8">🧮 계산문제</a>
+        <a class="fx-tab" href="https://insuyun0731.github.io/fire-quiz/study.html?v=8">📚 오늘의 공부</a>
+        <a class="fx-tab" href="https://insuyun0731.github.io/fire-quiz/radio.html?v=8">🎧 라디오 MP3</a>
+        <a class="fx-tab" href="https://insuyun0731.github.io/fire-quiz/preview.html?v=8">🌙 내일 예습</a>
+        <a class="fx-tab on" aria-current="page" href="https://insuyun0731.github.io/study-tracker/?v=8">⏱️ 공부시간</a>
+      </nav>
 
       <div class="hero__summary">
         <div class="hero__total">
@@ -319,5 +332,6 @@
   <script src="js/study-charts.js"></script>
   <script src="js/study-sync.js"></script>
   <script src="js/study-app.js"></script>
+  <script src="js/fx.js"></script>
 </body>
 </html>
