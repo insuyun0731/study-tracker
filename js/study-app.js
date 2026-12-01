@@ -177,9 +177,14 @@
 
   /* ---------------- 초기 달·날짜 선택 ---------------- */
 
+  /**
+   * 처음 열 때는 언제나 '오늘'(Asia/Seoul)이 속한 달을 보여준다.
+   * 예전에는 이번 달 기록이 없으면 마지막 기록이 있는 달로 돌아가서,
+   * 12월 1일에 열면 11월이 뜨는 문제가 있었다. 기록 유무로 달을 바꾸지 않는다.
+   */
   function initialMonth() {
     var thisMonth = Core.monthKeyOf(state.today);
-    if (Core.monthTotal(state.base, thisMonth) > 0) { return thisMonth; }
+    if (Core.monthInfo(thisMonth)) { return thisMonth; }
     var latest = Core.latestRecordedMonth(state.base);
     return latest || thisMonth;
   }

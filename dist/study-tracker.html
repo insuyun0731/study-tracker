@@ -1907,6 +1907,36 @@ html[data-theme="dark"] .stopwatch__time {
   background: linear-gradient(180deg, #3B82F6, #2563EB);
   box-shadow: 0 3px 0 var(--fx-blue-d), 0 8px 14px -8px rgba(37, 99, 235, .9);
 }
+
+/* ⏱️ 공부시간 — 이 페이지가 곧 공부시간 탭이라 탭바 맨 앞에서 눈에 띄게 */
+.fx-tab--study {
+  color: #4A2B00 !important;
+  background: linear-gradient(180deg, #FFE49B 0%, #FBBF24 100%) !important;
+  border: 1.5px solid #F59E0B !important;
+  box-shadow: 0 2px 0 #D97706, 0 6px 12px -8px rgba(245, 158, 11, .95) !important;
+  font-weight: 800 !important;
+}
+.fx-tab--study:hover {
+  color: #3B2300 !important;
+  background: linear-gradient(180deg, #FFEEBC 0%, #FCD34D 100%) !important;
+  border-color: #D97706 !important;
+}
+.fx-tab--study.on {
+  color: #1C1917 !important;
+  background: linear-gradient(180deg, #FDE68A 0%, #F59E0B 100%) !important;
+  border-color: #B45309 !important;
+  box-shadow: 0 3px 0 #B45309, 0 10px 18px -10px rgba(245, 158, 11, .95) !important;
+}
+html[data-theme="dark"] .fx-tab--study {
+  color: #1C1917 !important;
+  background: linear-gradient(180deg, #FDE68A 0%, #FBBF24 100%) !important;
+  border-color: #FCD34D !important;
+  box-shadow: 0 0 0 1.5px rgba(251, 191, 36, .3), 0 2px 0 #B45309, 0 8px 16px -10px rgba(251, 191, 36, .9) !important;
+}
+html[data-theme="dark"] .fx-tab--study.on {
+  background: linear-gradient(180deg, #FEF3C7 0%, #FBBF24 100%) !important;
+  border-color: #FDE047 !important;
+}
 .theme-toggle {
   flex: 0 0 auto; width: 34px; height: 34px; border-radius: 12px; cursor: pointer;
   display: grid; place-items: center; font-size: 15px; line-height: 1;
@@ -2001,14 +2031,14 @@ html[data-theme="dark"] .theme-toggle {
       </div>
 
       <nav class="fx-nav" aria-label="학습 페이지 이동">
-        <a class="fx-tab" href="https://insuyun0731.github.io/fire-quiz/?v=8">🔥 화안기 30문제</a>
-        <a class="fx-tab" href="https://insuyun0731.github.io/fire-quiz/pe.html?v=8">📝 기술사 30문제</a>
-        <a class="fx-tab" href="https://insuyun0731.github.io/fire-quiz/essay.html?v=8">✍️ 서술형</a>
-        <a class="fx-tab" href="https://insuyun0731.github.io/fire-quiz/calc.html?v=8">🧮 계산문제</a>
-        <a class="fx-tab" href="https://insuyun0731.github.io/fire-quiz/study.html?v=8">📚 오늘의 공부</a>
-        <a class="fx-tab" href="https://insuyun0731.github.io/fire-quiz/radio.html?v=8">🎧 라디오 MP3</a>
-        <a class="fx-tab" href="https://insuyun0731.github.io/fire-quiz/preview.html?v=8">🌙 내일 예습</a>
-        <a class="fx-tab on" aria-current="page" href="https://insuyun0731.github.io/study-tracker/?v=8">⏱️ 공부시간</a>
+        <a class="fx-tab fx-tab--study on" aria-current="page" href="https://insuyun0731.github.io/study-tracker/?v=9">⏱️ 공부시간</a>
+        <a class="fx-tab" href="https://insuyun0731.github.io/fire-quiz/?v=9">🔥 화안기 30문제</a>
+        <a class="fx-tab" href="https://insuyun0731.github.io/fire-quiz/pe.html?v=9">📝 기술사 30문제</a>
+        <a class="fx-tab" href="https://insuyun0731.github.io/fire-quiz/essay.html?v=9">✍️ 서술형</a>
+        <a class="fx-tab" href="https://insuyun0731.github.io/fire-quiz/calc.html?v=9">🧮 계산문제</a>
+        <a class="fx-tab" href="https://insuyun0731.github.io/fire-quiz/study.html?v=9">📚 오늘의 공부</a>
+        <a class="fx-tab" href="https://insuyun0731.github.io/fire-quiz/radio.html?v=9">🎧 라디오 MP3</a>
+        <a class="fx-tab" href="https://insuyun0731.github.io/fire-quiz/preview.html?v=9">🌙 내일 예습</a>
       </nav>
 
       <div class="hero__summary">
@@ -4287,9 +4317,14 @@ window.STUDY_LOG_FALLBACK = {
 
   /* ---------------- 초기 달·날짜 선택 ---------------- */
 
+  /**
+   * 처음 열 때는 언제나 '오늘'(Asia/Seoul)이 속한 달을 보여준다.
+   * 예전에는 이번 달 기록이 없으면 마지막 기록이 있는 달로 돌아가서,
+   * 12월 1일에 열면 11월이 뜨는 문제가 있었다. 기록 유무로 달을 바꾸지 않는다.
+   */
   function initialMonth() {
     var thisMonth = Core.monthKeyOf(state.today);
-    if (Core.monthTotal(state.base, thisMonth) > 0) { return thisMonth; }
+    if (Core.monthInfo(thisMonth)) { return thisMonth; }
     var latest = Core.latestRecordedMonth(state.base);
     return latest || thisMonth;
   }

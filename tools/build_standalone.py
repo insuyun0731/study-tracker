@@ -5,6 +5,7 @@
 
 원본은 그대로 두고, 산출물만 갱신합니다. 외부 참조는 구글 폰트 하나뿐이라
 오프라인(비행기 모드)에서도 기본 폰트로 동작합니다.
+참조 주소에 캐시 방지용 ?v=9 같은 꼬리표가 붙어 있어도 그대로 인라인합니다.
 """
 import pathlib
 import re
@@ -17,33 +18,32 @@ CSS = ROOT / "assets" / "styles.css"
 SCRIPTS = ["data/study-log.embed.js", "js/study-core.js", "js/study-charts.js", "js/study-sync.js", "js/study-app.js", "js/fx.js"]
 
 
+def inline_css(html: str, rel: str, css: str) -> str:
+    """assets/x.css 또는 assets/x.css?v=9 형태의 link 를 인라인 style 로 바꾼다."""
+    pat = re.compile(r'<link rel="stylesheet" href="' + re.escape(rel) + r'(?:\?[^"]*)?"\s*/?>')
+    if not pat.search(html):
+        raise SystemExit(f"{rel} link 를 찾지 못했습니다 (index.html 형식 확인)")
+    return pat.sub(lambda _m: "<style>\n" + css + "\n  </style>", html, count=1)
+
+
+def inline_script(html: str, rel: str, code: str) -> str:
+    """script src 를 인라인 script 로 바꾼다. ?v= 꼬리표가 붙어 있어도 찾는다."""
+    if "</script" in code.lower():
+        raise SystemExit(f"{rel} 안에 </script> 문자열이 있어 인라인할 수 없습니다")
+    pat = re.compile(r'<script src="' + re.escape(rel) + r'(?:\?[^"]*)?"></script>')
+    if not pat.search(html):
+        raise SystemExit(f"script 태그를 찾지 못했습니다: {rel}")
+    return pat.sub(lambda _m: "<script>\n" + code + "\n  </script>", html, count=1)
+
+
 def build() -> str:
     html = SRC.read_text(encoding="utf-8")
 
-    css = CSS.read_text(encoding="utf-8")
-    html = html.replace(
-        '<link rel="stylesheet" href="assets/styles.css" />',
-        "<style>\n" + css + "\n  </style>",
-    )
-    if "assets/styles.css" in html:
-        raise SystemExit("styles.css link 를 찾지 못했습니다 (index.html 형식 확인)")
-
-    fx_css = (ROOT / "assets" / "fx.css").read_text(encoding="utf-8")
-    html = html.replace(
-        '<link rel="stylesheet" href="assets/fx.css" />',
-        "<style>\n" + fx_css + "\n  </style>",
-    )
-    if "assets/fx.css" in html:
-        raise SystemExit("fx.css link 를 찾지 못했습니다 (index.html 형식 확인)")
+    html = inline_css(html, "assets/styles.css", CSS.read_text(encoding="utf-8"))
+    html = inline_css(html, "assets/fx.css", (ROOT / "assets" / "fx.css").read_text(encoding="utf-8"))
 
     for rel in SCRIPTS:
-        tag = f'<script src="{rel}"></script>'
-        if tag not in html:
-            raise SystemExit(f"script 태그를 찾지 못했습니다: {rel}")
-        code = (ROOT / rel).read_text(encoding="utf-8")
-        if "</script" in code.lower():
-            raise SystemExit(f"{rel} 안에 </script> 문자열이 있어 인라인할 수 없습니다")
-        html = html.replace(tag, "<script>\n" + code + "\n  </script>")
+        html = inline_script(html, rel, (ROOT / rel).read_text(encoding="utf-8"))
 
     html = html.replace(
         "<!DOCTYPE html>",

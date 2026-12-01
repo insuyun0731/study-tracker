@@ -893,7 +893,8 @@ assets = re.findall(r'(?:src|href)="([^"]+)"', html)
 for asset in assets:
     if asset.startswith("http") or asset.startswith("#"):
         continue
-    check(f"참조 파일 존재: {asset}", (ROOT / asset).exists())
+    # 캐시 방지용 ?v=9 같은 꼬리표는 실제 파일 경로가 아니다
+    check(f"참조 파일 존재: {asset}", (ROOT / asset.split("?")[0]).exists())
 
 ids = re.findall(r'\bid="([^"]+)"', html)
 dupes = {i for i in ids if ids.count(i) > 1}
