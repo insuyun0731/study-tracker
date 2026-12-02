@@ -1092,7 +1092,7 @@
   }
 
   /* ── 💡 추가 AI 해설 요청 버튼 ────────────────────────────
-     2026-12-02 · ?v=19
+     2026-12-02 · ?v=20
      · 문제·모범답안 영역 아래 [💡 추가 AI 해설 요청] 버튼을 붙인다.
        (페이지가 .ai-explain-slot[data-ai-q] 자리를 비워 두면 여기서 채운다)
      · 누르면 Supabase quiz_sync 의 전용 행(sync_key =
@@ -1135,6 +1135,12 @@
     var t = el ? String(el.textContent || "") : "";
     var m = t.match(/\d{4}-\d{2}-\d{2}(?:\s*(?:오전|오후|저녁))?/);
     return m ? m[0].replace(/\s+/g, " ").trim() : "";
+  }
+
+  /** 버튼 하나의 회차 — 서술형 qid 는 "2026-12-01 저녁::Q1" 처럼 회차가 앞에 붙는다. */
+  function aiRoundOf(qid) {
+    var s = String(qid || "");
+    return s.indexOf("::") > -1 ? s.split("::")[0] : aiRound();
   }
 
   function aiStrip(html) {
@@ -1286,9 +1292,14 @@
   }
 
   function aiRequest(btn) {
-    if (!btn || aiUi.timer) return;
+    if (!btn) return;
+    if (aiUi.timer) {
+      var busy = btn.parentNode ? btn.parentNode.querySelector("[data-ai-note]") : null;
+      if (busy) busy.textContent = "⏳ 앞선 요청을 보내는 중이에요. 잠시 뒤 다시 눌러 주세요.";
+      return;
+    }
     var qid = btn.getAttribute("data-ai-q") || "";
-    var key = btn.getAttribute("data-ai-key") || aiKeyOf(aiPage(), aiRound(), qid);
+    var key = btn.getAttribute("data-ai-key") || aiKeyOf(aiPage(), aiRoundOf(qid), qid);
     var slot = btn.parentNode;
     var note = slot ? slot.querySelector("[data-ai-note]") : null;
     if (aiStore()[key]) { aiPaint(btn, note, true); return; }
@@ -1342,7 +1353,7 @@
       if (!qid) continue;
       slot.setAttribute("data-ai-ready", "1");
 
-      var key = aiKeyOf(aiPage(), aiRound(), qid);
+      var key = aiKeyOf(aiPage(), aiRoundOf(qid), qid);
       var btn = document.createElement("button");
       btn.type = "button";
       btn.className = "ai-req-btn";

@@ -449,7 +449,7 @@ html[data-theme="dark"] .confuse-toggle.on { background: linear-gradient(180deg,
 .notes-box { background: var(--card-soft) !important; border-color: var(--line) !important; }
 .history-item { background: var(--card-soft) !important; border-color: var(--line) !important; }
 
-/* 💡 추가 AI 해설 요청 버튼 (2026-12-02 · ?v=19) */
+/* 💡 추가 AI 해설 요청 버튼 (2026-12-02 · ?v=20) */
 .ai-explain-slot { display: none; flex-direction: column; align-items: flex-start; gap: 5px; margin: 14px 0 2px; }
 .card.correct .ai-explain-slot, .card.wrong .ai-explain-slot { display: flex; }   /* 채점된 카드에만 */
 .model-wrap .ai-explain-slot { display: flex; }                                    /* 서술형은 항상 */

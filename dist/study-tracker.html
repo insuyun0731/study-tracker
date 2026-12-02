@@ -1938,7 +1938,7 @@ html[data-theme="dark"] .confuse-toggle.on { background: linear-gradient(180deg,
 .notes-box { background: var(--card-soft) !important; border-color: var(--line) !important; }
 .history-item { background: var(--card-soft) !important; border-color: var(--line) !important; }
 
-/* 💡 추가 AI 해설 요청 버튼 (2026-12-02 · ?v=19) */
+/* 💡 추가 AI 해설 요청 버튼 (2026-12-02 · ?v=20) */
 .ai-explain-slot { display: none; flex-direction: column; align-items: flex-start; gap: 5px; margin: 14px 0 2px; }
 .card.correct .ai-explain-slot, .card.wrong .ai-explain-slot { display: flex; }   /* 채점된 카드에만 */
 .model-wrap .ai-explain-slot { display: flex; }                                    /* 서술형은 항상 */
@@ -2812,13 +2812,13 @@ html[data-theme="dark"] .fx-calc-pad .k-fn { color: #BFDBFE; background: var(--b
       </div>
 
       <nav class="fx-nav" aria-label="학습 페이지 이동">
-        <a class="fx-tab fx-tab--study on" aria-current="page" href="https://insuyun0731.github.io/study-tracker/?v=19">⏱️ 공부시간</a>
-        <a class="fx-tab" href="https://insuyun0731.github.io/fire-quiz/?v=19">🔥 화안기 30문제</a>
-        <a class="fx-tab" href="https://insuyun0731.github.io/fire-quiz/pe.html?v=19">📝 기술사 30문제</a>
-        <a class="fx-tab" href="https://insuyun0731.github.io/fire-quiz/essay.html?v=19">✍️ 서술형</a>
-        <a class="fx-tab" href="https://insuyun0731.github.io/fire-quiz/study.html?v=19">📚 오늘의 공부</a>
-        <a class="fx-tab" href="https://insuyun0731.github.io/fire-quiz/radio.html?v=19">🎧 라디오 MP3</a>
-        <a class="fx-tab" href="https://insuyun0731.github.io/fire-quiz/preview.html?v=19">🎨 예습 웹툰</a>
+        <a class="fx-tab fx-tab--study on" aria-current="page" href="https://insuyun0731.github.io/study-tracker/?v=20">⏱️ 공부시간</a>
+        <a class="fx-tab" href="https://insuyun0731.github.io/fire-quiz/?v=20">🔥 화안기 30문제</a>
+        <a class="fx-tab" href="https://insuyun0731.github.io/fire-quiz/pe.html?v=20">📝 기술사 30문제</a>
+        <a class="fx-tab" href="https://insuyun0731.github.io/fire-quiz/essay.html?v=20">✍️ 서술형</a>
+        <a class="fx-tab" href="https://insuyun0731.github.io/fire-quiz/study.html?v=20">📚 오늘의 공부</a>
+        <a class="fx-tab" href="https://insuyun0731.github.io/fire-quiz/radio.html?v=20">🎧 라디오 MP3</a>
+        <a class="fx-tab" href="https://insuyun0731.github.io/fire-quiz/preview.html?v=20">🎨 예습 웹툰</a>
       </nav>
 
       <div class="hero__summary">
@@ -7322,7 +7322,7 @@ window.STUDY_LOG_FALLBACK = {
   }
 
   /* ── 💡 추가 AI 해설 요청 버튼 ────────────────────────────
-     2026-12-02 · ?v=19
+     2026-12-02 · ?v=20
      · 문제·모범답안 영역 아래 [💡 추가 AI 해설 요청] 버튼을 붙인다.
        (페이지가 .ai-explain-slot[data-ai-q] 자리를 비워 두면 여기서 채운다)
      · 누르면 Supabase quiz_sync 의 전용 행(sync_key =
@@ -7365,6 +7365,12 @@ window.STUDY_LOG_FALLBACK = {
     var t = el ? String(el.textContent || "") : "";
     var m = t.match(/\d{4}-\d{2}-\d{2}(?:\s*(?:오전|오후|저녁))?/);
     return m ? m[0].replace(/\s+/g, " ").trim() : "";
+  }
+
+  /** 버튼 하나의 회차 — 서술형 qid 는 "2026-12-01 저녁::Q1" 처럼 회차가 앞에 붙는다. */
+  function aiRoundOf(qid) {
+    var s = String(qid || "");
+    return s.indexOf("::") > -1 ? s.split("::")[0] : aiRound();
   }
 
   function aiStrip(html) {
@@ -7516,9 +7522,14 @@ window.STUDY_LOG_FALLBACK = {
   }
 
   function aiRequest(btn) {
-    if (!btn || aiUi.timer) return;
+    if (!btn) return;
+    if (aiUi.timer) {
+      var busy = btn.parentNode ? btn.parentNode.querySelector("[data-ai-note]") : null;
+      if (busy) busy.textContent = "⏳ 앞선 요청을 보내는 중이에요. 잠시 뒤 다시 눌러 주세요.";
+      return;
+    }
     var qid = btn.getAttribute("data-ai-q") || "";
-    var key = btn.getAttribute("data-ai-key") || aiKeyOf(aiPage(), aiRound(), qid);
+    var key = btn.getAttribute("data-ai-key") || aiKeyOf(aiPage(), aiRoundOf(qid), qid);
     var slot = btn.parentNode;
     var note = slot ? slot.querySelector("[data-ai-note]") : null;
     if (aiStore()[key]) { aiPaint(btn, note, true); return; }
@@ -7572,7 +7583,7 @@ window.STUDY_LOG_FALLBACK = {
       if (!qid) continue;
       slot.setAttribute("data-ai-ready", "1");
 
-      var key = aiKeyOf(aiPage(), aiRound(), qid);
+      var key = aiKeyOf(aiPage(), aiRoundOf(qid), qid);
       var btn = document.createElement("button");
       btn.type = "button";
       btn.className = "ai-req-btn";
