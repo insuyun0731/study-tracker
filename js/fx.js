@@ -2389,6 +2389,7 @@
       var vb = String(sv.getAttribute("viewBox") || "").trim().split(/[\s,]+/).map(Number);
       var natW = (vb.length === 4 && vb[2]) ? vb[2] : 0;
       var baseSvg = Math.max(avail, Math.min(natW || avail, 1400));
+      if (natW && natW <= avail * 1.4) baseSvg = avail;   /* 태블릿은 처음에 전체가 보이게 맞춤 */
       sv.style.width = baseSvg + "px";
       sv.style.height = "auto";
       sv.style.maxWidth = "none";
