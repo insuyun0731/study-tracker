@@ -50,7 +50,9 @@ def build() -> str:
         "<!DOCTYPE html>\n<!-- 빌드 산출물: tools/build_standalone.py 로 생성. 원본은 index.html 등 -->",
         1,
     )
-    leftover = re.findall(r'(?:src|href)="(?!https://)([^"#]+)"', html)
+    # JS 문자열 안의 조각(src="' + u + '")은 참조가 아니므로 경로처럼 보이는 것만 잡는다.
+    leftover = [m for m in re.findall(r'(?:src|href)="(?!https://)([^"#]+)"', html)
+                if not re.search(r"['+$`\\]", m)]
     if leftover:
         raise SystemExit(f"외부 참조가 남아 있습니다: {leftover}")
     return html
