@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;family=Noto+Serif+KR:wght@600;700&amp;display=swap" />
-  <link rel="stylesheet" href="assets/styles.css?v=24" />
-  <link rel="stylesheet" href="assets/fx.css?v=24" />
+  <link rel="stylesheet" href="assets/styles.css?v=26" />
+  <link rel="stylesheet" href="assets/fx.css?v=26" />
   <script>try{var t=localStorage.getItem("fx_theme");if(t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
 </head>
 <body>
@@ -57,13 +57,13 @@
       </div>
 
       <nav class="pagenav" aria-label="학습 페이지 이동" data-fx-no-timer>
-        <a class="nav-badge nav-badge--study" aria-current="page" href="https://insuyun0731.github.io/study-tracker/?v=24" title="지금 보고 있는 공부시간 트래커">⏱️ 공부시간</a>
-        <a class="nav-badge" href="https://insuyun0731.github.io/fire-quiz/?v=24" title="화재안전기준 30문제로 이동">🔥 화안기 30문제</a>
-        <a class="nav-badge" href="https://insuyun0731.github.io/fire-quiz/pe.html?v=24" title="소방기술사 30문제 페이지로 이동">📝 기술사 30문제</a>
-        <a class="nav-badge" href="https://insuyun0731.github.io/fire-quiz/essay.html?v=24" title="서술형 페이지로 이동">✍️ 서술형</a>
-        <a class="nav-badge" href="https://insuyun0731.github.io/fire-quiz/study.html?v=24" title="오늘의 공부 페이지로 이동">📚 오늘의 공부</a>
-        <a class="nav-badge" href="https://insuyun0731.github.io/fire-quiz/radio.html?v=24" title="라디오 MP3 페이지로 이동">🎧 라디오 MP3</a>
-        <a class="nav-badge" href="https://insuyun0731.github.io/fire-quiz/preview.html?v=24" title="예습 웹툰 페이지로 이동">🎨 예습 웹툰</a>
+        <a class="nav-badge nav-badge--study" aria-current="page" href="https://insuyun0731.github.io/study-tracker/?v=26" title="지금 보고 있는 공부시간 트래커">⏱️ 공부시간</a>
+        <a class="nav-badge" href="https://insuyun0731.github.io/fire-quiz/?v=26" title="화재안전기준 30문제로 이동">🔥 화안기 30문제</a>
+        <a class="nav-badge" href="https://insuyun0731.github.io/fire-quiz/pe.html?v=26" title="소방기술사 30문제 페이지로 이동">📝 기술사 30문제</a>
+        <a class="nav-badge" href="https://insuyun0731.github.io/fire-quiz/essay.html?v=26" title="서술형 페이지로 이동">✍️ 서술형</a>
+        <a class="nav-badge" href="https://insuyun0731.github.io/fire-quiz/study.html?v=26" title="오늘의 공부 페이지로 이동">📚 오늘의 공부</a>
+        <a class="nav-badge" href="https://insuyun0731.github.io/fire-quiz/radio.html?v=26" title="라디오 MP3 페이지로 이동">🎧 라디오 MP3</a>
+        <a class="nav-badge" href="https://insuyun0731.github.io/fire-quiz/preview.html?v=26" title="예습 웹툰 페이지로 이동">🎨 예습 웹툰</a>
       </nav>
 
       <div class="hero__summary">
@@ -210,6 +210,19 @@
         <h2 id="badgeTitle"><span class="card__dot card__dot--lavender" aria-hidden="true"></span>공부 업적 배지</h2>
         <p class="card__hint" id="badgeSummary">—</p>
       </div>
+      <div class="badge-scope">
+        <div class="badge-scope__box badge-scope__box--total">
+          <span class="badge-scope__tag">🏅 전체 누적 · 영구</span>
+          <strong class="badge-scope__value" id="badgeScopeTotal">—</strong>
+          <span class="badge-scope__sub">달이 바뀌어도 사라지지 않아요</span>
+        </div>
+        <div class="badge-scope__box badge-scope__box--month">
+          <span class="badge-scope__tag"><span id="badgeScopeMonthLabel">이번 달</span> 기준 · 표시용</span>
+          <strong class="badge-scope__value" id="badgeScopeMonth">—</strong>
+          <span class="badge-scope__sub" id="badgeScopeMonthGoal">매달 1일부터 새로 셈</span>
+        </div>
+      </div>
+      <p class="badge-policy" id="badgePolicy">업적 배지 10개는 <strong>전체 기록 누적</strong>으로 계산해 매달 초기화되지 않습니다. ‘<span id="badgePolicyMonth">이번 달</span>’ 칸만 이번 달 진행도를 따로 보여 줍니다.</p>
       <div class="badge-grid" id="badgeGrid"></div>
     </section>
 
@@ -326,11 +339,11 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="data/study-log.embed.js?v=9"></script>
-  <script src="js/study-core.js?v=9"></script>
-  <script src="js/study-charts.js?v=9"></script>
-  <script src="js/study-sync.js?v=9"></script>
-  <script src="js/study-app.js?v=9"></script>
-  <script src="js/fx.js?v=24"></script>
+  <script src="data/study-log.embed.js?v=26"></script>
+  <script src="js/study-core.js?v=26"></script>
+  <script src="js/study-charts.js?v=26"></script>
+  <script src="js/study-sync.js?v=26"></script>
+  <script src="js/study-app.js?v=26"></script>
+  <script src="js/fx.js?v=26"></script>
 </body>
 </html>

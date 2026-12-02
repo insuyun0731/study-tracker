@@ -581,21 +581,47 @@
   /* ---------------- 렌더: 업적 배지 · 요일 패턴 ---------------- */
 
   function renderBadges() {
-    var result = Core.computeAchievements(state.data, state.today);
+    var result = Core.computeAchievements(state.data, state.today, state.monthKey);
+
     var summary = $('badgeSummary');
     if (summary) {
-      summary.textContent = result.achievedCount + ' / ' + result.totalCount + ' 달성' +
+      summary.textContent = result.achievedCount + ' / ' + result.totalCount + ' 달성 · 전체 누적 기준' +
         (result.next ? ' · 다음은 ' + result.next.name : ' · 전부 달성!');
     }
+
+    // 정책을 한눈에: 전체 누적(영구) ↔ 이번 달 진행도(매달 새로 셈)
+    var totalEl = $('badgeScopeTotal');
+    if (totalEl && result.total) {
+      totalEl.textContent = result.total.recordedDays + '일 · ' + Core.formatDuration(result.total.totalMinutes);
+    }
+    var monthEl = $('badgeScopeMonth');
+    if (monthEl && result.month) {
+      monthEl.textContent = result.month.recordedDays + '일 · ' + Core.formatDuration(result.month.totalMinutes);
+    }
+    var monthLabel = $('badgeScopeMonthLabel');
+    if (monthLabel && result.month && result.month.monthKey) {
+      monthLabel.textContent = Number(result.month.monthKey.slice(5, 7)) + '월';
+    }
+    var policyMonth = $('badgePolicyMonth');
+    if (policyMonth && result.month && result.month.monthKey) {
+      policyMonth.textContent = Number(result.month.monthKey.slice(5, 7)) + '월';
+    }
+    var monthGoal = $('badgeScopeMonthGoal');
+    if (monthGoal && result.month) {
+      var pct = result.month.achievedPct;
+      monthGoal.textContent = '월간 목표 ' + (Math.round(pct * 10) / 10) + '%' +
+        (result.month.goalMet ? ' · 달성!' : '') + ' · 매달 1일부터 새로 셈';
+    }
+
     var grid = $('badgeGrid');
     if (!grid) { return; }
     var html = '';
     for (var i = 0; i < result.badges.length; i++) {
       var b = result.badges[i];
-      html += '<article class="badge badge--' + b.tone + (b.achieved ? ' is-earned' : '') + '" title="' + esc(b.desc) + '">' +
+      html += '<article class="badge badge--' + b.tone + (b.achieved ? ' is-earned' : '') + '" data-scope="' + esc(b.scope) + '" title="' + esc(b.scope + ' · ' + b.desc) + '">' +
         '<span class="badge__emoji" aria-hidden="true">' + b.emoji + '</span>' +
         '<p class="badge__name">' + esc(b.name) + '</p>' +
-        '<p class="badge__desc">' + esc(b.desc) + '</p>' +
+        '<p class="badge__desc"><span class="badge__scope">' + esc(b.scope) + '</span>' + esc(b.desc) + '</p>' +
         '<div class="badge__track"><span class="badge__fill" style="width:' + b.pct + '%"></span></div>' +
         '<p class="badge__value">' + esc(b.progressText) + (b.achieved ? ' · 달성' : '') + '</p>' +
         '</article>';

@@ -725,15 +725,22 @@
     var v = Math.max(0, Math.round(Number(value) || 0));
     var t = Math.max(1, Math.round(Number(target) || 1));
     if (unit === 'min') { return formatDuration(v) + ' / ' + formatDuration(t); }
+    if (unit === 'month') { return v + '개월 / ' + t + '개월'; }
     if (unit === 'count') { return v + '회 / ' + t + '회'; }
     return v + '일 / ' + t + '일';
   }
 
   /**
    * 실제 기록만으로 계산하는 업적 배지. (지어낸 수치 없음)
-   * 반환: { badges: [...], achievedCount, totalCount, next }
+   *
+   * 정책 (2026-12-02 · ?v=26)
+   *  - 배지 10개는 전부 **전체 기록 누적(영구)** 기준이다. 달이 바뀌어도 초기화되지 않는다.
+   *  - month 는 화면에 '이번 달 진행도'를 나란히 보여 주기 위한 참고값일 뿐, 배지 판정에 쓰지 않는다.
+   *    (월간 목표 배지는 '목표를 채운 달 수'를 누적해서 센다 — 이번 달 성적만 보는 값이 아니다.)
+   *  - 저장 데이터(entries·days)는 읽기만 하고 바꾸지 않는다. 기존 기록·달성 기록은 그대로 남는다.
+   * 반환: { badges: [...], achievedCount, totalCount, next, total, month }
    */
-  function computeAchievements(data, todayKey) {
+  function computeAchievements(data, todayKey, monthKey) {
     var keys = recordedKeys(data);
     var total = 0, best = null, i;
     for (i = 0; i < keys.length; i++) {
@@ -747,10 +754,25 @@
       if (months[i].recordedDays > 0 && months[i].totalMinutes >= months[i].goalMinutes) { goalMonths += 1; }
     }
 
-    function badge(id, emoji, name, desc, tone, target, value, unit) {
+    // 이번 달 진행도(표시용) — 배지 판정과는 무관하다.
+    var mk = monthInfo(monthKey) ? monthKey : (todayKey ? monthKeyOf(todayKey) : latestRecordedMonth(data));
+    var month = { monthKey: mk, label: mk ? formatMonthLabel(mk) : '', recordedDays: 0, totalMinutes: 0, goalMinutes: mk ? goalFor(data, mk) : DEFAULT_MONTHLY_GOAL, goalMet: false, achievedPct: 0 };
+    if (mk) {
+      var info = monthInfo(mk);
+      for (i = 1; i <= info.days; i++) {
+        var mm = minutesOn(data, keyOf(info.y, info.m, i));
+        month.totalMinutes += mm;
+        if (mm > 0) { month.recordedDays += 1; }
+      }
+      month.goalMet = month.totalMinutes >= month.goalMinutes;
+      month.achievedPct = month.goalMinutes > 0 ? Math.round(month.totalMinutes / month.goalMinutes * 1000) / 10 : 0;
+    }
+
+    function badge(id, emoji, name, desc, tone, scope, target, value, unit) {
       var v = Math.max(0, Math.round(Number(value) || 0));
       return {
         id: id, emoji: emoji, name: name, desc: desc, tone: tone,
+        scope: scope,                          // '누적' · '최장' · '최고' · '월간 누적'
         target: target, value: v, unit: unit,
         achieved: v >= target,
         pct: target > 0 ? Math.min(100, Math.round(v / target * 1000) / 10) : 0,
@@ -759,16 +781,16 @@
     }
 
     var badges = [
-      badge('first', '🌱', '첫 발걸음', '첫 공부 기록 남기기', 'sage', 1, keys.length, 'day'),
-      badge('days20', '📅', '20일 출석', '20일 이상 기록하기', 'sky', 20, keys.length, 'day'),
-      badge('days25', '🗓️', '25일 출석', '25일 이상 기록하기', 'sky', 25, keys.length, 'day'),
-      badge('streak7', '🔥', '7일 연속', '7일 연속으로 앉기', 'coral', 7, streak.longest, 'day'),
-      badge('streak10', '🏃', '10일 연속', '10일 연속으로 앉기', 'coral', 10, streak.longest, 'day'),
-      badge('streak30', '👑', '30일 연속', '30일 연속으로 앉기', 'lavender', 30, streak.longest, 'day'),
-      badge('day5h', '🚀', '하루 5시간', '하루에 5시간 넘게 집중', 'amber', 300, best ? best.minutes : 0, 'min'),
-      badge('hours50', '⏳', '누적 50시간', '누적 50시간 돌파', 'amber', 3000, total, 'min'),
-      badge('hours100', '💎', '누적 100시간', '누적 100시간 돌파', 'lavender', 6000, total, 'min'),
-      badge('goalmonth', '🎯', '월간 목표 달성', '한 달 목표 채우기', 'sage', 1, goalMonths, 'count')
+      badge('first', '🌱', '첫 발걸음', '첫 공부 기록 남기기', 'sage', '누적', 1, keys.length, 'day'),
+      badge('days20', '📅', '20일 출석', '20일 이상 기록하기', 'sky', '누적', 20, keys.length, 'day'),
+      badge('days25', '🗓️', '25일 출석', '25일 이상 기록하기', 'sky', '누적', 25, keys.length, 'day'),
+      badge('streak7', '🔥', '7일 연속', '7일 연속으로 앉기', 'coral', '최장', 7, streak.longest, 'day'),
+      badge('streak10', '🏃', '10일 연속', '10일 연속으로 앉기', 'coral', '최장', 10, streak.longest, 'day'),
+      badge('streak30', '👑', '30일 연속', '30일 연속으로 앉기', 'lavender', '최장', 30, streak.longest, 'day'),
+      badge('day5h', '🚀', '하루 5시간', '하루에 5시간 넘게 집중', 'amber', '최고', 300, best ? best.minutes : 0, 'min'),
+      badge('hours50', '⏳', '누적 50시간', '누적 50시간 돌파', 'amber', '누적', 3000, total, 'min'),
+      badge('hours100', '💎', '누적 100시간', '누적 100시간 돌파', 'lavender', '누적', 6000, total, 'min'),
+      badge('goalmonth', '🎯', '월간 목표 달성', '목표를 채운 달 수 — 달이 바뀌어도 횟수는 쌓입니다', 'sage', '월간 누적', 1, goalMonths, 'month')
     ];
 
     var achievedCount = 0, next = null;
@@ -776,7 +798,11 @@
       if (badges[i].achieved) { achievedCount += 1; }
       else if (!next || badges[i].pct > next.pct) { next = badges[i]; }
     }
-    return { badges: badges, achievedCount: achievedCount, totalCount: badges.length, next: next };
+    return {
+      badges: badges, achievedCount: achievedCount, totalCount: badges.length, next: next,
+      total: { recordedDays: keys.length, totalMinutes: total, longestStreak: streak.longest, bestDayMinutes: best ? best.minutes : 0, goalMonths: goalMonths },
+      month: month
+    };
   }
 
   /* ---------- 기기 간 동기화(Supabase) 병합 ---------- */

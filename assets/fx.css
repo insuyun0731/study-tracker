@@ -332,7 +332,40 @@ html[data-theme="dark"] .nav-badge--study:active {
   color: var(--ink-2) !important; font-size: 10.5px !important; font-weight: 700 !important;
   border-radius: 999px !important; padding: 4px 9px !important;
 }
+/* 회차·점수 칩 (작은 알약) */
 .badge { border-radius: 999px !important; font-size: 10.5px !important; font-weight: 800 !important; }
+/* 위 규칙은 작은 칩용이다. 공부시간 트래커의 업적 카드(.badge-grid .badge)는 같은
+   클래스 이름을 쓰므로, 알약 모양·굵기를 되돌려 글자가 테두리에 잘리지 않게 한다 (?v=26). */
+.badge-grid .badge {
+  border-radius: 15px !important;
+  font-size: inherit !important;
+  font-weight: inherit !important;
+  padding: 10px 11px 9px !important;
+}
+html[data-theme="dark"] .badge-grid .badge {
+  background: linear-gradient(170deg, #182539 0%, #121C2E 100%) !important;
+  border-color: #2C3D57 !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .05) !important;
+}
+html[data-theme="dark"] .badge-grid .badge .badge__name { color: #DCE6F5 !important; }
+html[data-theme="dark"] .badge-grid .badge .badge__desc,
+html[data-theme="dark"] .badge-grid .badge .badge__value { color: #A3B3C9 !important; }
+html[data-theme="dark"] .badge-grid .badge .badge__track { background: #27364D !important; }
+html[data-theme="dark"] .badge-grid .badge .badge__emoji { border-color: rgba(255, 255, 255, .12) !important; box-shadow: none !important; }
+html[data-theme="dark"] .badge-grid .badge .badge__scope { background: rgba(255, 255, 255, .10) !important; color: #D7E2F0 !important; }
+html[data-theme="dark"] .badge-grid .badge.is-earned {
+  background: linear-gradient(168deg, #1D2C43 0%, #16233A 100%) !important;
+  border-color: var(--tone) !important;
+}
+html[data-theme="dark"] .badge-scope__box { background: #151F31 !important; border-color: #2A3A52 !important; }
+html[data-theme="dark"] .badge-scope__tag { color: #C6A98C !important; }
+html[data-theme="dark"] .badge-scope__value { color: #E6D8C6 !important; }
+html[data-theme="dark"] .badge-scope__box--month { background: #131E31 !important; border-color: #28405F !important; }
+html[data-theme="dark"] .badge-scope__box--month .badge-scope__tag { color: #8FB6DD !important; }
+html[data-theme="dark"] .badge-scope__box--month .badge-scope__value { color: #CFE3F8 !important; }
+html[data-theme="dark"] .badge-scope__sub { color: #8FA0B8 !important; }
+html[data-theme="dark"] .badge-policy { color: #8FA0B8 !important; }
+html[data-theme="dark"] .badge-policy strong { color: #8FCB7E !important; }
 .badge-sync {
   background: var(--card-soft) !important; color: var(--ink-3) !important;
   border: 1px solid var(--line) !important; font-weight: 700 !important;

@@ -356,7 +356,7 @@ check("달성 배지 목록(첫 발걸음·20일 출석·7/10일 연속·하루 
       earned == ["첫 발걸음", "20일 출석", "7일 연속", "10일 연속", "하루 5시간", "누적 50시간"], earned)
 locked = [b["id"] for b in badges if not b["achieved"]]
 check("미달 배지 = 25일 출석·30일 연속·누적 100시간·월간 목표", locked == ["days25", "streak30", "hours100", "goalmonth"], locked)
-check("월간 목표 배지 진행 0회 / 1회 (11월 83.4% 미달)", next(b for b in badges if b["id"] == "goalmonth")["progressText"] == "0회 / 1회",
+check("월간 목표 배지 진행 0개월 / 1개월 (11월 83.4% 미달 — 달 수 누적)", next(b for b in badges if b["id"] == "goalmonth")["progressText"] == "0개월 / 1개월",
       next(b for b in badges if b["id"] == "goalmonth")["progressText"])
 check("다음 목표는 25일 출석(84%)", ach["next"]["id"] == "days25" and ach["next"]["pct"] == 84, ach["next"])
 b50 = next(b for b in badges if b["id"] == "hours50")
@@ -366,6 +366,13 @@ check("하루 5시간 배지 진행 '6시간 / 5시간'", b5h["progressText"] ==
 b20 = next(b for b in badges if b["id"] == "days20")
 check("20일 출석 배지 진행 '21일 / 20일'", b20["progressText"] == "21일 / 20일", b20["progressText"])
 check("모든 진행률 0~100", all(0 <= b["pct"] <= 100 for b in badges))
+check("배지 10개 모두 누적/최장/최고 스코프를 가진다",
+      all(b.get("scope") in ("누적", "최장", "최고", "월간 누적") for b in badges), [b.get("scope") for b in badges])
+check("전체 누적 요약 = 21일 · 50시간 4분", ach["total"]["recordedDays"] == 21 and ach["total"]["totalMinutes"] == 3004, ach["total"])
+check("이번 달(11월) 요약 = 21일 · 50시간 4분 · 83.4%",
+      ach["month"]["monthKey"] == "2026-11" and ach["month"]["recordedDays"] == 21 and ach["month"]["achievedPct"] == 83.4, ach["month"])
+check("배지 판정은 달 선택과 무관(전체 누적)",
+      js_json("StudyCore.computeAchievements(LOG, '2026-11-28', '2026-10')")["achievedCount"] == ach["achievedCount"])
 check("기록이 줄면 연속 배지도 따라 내려간다",
       next(b for b in js_json("StudyCore.computeAchievements(LOG4, '2026-11-28')")["badges"] if b["id"] == "streak10")["achieved"] is False)
 
@@ -758,6 +765,16 @@ check("업적 요약 '6 / 10 달성'", ctx.eval("document.getElementById('badgeS
       ctx.eval("document.getElementById('badgeSummary').textContent"))
 check("업적 요약에 다음 목표", "25일 출석" in ctx.eval("document.getElementById('badgeSummary').textContent"))
 check("배지 이름·진행도 렌더", "누적 50시간" in bg and "50시간 4분 / 50시간" in bg)
+check("배지마다 누적 스코프 표시", bg.count('class="badge__scope"') == 10, bg.count('class="badge__scope"'))
+check("전체 누적 요약 표시", ctx.eval("document.getElementById('badgeScopeTotal').textContent") == "21일 · 50시간 4분",
+      ctx.eval("document.getElementById('badgeScopeTotal').textContent"))
+check("이번 달 요약 표시", ctx.eval("document.getElementById('badgeScopeMonth').textContent") == "21일 · 50시간 4분",
+      ctx.eval("document.getElementById('badgeScopeMonth').textContent"))
+check("이번 달 목표 진행 표시", "월간 목표 83.4%" in ctx.eval("document.getElementById('badgeScopeMonthGoal').textContent"),
+      ctx.eval("document.getElementById('badgeScopeMonthGoal').textContent"))
+policy_text = re.sub(r"<[^>]+>", "", HTML_PATH.read_text(encoding="utf-8"))
+check("업적 정책 문구에 '전체 기록 누적'·'초기화'",
+      "전체 기록 누적" in policy_text and "매달 초기화되지 않습니다" in policy_text)
 
 wchart = ctx.eval("document.getElementById('weekdayChart').innerHTML")
 check("요일 패턴 차트 렌더", "chart--weekday" in wchart and wchart.count('class="wb ') == 7, wchart.count('class="wb '))
