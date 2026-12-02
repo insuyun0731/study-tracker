@@ -1648,3 +1648,40 @@ html[data-theme="dark"] .fx-ai-fig-dl { color: #99F6E4; border-color: #0F766E; b
   .fx-ai-lb-pct { min-width: 32px; font-size: 10.5px; }
   .fx-ai-fig-btn { font-size: 10.5px; padding: 5px 8px; }
 }
+
+/* ── 20. 발행호(회차) 칩 줄 — 5개 호수를 폰에서도 한 줄 가로 스크롤로 ──────────
+   ?v=24 (2026-12-02): preview.html · preview-1129/1130/1201/1202.html 의
+   '발행호' 줄을 이 부품 하나로 통일했다. 예전에는 페이지마다 inline
+   flex-wrap: wrap 이라 400px 에서 마지막 호수가 다음 줄로 떨어지거나
+   아예 빠져 있었다(1202 에는 12-03 칩이 없었음).                        */
+.arch-row {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center;
+  gap: 6px !important;
+  max-width: 720px;
+  margin: 12px auto 10px !important;
+  padding: 0 14px 3px !important;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 22px), transparent);
+  mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 22px), transparent);
+}
+.arch-row::-webkit-scrollbar { display: none; height: 0; }
+.arch-row .lbl {
+  flex: 0 0 auto;
+  font-size: 10.5px; font-weight: 900; letter-spacing: .02em;
+  color: var(--ink-3);
+}
+.arch-row .now { color: var(--ink-3); font-weight: 700; }
+html[data-theme="dark"] .arch-row .now { color: #94A3B8; }
+
+@media (max-width: 420px) {
+  .arch-row { gap: 5px !important; padding: 0 12px 3px !important; }
+  .arch-row .nav-badge { font-size: 10px !important; padding: 5px 7px !important; }
+}
+@media (min-width: 760px) {
+  .arch-row { padding: 0 16px 3px !important; }
+}

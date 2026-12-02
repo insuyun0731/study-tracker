@@ -326,6 +326,9 @@
   function initStudyTimer() {
     var nav = document.querySelector(".pagenav");
     if (!nav) return;
+    /* 공부시간 트래커(study-tracker)는 자기 스톱워치가 이미 있으므로
+       탭바 타이머를 겹쳐 두지 않는다 (2026-12-02 · ?v=24) */
+    if (nav.hasAttribute("data-fx-no-timer")) return;
     if (!nav.querySelector("[data-fx-st]")) {
       var box = stMarkup();
       var study = nav.querySelector(".nav-badge--study");

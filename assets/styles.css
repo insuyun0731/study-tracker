@@ -1471,3 +1471,16 @@ code {
   * { transition: none !important; animation: none !important; }
   .day:active, .btn:active, .metric:hover { transform: none; }
 }
+
+/* ── 상단 7탭 (?.v=24 · 2026-12-02) ─────────────────────────────────────
+   예전에는 .fx-nav / .fx-tab 이라는 제 클래스를 썼는데, fx.css 를 fire-quiz 쪽에서
+   ?v=19 에 맞춰 동기화하면서 그 규칙이 사라져 탭이 파란 밑줄 링크로 깨졌다.
+   이제 fire-quiz 와 같은 공통 부품(.pagenav + .nav-badge)을 그대로 쓰고,
+   hero 안에서의 여백만 여기서 맞춘다. 한 줄 가로 스크롤은 fx.css 가 맡는다. */
+.hero .pagenav {
+  margin: 14px 0 2px !important;
+  padding: 2px 2px 4px !important;
+}
+@media (max-width: 420px) {
+  .hero .pagenav { margin-top: 12px !important; }
+}
