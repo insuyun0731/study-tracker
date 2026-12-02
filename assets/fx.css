@@ -495,3 +495,126 @@ html[data-theme="dark"] .theme-toggle {
   .brand__title { font-size: 17.5px !important; }
   .fx-tab { font-size: 10.5px; padding: 5px 8px; }
 }
+
+/* ── 21-0. 토큰 맞춤 — 이 페이지(fx.css 트래커판)에는 --card/--ink 계열이 없어서
+   계산기 부품이 쓰는 이름을 트래커 토큰에 연결한다. */
+.fx-calc, .fx-calc-btn {
+  --card: var(--paper, #FFFFFF);
+  --card-soft: var(--cream, #EEF3FB);
+  --ink: var(--espresso, #0F172A);
+  --ink-2: var(--muted, #64748B);
+  --ink-3: var(--muted, #64748B);
+  --line: var(--line, #E7EBF2);
+  --line-2: var(--sand, #E2E9F5);
+  --blue: var(--coral, #2563EB);
+  --blue-d: var(--coral-deep, #1D4ED8);
+  --blue-l: var(--coral-soft, #DBE6FF);
+  --blue-l2: var(--sand, #E2E9F5);
+  --yellow-l: var(--amber-soft, #FFF8E5);
+  --warn-line: var(--amber, #F5B60A);
+  --red-l: rgba(239, 68, 68, .12);
+}
+.fx-calc-btn--head { width: 34px; height: 34px; border-radius: 12px; font-size: 15px; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   21. 🧮 팝업 계산기 (?v=18 · 2026-12-02)
+   ──────────────────────────────────────────────────────────────────────────
+   어느 탭에서든 문제를 풀다가 페이지를 떠나지 않고 사칙연산·괄호·제곱근·
+   제곱·상용로그·자연로그를 쓴다.
+   · 탭바의 타이머 옆 [🧮] 로 열고, ✕ 또는 Esc·바깥 누르기로 닫는다.
+   · 400px 폰에서도 넘치지 않게 폭은 min(332px, 100vw - 16px),
+     높이는 max-height: calc(100vh - 16px) 안에서 스크롤된다.
+   ══════════════════════════════════════════════════════════════════════════ */
+.fx-calc-btn {
+  flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+  width: 30px; height: 28px; margin: 0; padding: 0; cursor: pointer;
+  font-family: inherit; font-size: 13px; line-height: 1;
+  color: var(--ink-2); background: var(--card);
+  border: 1.5px solid var(--line); border-radius: 10px; box-shadow: 0 2px 0 var(--line);
+  -webkit-tap-highlight-color: transparent;
+  transition: background .14s ease, color .14s ease, box-shadow .1s ease, transform .1s ease;
+}
+.fx-calc-btn[aria-expanded="true"] {
+  color: #fff; background: var(--blue); border-color: var(--blue-d); box-shadow: 0 2px 0 var(--blue-d);
+}
+.fx-calc-btn:active { transform: translateY(1px); box-shadow: none; }
+/* 탭바가 없는 페이지(공부시간 트래커) — 헤더의 🌙 토글 옆 */
+.fx-calc-btn--head { width: 34px; height: 34px; border-radius: 12px; font-size: 15px; }
+html[data-theme="dark"] .fx-calc-btn[aria-expanded="true"] { color: #0B1220; background: #93C5FD; border-color: #BFDBFE; }
+
+.fx-calc {
+  position: fixed; z-index: 200;
+  right: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  width: min(332px, calc(100vw - 16px));
+  max-height: calc(100vh - 16px);
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 10px; border-radius: 16px;
+  background: var(--card); color: var(--ink);
+  border: 1px solid var(--line-2);
+  box-shadow: 0 18px 40px -18px rgba(15, 23, 42, .55), 0 2px 6px -3px rgba(15, 23, 42, .2);
+  font-family: inherit;
+  overscroll-behavior: contain;
+}
+html[data-theme="dark"] .fx-calc {
+  box-shadow: 0 20px 44px -18px rgba(0, 0, 0, .9), 0 0 0 1px rgba(59, 82, 120, .5);
+}
+.fx-calc[hidden] { display: none !important; }
+.fx-calc-head { display: flex; align-items: center; gap: 6px; }
+.fx-calc-title { font-size: 11.5px; font-weight: 800; letter-spacing: -.3px; color: var(--ink-2); }
+.fx-calc-close {
+  margin-left: auto; width: 26px; height: 26px; flex: 0 0 auto;
+  display: inline-grid; place-items: center; cursor: pointer;
+  font-family: inherit; font-size: 12px; line-height: 1; color: var(--ink-2);
+  background: var(--card-soft); border: 1px solid var(--line); border-radius: 8px;
+}
+.fx-calc-close:active { transform: translateY(1px); }
+.fx-calc-display {
+  background: var(--card-soft); border: 1px solid var(--line); border-radius: 11px;
+  padding: 7px 10px 8px; min-height: 62px;
+  display: flex; flex-direction: column; justify-content: flex-end; gap: 2px;
+  overflow: hidden;
+}
+.fx-calc-expr {
+  font-size: 11.5px; font-weight: 600; color: var(--ink-3);
+  text-align: right; white-space: nowrap; overflow-x: auto; scrollbar-width: none;
+  min-height: 15px; letter-spacing: 0;
+  direction: ltr;
+}
+.fx-calc-expr::-webkit-scrollbar { display: none; height: 0; }
+.fx-calc-out {
+  font-size: 24px; font-weight: 800; color: var(--ink); text-align: right;
+  line-height: 1.15; letter-spacing: -.5px; word-break: break-all;
+  font-variant-numeric: tabular-nums;
+}
+.fx-calc-out.is-err { font-size: 15px; color: #DC2626; }
+html[data-theme="dark"] .fx-calc-out.is-err { color: #FCA5A5; }
+.fx-calc-pad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+.fx-calc-pad button {
+  font-family: inherit; font-size: 15px; font-weight: 700; letter-spacing: -.2px;
+  min-height: 42px; padding: 0; cursor: pointer;
+  color: var(--ink); background: var(--card-soft);
+  border: 1px solid var(--line); border-radius: 10px;
+  box-shadow: 0 2px 0 var(--line);
+  -webkit-tap-highlight-color: transparent;
+  transition: background .12s ease, color .12s ease, box-shadow .1s ease, transform .08s ease;
+}
+.fx-calc-pad button:active { transform: translateY(2px); box-shadow: none; }
+.fx-calc-pad .k-fn { font-size: 13px; color: var(--blue-d); background: var(--blue-l); border-color: var(--blue-l2); box-shadow: 0 2px 0 var(--blue-l2); }
+.fx-calc-pad .k-op { font-size: 17px; color: var(--blue-d); }
+.fx-calc-pad .k-back { font-size: 15px; color: #B45309; background: var(--yellow-l); border-color: var(--warn-line); box-shadow: 0 2px 0 var(--warn-line); }
+.fx-calc-pad .k-clear { font-size: 14px; font-weight: 800; color: #B91C1C; background: var(--red-l); border-color: #FCA5A5; box-shadow: 0 2px 0 #FCA5A5; }
+.fx-calc-pad .k-eq {
+  font-size: 18px; color: #fff; background: linear-gradient(180deg, #3B82F6, #2563EB);
+  border-color: #1D4ED8; box-shadow: 0 2px 0 #1E40AF;
+}
+html[data-theme="dark"] .fx-calc-pad .k-eq { color: #0B1220; background: linear-gradient(180deg, #93C5FD, #60A5FA); border-color: #BFDBFE; box-shadow: 0 2px 0 #1D4ED8; }
+html[data-theme="dark"] .fx-calc-pad .k-clear { color: #FCA5A5; background: #3A1B1B; border-color: #7F1D1D; box-shadow: 0 2px 0 #7F1D1D; }
+html[data-theme="dark"] .fx-calc-pad .k-back { color: #FCD34D; background: var(--yellow-l); border-color: var(--warn-line); box-shadow: 0 2px 0 var(--warn-line); }
+html[data-theme="dark"] .fx-calc-pad .k-fn { color: #BFDBFE; background: var(--blue-l); border-color: var(--blue-l2); box-shadow: 0 2px 0 var(--blue-l2); }
+
+@media (max-width: 420px) {
+  .fx-calc { right: 6px; left: 6px; width: auto; padding: 9px; gap: 7px; border-radius: 14px; }
+  .fx-calc-pad { gap: 4px; }
+  .fx-calc-pad button { min-height: 40px; font-size: 14.5px; }
+  .fx-calc-out { font-size: 22px; }
+}
