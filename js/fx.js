@@ -1124,6 +1124,10 @@
   /** 어느 페이지인지 — index | pe | essay */
   function aiPage() {
     var p = String((window.location && window.location.pathname) || "").toLowerCase();
+    if (/review\.html?$/.test(p)) {          /* 지난 회차 복습 페이지 — ?p=index|pe 로 원래 페이지를 알려 준다 */
+      var m = String(window.location.search || "").match(/[?&](?:p|page)=(pe|index)\b/);
+      return m ? m[1] : "index";
+    }
     if (/pe\.html?$/.test(p)) return "pe";
     if (/essay/.test(p)) return "essay";
     return "index";
