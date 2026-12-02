@@ -1092,12 +1092,12 @@
   }
 
   /* ── 💡 추가 AI 해설 요청 버튼 ────────────────────────────
-     2026-12-02 · ?v=20
+     2026-12-02 · ?v=21
      · 문제·모범답안 영역 아래 [💡 추가 AI 해설 요청] 버튼을 붙인다.
        (페이지가 .ai-explain-slot[data-ai-q] 자리를 비워 두면 여기서 채운다)
      · 누르면 Supabase quiz_sync 의 전용 행(sync_key =
        yooninsu1_ai_explain_requests_v1)에 요청을 하나 더해 올린다.
-       GET → payload.requests 에 append → PATCH, 행이 없으면 POST.
+       GET → payload.requests 에 append → POST(upsert, on_conflict=sync_key).
      · 한 번 보낸 문항은 localStorage 에 남겨 버튼이
        [✅ 추가 해설 요청됨 (라디오 피클 확인 중)] 으로 바뀌고 다시 눌리지 않는다.
      · 보내는 값: 문제 지문·보기·내 답·정답·해설 본문(페이지 DOM·QUESTIONS 에서 읽음). */
@@ -1250,17 +1250,8 @@
         if (dup) return { ok: true, dup: true };
         list.push(req);
         var payload = { requests: list, updatedAt: new Date().toISOString() };
-        if (row) {
-          return window.fetch(AI_REST + "?sync_key=eq." + encodeURIComponent(AI_SYNC), {
-            method: "PATCH",
-            headers: Object.assign(aiHeaders(), { "Prefer": "return=minimal" }),
-            body: JSON.stringify({ payload: payload }),
-            signal: sig
-          }).then(function (r) {
-            if (!r || !r.ok) throw new Error("PATCH " + (r ? r.status : 0));
-            return { ok: true };
-          });
-        }
+        // 쓰기는 언제나 upsert(POST + merge-duplicates) 한 갈래로 한다 —
+        // 행이 있든 없든 같은 요청이 통하고, PATCH 권한 정책에 기대지 않는다.
         return window.fetch(AI_REST + "?on_conflict=sync_key", {
           method: "POST",
           headers: Object.assign(aiHeaders(), { "Prefer": "resolution=merge-duplicates,return=minimal" }),
