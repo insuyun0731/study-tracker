@@ -1739,6 +1739,7 @@ html[data-theme="dark"] .arch-row .now { color: #94A3B8; }
   .arch-row { padding: 0 16px 3px !important; }
 }
 
+
 /* ============================================================
    ── 21. 🏠 홈 대시보드 (home.html) — hm-* 전용 스코프 ──────────
    2026-12-03 · Phase 1
@@ -1762,7 +1763,7 @@ html[data-theme="dark"] .arch-row .now { color: #94A3B8; }
 }
 
 /* ── 바탕 ─────────────────────────────────────────────────── */
-.hm-body { padding-bottom: 34px; }
+.hm-body { margin: 0; padding-bottom: 34px; }
 .hm-topbar .topbar-inner { max-width: 1120px; }
 .hm-topbar .hub-logo { background: linear-gradient(150deg, #34D399, #0FA958); box-shadow: 0 6px 12px -6px rgba(15, 169, 88, .9), inset 0 1px 0 rgba(255, 255, 255, .5); }
 .hm-topbar .hub-brand b { font-size: 16px; }
@@ -1924,7 +1925,7 @@ html[data-theme="dark"] .hm-dday-reg { background: rgba(15, 23, 42, .45); border
 
 /* ── 배치 (데스크톱 2열) ───────────────────────────────────── */
 .hm-grid { display: grid; gap: 12px; grid-template-columns: repeat(12, minmax(0, 1fr)); }
-.hm-grid > .hm-card { grid-column: span 12; }
+.hm-grid > .hm-card { grid-column: span 12; display: flex; flex-direction: column; }
 .hm-span-7 { grid-column: span 7 !important; }
 .hm-span-5 { grid-column: span 5 !important; }
 .hm-span-6 { grid-column: span 6 !important; }
@@ -1992,7 +1993,8 @@ html[data-theme="dark"] .hm-item-state.is-miss { color: #FACC15; border-color: #
 /* ── 차트 공통 (세로 막대) ────────────────────────────────── */
 .hm-bars {
   display: flex; align-items: stretch; gap: 5px;
-  height: 148px; padding: 0 0 0; margin-top: 2px; min-width: 0;
+  height: auto; min-height: 148px; flex: 1 1 auto;
+  padding: 0 0 0; margin-top: 2px; min-width: 0;
 }
 .hm-bcol { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; }
 .hm-bval {
@@ -2022,7 +2024,7 @@ html[data-theme="dark"] .hm-item-state.is-miss { color: #FACC15; border-color: #
 .hm-dot--pe { background: linear-gradient(180deg, #6EE7B7, #0FA958); }
 
 /* ── 취약 분야 ────────────────────────────────────────────── */
-.hm-weak { display: grid; gap: 9px; }
+.hm-weak { display: grid; gap: 9px; flex: 1 1 auto; align-content: start; }
 .hm-weak-row { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
 .hm-rank {
   flex: 0 0 20px; height: 20px; border-radius: 7px; display: grid; place-items: center;
@@ -2053,7 +2055,8 @@ html[data-theme="dark"] .hm-item-state.is-miss { color: #FACC15; border-color: #
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .hm-note {
-  margin-top: 10px; font-size: 9.5px; font-weight: 700; color: var(--ink-3);
+  margin-top: auto; padding-top: 10px;
+  font-size: 9.5px; font-weight: 700; color: var(--ink-3);
   letter-spacing: -.15px; line-height: 1.5;
 }
 
@@ -2084,7 +2087,7 @@ html[data-theme="dark"] .hm-item-state.is-miss { color: #FACC15; border-color: #
   letter-spacing: -.1px;
 }
 .hm-focus-cta {
-  align-self: flex-start; margin-top: 1px; text-decoration: none;
+  align-self: flex-start; margin-top: auto; text-decoration: none;
   font-size: 11.5px; font-weight: 900; letter-spacing: -.2px;
   padding: 8px 13px; border-radius: 11px; color: #1D4ED8; background: #fff;
   box-shadow: 0 3px 0 rgba(2, 6, 23, .28); transition: transform .1s ease, box-shadow .1s ease;
@@ -2092,7 +2095,7 @@ html[data-theme="dark"] .hm-item-state.is-miss { color: #FACC15; border-color: #
 .hm-focus-cta:active { transform: translateY(2px); box-shadow: none; }
 
 /* ── 이번 주 리듬 ─────────────────────────────────────────── */
-.hm-week { display: flex; align-items: stretch; gap: 6px; height: 116px; margin-top: 4px; }
+.hm-week { display: flex; align-items: stretch; gap: 6px; height: auto; min-height: 116px; flex: 1 1 auto; margin-top: 4px; }
 .hm-week-col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; }
 .hm-week-val { font-size: 9px; font-weight: 800; color: var(--ink-3); font-variant-numeric: tabular-nums; }
 .hm-week-bar {
