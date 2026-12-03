@@ -173,7 +173,7 @@
        lead  = ⏱️ 공부시간 + 공부 타이머 (왼쪽에 붙박이)
        scroll = 나머지 탭 (남은 폭 안에서만 가로 스크롤)
        400px 폰에서 탭바 자체가 넘치지 않고, 타이머는 늘 같은 자리에 있다. */
-    splitFixedNav(bar);
+    var navShow = splitFixedNav(bar);   // ?v=27 — 탭 띠 가로 이동(터치·드래그·휠) 배선
 
     var on = false;
     var queued = false;
@@ -184,8 +184,12 @@
       var next = src.getBoundingClientRect().bottom <= 0;
       if (next === on) return;
       on = next;
-      if (next) bar.classList.add("is-on");
-      else bar.classList.remove("is-on");
+      if (next) {
+        bar.classList.add("is-on");
+        if (navShow) navShow();
+      } else {
+        bar.classList.remove("is-on");
+      }
       bar.setAttribute("aria-hidden", next ? "false" : "true");
     }
 
@@ -207,7 +211,8 @@
     var timer = bar.querySelector("[data-fx-st]");
     var calc = bar.querySelector("[data-fx-calc-open]");
     var aihub = bar.querySelector("[data-fx-aihub-open]");
-    if (!study && !timer && !calc && !aihub) return;
+    /* ?v=27: 예전에는 고정 요소가 하나도 없으면 그냥 돌아갔는데, 그러면 탭 띠가
+       생기지 않아 넘치는 탭을 넘길 방법이 없었다. 이제는 항상 [lead | scroll] 로 나눈다. */
 
     var lead = document.createElement("div");
     lead.className = "fx-nav-lead";
@@ -233,7 +238,116 @@
 
     bar.appendChild(lead);
     bar.appendChild(scroll);
+    return wireNavScroll(bar, scroll);
   }
+
+  /* ── 고정 탭바의 가로 이동 (?v=27) ──────────────────────────────────────
+     증상: 공부페이지를 스크롤 내려 고정 탭바가 뜬 뒤 탭 띠를 좌우로 넘길 수 없었다.
+     원인·대응
+       ① 비스듬한 스와이프(가로보다 세로가 큰 제스처)가 페이지 세로 스크롤로 먼저
+          넘어가 띠가 꿈쩍도 안 했다  → CSS `touch-action: pan-x pinch-zoom`.
+       ② 마우스·펜으로는 끌어도 스크롤되는 컨테이너가 아니었다(링크가 끌려가기만 함)
+          → 포인터 드래그 이동 + 드래그 뒤 클릭 억제, 링크 draggable=false.
+       ③ 세로 휠밖에 없는 마우스/트랙패드는 가로로 넘길 방법이 없었다 → 휠 세로분을 가로 이동으로.
+       ④ 띠가 목록 끝(🎧 라디오·🎨 웹툰)에 붙은 채 떠서 앞쪽 탭이 안 보였다
+          → 탭바가 뜰 때 현재 페이지 탭을 가운데로 맞춘다(+ 한 번 살짝 넘겨 보여 주는 힌트).
+     안쪽 탭은 그대로 <a> 라서 손가락 탭 이동 동작은 바뀌지 않는다. */
+  function wireNavScroll(bar, strip) {
+    if (!strip) return null;
+    var reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+    function maxLeft() { return Math.max(0, strip.scrollWidth - strip.clientWidth); }
+    function edges() {
+      var x = strip.scrollLeft, m = maxLeft();
+      strip.classList.toggle("can-left", x > 2);
+      strip.classList.toggle("can-right", x < m - 2);
+    }
+
+    strip.addEventListener("scroll", edges, { passive: true });
+    window.addEventListener("resize", edges, { passive: true });
+
+    // 데스크톱에서 탭을 마우스로 끌면 링크(ghost)가 끌려가 스크롤이 먹히지 않는다
+    var kids = strip.children;
+    for (var i = 0; i < kids.length; i++) kids[i].setAttribute("draggable", "false");
+
+    /* ① 휠·트랙패드 — 세로 휠을 가로 이동으로 */
+    strip.addEventListener("wheel", function (ev) {
+      if (maxLeft() <= 0) return;
+      var d = Math.abs(ev.deltaX) > Math.abs(ev.deltaY) ? ev.deltaX : ev.deltaY;
+      if (!d) return;
+      var before = strip.scrollLeft;
+      strip.scrollLeft = before + d;
+      if (strip.scrollLeft !== before) ev.preventDefault();
+    }, { passive: false });
+
+    /* ② 마우스·펜 드래그 (손가락 터치는 브라우저 기본 가로 스크롤이 더 매끄럽다) */
+    var drag = null, swallow = false;
+    strip.addEventListener("pointerdown", function (ev) {
+      if (ev.pointerType === "touch" || ev.button !== 0 || maxLeft() <= 0) return;
+      drag = { x: ev.clientX, left: strip.scrollLeft, moved: false, id: ev.pointerId };
+    });
+    strip.addEventListener("pointermove", function (ev) {
+      if (!drag || ev.pointerId !== drag.id) return;
+      var dx = ev.clientX - drag.x;
+      if (!drag.moved && Math.abs(dx) < 5) return;
+      drag.moved = true;
+      strip.classList.add("is-drag");
+      if (strip.setPointerCapture && !strip.hasPointerCapture(ev.pointerId)) {
+        try { strip.setPointerCapture(ev.pointerId); } catch (e) {}
+      }
+      strip.scrollLeft = drag.left - dx;
+      ev.preventDefault();
+    });
+    function endDrag() {
+      if (!drag) return;
+      var moved = drag.moved;
+      drag = null;
+      strip.classList.remove("is-drag");
+      // 끌고 난 뒤의 click 은 탭 이동으로 치지 않는다(끌다 놓았는데 페이지가 넘어가는 사고 방지)
+      if (moved) {
+        swallow = true;
+        window.setTimeout(function () { swallow = false; }, 350);
+      }
+    }
+    strip.addEventListener("pointerup", endDrag);
+    strip.addEventListener("pointercancel", endDrag);
+    strip.addEventListener("click", function (ev) {
+      if (!swallow) return;
+      swallow = false;
+      ev.preventDefault();
+      ev.stopPropagation();
+    }, true);
+
+    /* ③ 탭바가 처음 뜰 때 — 현재 페이지 탭을 가운데로 */
+    var shown = false;
+    function centerActive() {
+      var act = strip.querySelector(".nav-badge.on, .nav-badge[aria-current='page']");
+      if (!act) return;
+      var sr = strip.getBoundingClientRect(), ar = act.getBoundingClientRect();
+      var want = strip.scrollLeft + (ar.left - sr.left) - (strip.clientWidth - ar.width) / 2;
+      strip.scrollLeft = Math.max(0, Math.min(want, maxLeft()));
+    }
+
+    return function onShow() {
+      edges();
+      if (shown) return;
+      shown = true;
+      if (maxLeft() <= 0) return;
+      centerActive();
+      edges();
+      // ④ 넘길 수 있다는 걸 한 번만 보여 준다 — 22px 갔다가 제자리로
+      if (reduce) return;
+      var home = strip.scrollLeft;
+      var ahead = maxLeft() - home;
+      var peek = ahead > 8 ? Math.min(22, ahead) : (home > 8 ? -Math.min(22, home) : 0);
+      if (!peek) return;
+      strip.scrollTo({ left: home + peek, behavior: "smooth" });
+      window.setTimeout(function () {
+        strip.scrollTo({ left: home, behavior: "smooth" });
+      }, 420);
+    };
+  }
+
 
   /* ── ⏱ 초소형 공부 타이머 (상단 탭바 · ⏱️ 공부시간 바로 옆) ──────
      2026-12-02 · ?v=14

@@ -1010,10 +1010,30 @@ html[data-theme="dark"] .fx-st-save {
   overflow-x: auto; overflow-y: hidden;
   scrollbar-width: none; -webkit-overflow-scrolling: touch;
   padding: 0 2px 3px 0; margin-bottom: -3px;   /* 탭 그림자(0 2px 0)가 잘리지 않게 */
-  /* 오른쪽 끝은 잘린 티가 나지 않게 부드럽게 사라진다(더 넘어간 탭이 있다는 힌트) */
-  -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 24px), transparent 100%);
-  mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 24px), transparent 100%);
+  /* ?v=27 — 좌우로 넘기던 제스처를 페이지 세로 스크롤이 먼저 가져가 '안 움직이는' 것처럼
+     보였다. 이 띠 안에서는 가로 팬(과 핀치 확대)만 허용해 비스듬한 스와이프도 가로로 먹게 한다. */
+  touch-action: pan-x pinch-zoom;
+  overscroll-behavior-x: contain;
+  -webkit-user-select: none; user-select: none;
+  cursor: grab;
+  -webkit-mask-image: none; mask-image: none;
 }
+/* 무언가 더 넘어갈 쪽에만 부드러운 그라데이션 — '‹이쪽에 더 있다'는 표시 */
+.fx-nav-scroll.can-left {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 22px);
+  mask-image: linear-gradient(90deg, transparent 0, #000 22px);
+}
+.fx-nav-scroll.can-right {
+  -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 22px), transparent 100%);
+  mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 22px), transparent 100%);
+}
+.fx-nav-scroll.can-left.can-right {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 22px, #000 calc(100% - 22px), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 22px, #000 calc(100% - 22px), transparent 100%);
+}
+/* 마우스로 끌어 옮기는 동안 — 손 모양을 잡은 손으로, 관성 없이 1:1 로 따라오게 */
+.fx-nav-scroll.is-drag { cursor: grabbing; }
+.fx-nav-scroll > .nav-badge { -webkit-user-drag: none; }
 .fx-nav-scroll::-webkit-scrollbar { display: none; height: 0; }
 
 /* 폰(≤420px): 한 줄 유지 — 글자·여백을 더 줄인다 */
