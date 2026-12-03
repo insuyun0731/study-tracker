@@ -1740,6 +1740,7 @@ html[data-theme="dark"] .arch-row .now { color: #94A3B8; }
 }
 
 
+
 /* ============================================================
    ── 21. 🏠 홈 대시보드 (home.html) — hm-* 전용 스코프 ──────────
    2026-12-03 · Phase 1
@@ -1967,7 +1968,7 @@ html[data-theme="dark"] .hm-item.is-done .hm-item-ic { background: #0B1220; bord
   font-style: normal; font-size: 10px; font-weight: 700; color: var(--ink-3);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
 }
-.hm-item-track { height: 4px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.hm-item-track { height: 5px; max-width: 168px; border-radius: 999px; background: var(--line); overflow: hidden; }
 .hm-item-track > i { display: block; height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, #60A5FA, #2563EB); }
 .hm-item.is-done .hm-item-track > i { background: linear-gradient(90deg, #34D399, #0FA958); }
 .hm-item-state {
