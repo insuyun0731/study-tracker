@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;family=Noto+Serif+KR:wght@600;700&amp;display=swap" />
   <link rel="stylesheet" href="assets/styles.css?v=29" />
-  <link rel="stylesheet" href="assets/fx.css?v=27" />
+  <link rel="stylesheet" href="assets/fx.css?v=30" />
   <script>try{var t=localStorage.getItem("fx_theme");if(t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
 </head>
 <body>
@@ -56,14 +56,21 @@
         </div>
       </div>
 
+      <!-- 상단 이동 바 — fire-quiz(home.html) 의 .pagenav 와 같은 순서·같은 라벨·같은 모양.
+           두 사이트를 오갈 때 탭 위치가 흔들리지 않도록 마크업 순서를 그대로 맞춘다.
+           [🏠 홈 → ⏱️ 공부시간(현재) → 학습 6탭] | 보조 도구 [🧮 계산기 · 💡 해설] -->
       <nav class="pagenav" aria-label="학습 페이지 이동" data-fx-no-timer>
-        <a class="nav-badge nav-badge--study" aria-current="page" href="https://insuyun0731.github.io/study-tracker/?v=27" title="지금 보고 있는 공부시간 트래커">⏱️ 공부시간</a>
+        <a class="nav-badge nav-badge--home" href="https://insuyun0731.github.io/fire-quiz/home.html?v=27" title="소방기술사 홈으로 이동">🏠 홈</a>
+        <a class="nav-badge nav-badge--study on" href="https://insuyun0731.github.io/study-tracker/?v=27" aria-current="page" title="지금 보고 있는 공부시간 트래커">⏱️ 공부시간</a>
         <a class="nav-badge" href="https://insuyun0731.github.io/fire-quiz/?v=27" title="화재안전기준 30문제로 이동">🔥 화안기 30문제</a>
         <a class="nav-badge" href="https://insuyun0731.github.io/fire-quiz/pe.html?v=27" title="소방기술사 30문제 페이지로 이동">📝 기술사 30문제</a>
         <a class="nav-badge" href="https://insuyun0731.github.io/fire-quiz/essay.html?v=27" title="서술형 페이지로 이동">✍️ 서술형</a>
         <a class="nav-badge" href="https://insuyun0731.github.io/fire-quiz/study.html?v=27" title="오늘의 공부 페이지로 이동">📚 오늘의 공부</a>
         <a class="nav-badge" href="https://insuyun0731.github.io/fire-quiz/radio.html?v=27" title="라디오 MP3 페이지로 이동">🎧 라디오 MP3</a>
-        <a class="nav-badge" href="https://insuyun0731.github.io/fire-quiz/preview.html?v=27" title="예습 웹툰 페이지로 이동">🎨 예습 웹툰</a>
+        <a class="nav-badge" href="https://insuyun0731.github.io/fire-quiz/preview.html?v=29" title="예습 웹툰 페이지로 이동">🎨 예습 웹툰</a>
+        <span class="nav-sep" aria-hidden="true"></span>
+        <button type="button" class="nav-badge nav-badge--tool" data-fx-calc-open aria-label="계산기 열기" aria-haspopup="dialog" aria-expanded="false" aria-controls="fxCalc" title="계산기 (사칙·괄호·√·x²·log·ln)"><span aria-hidden="true">🧮</span> 계산기</button>
+        <button type="button" class="nav-badge nav-badge--tool" data-fx-aihub-open aria-label="AI 해설 모음 열기" aria-haspopup="dialog" title="AI 해설 모음 — 요청·완료된 심화 해설을 한눈에"><span aria-hidden="true">💡</span> 해설</button>
       </nav>
 
       <div class="hero__summary">
@@ -348,6 +355,6 @@
   <script src="js/study-charts.js?v=27"></script>
   <script src="js/study-sync.js?v=27"></script>
   <script src="js/study-app.js?v=28"></script>
-  <script src="js/fx.js?v=27"></script>
+  <script src="js/fx.js?v=30"></script>
 </body>
 </html>

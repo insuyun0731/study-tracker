@@ -1925,10 +1925,10 @@ html[data-theme="dark"] .tile .timer.danger { color: #F87171 !important; }
   box-shadow: 0 3px 0 var(--blue-d), 0 8px 14px -8px rgba(37, 99, 235, .9) !important;
 }
 
-/* ⏱️ 공부시간 — 별도 앱(공부시간 트래커)으로 가는 탭이라 탭바 맨 앞에서 눈에 띄게
-   (매일 교안을 다시 낳을 때 HTML에서 순서가 바뀌어도 order 로 맨 앞을 지킨다) */
+/* ⏱️ 공부시간 — 별도 앱(공부시간 트래커)으로 가는 탭.
+   2026-12-05: fire-quiz 와 같이 🏠 홈 바로 옆(두 번째) 자리로 옮겼다. order 로 끌어오지
+   않고 HTML 첫 칸(🏠 홈 다음)에 그대로 둔다 — 두 사이트를 오갈 때 탭 위치가 흔들리지 않게. */
 .nav-badge--study {
-  order: -1;
   color: #4A2B00 !important;
   background: linear-gradient(180deg, #FFE49B 0%, #FBBF24 100%) !important;
   border: 1.5px solid #F59E0B !important;
@@ -1951,6 +1951,44 @@ html[data-theme="dark"] .nav-badge--study:active {
   background: linear-gradient(180deg, #FEF3C7 0%, #FCD34D 100%) !important;
   border-color: #FDE047 !important;
 }
+
+/* 🏠 홈 — fire-quiz(소방기술사 사이트) 첫 화면. 탭 띠 맨 앞 칸(HTML 순서 그대로).
+   2026-12-05: order 로 끌어올리지 않고 HTML 첫 칸으로 둔다(fire-quiz 와 같은 규칙). */
+.nav-badge--home,
+.hm-nav-home { order: 0; }
+.nav-badge--home.on,
+.hm-nav-home.on {
+  color: #fff !important; border-color: var(--blue-d) !important;
+  background: linear-gradient(180deg, #3B82F6, #2563EB) !important;
+  box-shadow: 0 3px 0 var(--blue-d), 0 8px 14px -8px rgba(37, 99, 235, .9) !important;
+}
+
+/* 보조 도구 칸 (🧮 계산기 · 💡 해설) — 핵심 학습 탭과 같은 칩 모양이되
+   글자는 한 톤 낮추고, <button> 이라 브라우저 기본 모양을 지운다. */
+.nav-badge--tool {
+  font-family: inherit !important;
+  font-size: 11px !important; font-weight: 700 !important; letter-spacing: -.35px;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+  color: var(--ink-2) !important; background: var(--card) !important;
+  border: 1.5px dashed var(--line) !important;
+  box-shadow: 0 2px 0 var(--line) !important;
+}
+.nav-badge--tool:hover, .nav-badge--tool:active { border-style: solid !important; }
+.nav-badge--tool[aria-expanded="true"] {
+  color: #1E3A8A !important; border-style: solid !important;
+  border-color: var(--blue-l2) !important; background: var(--blue-l) !important;
+}
+html[data-theme="dark"] .nav-badge--tool[aria-expanded="true"] {
+  color: #BFDBFE !important; background: #1E3355 !important; border-color: #2C4A7A !important;
+}
+
+/* 핵심 학습 탭 | 보조 도구 사이의 얇은 세로 구분선 */
+.nav-sep {
+  flex: 0 0 auto; align-self: center; width: 1px; height: 18px;
+  margin: 0 1px; background: var(--line-2, var(--line)); border-radius: 1px;
+  box-shadow: none;
+}
+html[data-theme="dark"] .nav-sep { background: #33415C; }
 
 /* 페이지 안쪽 탭 (오늘 시험 / 틀린 문제 / 한 달 기록) */
 .topbar .tabs {
@@ -2612,7 +2650,7 @@ html[data-theme="dark"] .au-loop.is-on {
 /* ── 18. ⏱ 초소형 공부 타이머 (상단 탭바 · ⏱️ 공부시간 바로 옆) ──────────
    2026-12-02 · ?v=14. fx.js 의 initStudyTimer() 가 .pagenav 의 [⏱️ 공부시간] 뒤에
    ▶ 00:00 토글을 넣고, 1초 이상 흐르면 [저장] 을 함께 보여 준다.
-   고정 탭바에서는 .fx-nav-lead(공부시간 + 타이머)를 왼쪽에 붙박이로 두고
+   고정 탭바에서는 .fx-nav-lead(🏠 홈 · ⏱️ 공부시간)를 왼쪽에 붙박이로 두고
    나머지 탭만 .fx-nav-scroll 안에서 가로로 스크롤한다 → 400px 에서도 한 줄, 넘침 없음. */
 .fx-st {
   flex: 0 0 auto; display: inline-flex; align-items: center; gap: 3px;
@@ -2678,10 +2716,15 @@ html[data-theme="dark"] .fx-st-save {
   box-shadow: 0 2px 0 #1D4ED8 !important;
 }
 
-/* 고정 탭바의 두 덩어리 */
+/* 고정 탭바의 두 덩어리 — [lead: 🏠 홈 · ⏱️ 공부시간 | 탭 띠(가로 스크롤)]
+   2026-12-05: fire-quiz 와 같이 홈·공부시간은 띠 밖 왼쪽에 붙박이로 세운다.
+   띠가 넘어가도 이 둘은 늘 같은 자리에 있어 폰에서도 한 번에 누를 수 있다. */
 .fx-nav-lead {
   flex: 0 0 auto; display: flex; align-items: center; gap: 5px; min-width: 0;
+  padding-right: 7px; margin-right: 1px;
+  border-right: 1px solid var(--line);
 }
+html[data-theme="dark"] .fx-nav-lead { border-right-color: #2F4059; }
 .fx-nav-scroll {
   flex: 1 1 auto; display: flex; align-items: center; gap: 6px; min-width: 0;
   overflow-x: auto; overflow-y: hidden;
@@ -3911,14 +3954,21 @@ html[data-theme="dark"] .hm-item-state.is-miss { color: #FACC15; border-color: #
         </div>
       </div>
 
+      <!-- 상단 이동 바 — fire-quiz(home.html) 의 .pagenav 와 같은 순서·같은 라벨·같은 모양.
+           두 사이트를 오갈 때 탭 위치가 흔들리지 않도록 마크업 순서를 그대로 맞춘다.
+           [🏠 홈 → ⏱️ 공부시간(현재) → 학습 6탭] | 보조 도구 [🧮 계산기 · 💡 해설] -->
       <nav class="pagenav" aria-label="학습 페이지 이동" data-fx-no-timer>
-        <a class="nav-badge nav-badge--study" aria-current="page" href="https://insuyun0731.github.io/study-tracker/?v=27" title="지금 보고 있는 공부시간 트래커">⏱️ 공부시간</a>
+        <a class="nav-badge nav-badge--home" href="https://insuyun0731.github.io/fire-quiz/home.html?v=27" title="소방기술사 홈으로 이동">🏠 홈</a>
+        <a class="nav-badge nav-badge--study on" href="https://insuyun0731.github.io/study-tracker/?v=27" aria-current="page" title="지금 보고 있는 공부시간 트래커">⏱️ 공부시간</a>
         <a class="nav-badge" href="https://insuyun0731.github.io/fire-quiz/?v=27" title="화재안전기준 30문제로 이동">🔥 화안기 30문제</a>
         <a class="nav-badge" href="https://insuyun0731.github.io/fire-quiz/pe.html?v=27" title="소방기술사 30문제 페이지로 이동">📝 기술사 30문제</a>
         <a class="nav-badge" href="https://insuyun0731.github.io/fire-quiz/essay.html?v=27" title="서술형 페이지로 이동">✍️ 서술형</a>
         <a class="nav-badge" href="https://insuyun0731.github.io/fire-quiz/study.html?v=27" title="오늘의 공부 페이지로 이동">📚 오늘의 공부</a>
         <a class="nav-badge" href="https://insuyun0731.github.io/fire-quiz/radio.html?v=27" title="라디오 MP3 페이지로 이동">🎧 라디오 MP3</a>
-        <a class="nav-badge" href="https://insuyun0731.github.io/fire-quiz/preview.html?v=27" title="예습 웹툰 페이지로 이동">🎨 예습 웹툰</a>
+        <a class="nav-badge" href="https://insuyun0731.github.io/fire-quiz/preview.html?v=29" title="예습 웹툰 페이지로 이동">🎨 예습 웹툰</a>
+        <span class="nav-sep" aria-hidden="true"></span>
+        <button type="button" class="nav-badge nav-badge--tool" data-fx-calc-open aria-label="계산기 열기" aria-haspopup="dialog" aria-expanded="false" aria-controls="fxCalc" title="계산기 (사칙·괄호·√·x²·log·ln)"><span aria-hidden="true">🧮</span> 계산기</button>
+        <button type="button" class="nav-badge nav-badge--tool" data-fx-aihub-open aria-label="AI 해설 모음 열기" aria-haspopup="dialog" title="AI 해설 모음 — 요청·완료된 심화 해설을 한눈에"><span aria-hidden="true">💡</span> 해설</button>
       </nav>
 
       <div class="hero__summary">
@@ -7816,9 +7866,11 @@ window.STUDY_LOG_FALLBACK = {
     document.body.appendChild(bar);
 
     /* 고정 탭바는 두 덩어리로 나눈다.
-       lead  = ⏱️ 공부시간 + 공부 타이머 (왼쪽에 붙박이)
+       lead  = 🏠 홈 + ⏱️ 공부시간 (왼쪽에 붙박이 — 늘 같은 자리에서 한 번에 누른다)
        scroll = 나머지 탭 (남은 폭 안에서만 가로 스크롤)
-       400px 폰에서 탭바 자체가 넘치지 않고, 타이머는 늘 같은 자리에 있다. */
+       2026-12-05: fire-quiz 와 같은 규칙으로 맞췄다. 탭 순서는 페이지 그대로
+       [홈 → 공부시간 → 학습 6 → 보조 도구] 이고, 그중 앞의 두 탭만 띠 밖에 세운다.
+       400px 폰에서 탭바 자체가 넘치지 않고, 홈·공부시간은 스크롤과 상관없이 남는다. */
     var navShow = splitFixedNav(bar);   // ?v=27 — 탭 띠 가로 이동(터치·드래그·휠) 배선
 
     var on = false;
@@ -7851,12 +7903,13 @@ window.STUDY_LOG_FALLBACK = {
     paint();
   }
 
-  /** 고정 탭바를 [lead(공부시간·타이머) | scroll(탭들)] 로 재배치한다. */
+  /** 고정 탭바를 [lead(🏠 홈·⏱️ 공부시간) | strip(탭 띠)] 로 재배치한다.
+      2026-12-05: fire-quiz 와 같이 홈·공부시간 두 탭만 띠에서 빼 왼쪽에 붙박이로 세운다.
+      띠가 옆으로 넘어가도 두 탭은 늘 같은 자리에 남아, 폰에서도 한 번에 눌린다. */
   function splitFixedNav(bar) {
     var study = bar.querySelector(".nav-badge--study");
     var timer = bar.querySelector("[data-fx-st]");
-    var calc = bar.querySelector("[data-fx-calc-open]");
-    var aihub = bar.querySelector("[data-fx-aihub-open]");
+    var home = bar.querySelector(".nav-badge--home");
     /* ?v=27: 예전에는 고정 요소가 하나도 없으면 그냥 돌아갔는데, 그러면 탭 띠가
        생기지 않아 넘치는 탭을 넘길 방법이 없었다. 이제는 항상 [lead | scroll] 로 나눈다. */
 
@@ -7865,10 +7918,9 @@ window.STUDY_LOG_FALLBACK = {
     var scroll = document.createElement("div");
     scroll.className = "fx-nav-scroll";
 
-    if (study) lead.appendChild(study);
+    if (home) lead.appendChild(home);     /* 🏠 홈 — 첫 칸 */
+    if (study) lead.appendChild(study);   /* ⏱️ 공부시간 — 두 번째 칸, 늘 보이는 붙박이 */
     if (timer) lead.appendChild(timer);
-    if (calc) lead.appendChild(calc);   /* 🧮 계산기 — 스크롤과 상관없이 늘 같은 자리 */
-    if (aihub) lead.appendChild(aihub); /* 💡 AI 해설 모음 — 계산기 옆 */
 
     var kids = [].slice.call(bar.children);
     for (var i = 0; i < kids.length; i++) {

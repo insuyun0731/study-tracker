@@ -170,9 +170,11 @@
     document.body.appendChild(bar);
 
     /* 고정 탭바는 두 덩어리로 나눈다.
-       lead  = ⏱️ 공부시간 + 공부 타이머 (왼쪽에 붙박이)
+       lead  = 🏠 홈 + ⏱️ 공부시간 (왼쪽에 붙박이 — 늘 같은 자리에서 한 번에 누른다)
        scroll = 나머지 탭 (남은 폭 안에서만 가로 스크롤)
-       400px 폰에서 탭바 자체가 넘치지 않고, 타이머는 늘 같은 자리에 있다. */
+       2026-12-05: fire-quiz 와 같은 규칙으로 맞췄다. 탭 순서는 페이지 그대로
+       [홈 → 공부시간 → 학습 6 → 보조 도구] 이고, 그중 앞의 두 탭만 띠 밖에 세운다.
+       400px 폰에서 탭바 자체가 넘치지 않고, 홈·공부시간은 스크롤과 상관없이 남는다. */
     var navShow = splitFixedNav(bar);   // ?v=27 — 탭 띠 가로 이동(터치·드래그·휠) 배선
 
     var on = false;
@@ -205,12 +207,13 @@
     paint();
   }
 
-  /** 고정 탭바를 [lead(공부시간·타이머) | scroll(탭들)] 로 재배치한다. */
+  /** 고정 탭바를 [lead(🏠 홈·⏱️ 공부시간) | strip(탭 띠)] 로 재배치한다.
+      2026-12-05: fire-quiz 와 같이 홈·공부시간 두 탭만 띠에서 빼 왼쪽에 붙박이로 세운다.
+      띠가 옆으로 넘어가도 두 탭은 늘 같은 자리에 남아, 폰에서도 한 번에 눌린다. */
   function splitFixedNav(bar) {
     var study = bar.querySelector(".nav-badge--study");
     var timer = bar.querySelector("[data-fx-st]");
-    var calc = bar.querySelector("[data-fx-calc-open]");
-    var aihub = bar.querySelector("[data-fx-aihub-open]");
+    var home = bar.querySelector(".nav-badge--home");
     /* ?v=27: 예전에는 고정 요소가 하나도 없으면 그냥 돌아갔는데, 그러면 탭 띠가
        생기지 않아 넘치는 탭을 넘길 방법이 없었다. 이제는 항상 [lead | scroll] 로 나눈다. */
 
@@ -219,10 +222,9 @@
     var scroll = document.createElement("div");
     scroll.className = "fx-nav-scroll";
 
-    if (study) lead.appendChild(study);
+    if (home) lead.appendChild(home);     /* 🏠 홈 — 첫 칸 */
+    if (study) lead.appendChild(study);   /* ⏱️ 공부시간 — 두 번째 칸, 늘 보이는 붙박이 */
     if (timer) lead.appendChild(timer);
-    if (calc) lead.appendChild(calc);   /* 🧮 계산기 — 스크롤과 상관없이 늘 같은 자리 */
-    if (aihub) lead.appendChild(aihub); /* 💡 AI 해설 모음 — 계산기 옆 */
 
     var kids = [].slice.call(bar.children);
     for (var i = 0; i < kids.length; i++) {
