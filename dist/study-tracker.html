@@ -1055,6 +1055,99 @@ code {
   line-height: 1.55;
 }
 
+/* 🤖 AI 분석 요청 — 머꽁의 5분 감시가 이 신호를 보고 브리핑을 다시 쓴다 */
+.briefing__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+/* fx.css 의 `.btn { background: var(--card) !important }` 를 이 버튼에서만 덮는다 */
+.briefing__request {
+  flex: 0 0 auto;
+  max-width: 100%;
+  padding: 8px 14px !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  border-radius: 999px !important;
+  background: linear-gradient(170deg, #F2B77F 0%, #DE8B5B 100%) !important;
+  color: #3A231A !important;
+  border: 1px solid rgba(255, 240, 226, 0.5) !important;
+  box-shadow: 0 3px 0 rgba(120, 66, 38, 0.55), 0 10px 18px -12px rgba(0, 0, 0, 0.85) !important;
+}
+.briefing__request:hover { background: linear-gradient(170deg, #F8C795 0%, #E4935F 100%) !important; color: #3A231A !important; }
+.briefing__request[disabled] { cursor: default; box-shadow: none !important; }
+.briefing__request[disabled]:active { transform: none; }
+.briefing__request--busy {
+  background: rgba(255, 255, 255, 0.14) !important;
+  color: #F7ECD9 !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
+}
+.briefing__request--waiting,
+.briefing__request--sent {
+  background: rgba(122, 168, 108, 0.28) !important;
+  color: #EAF6E0 !important;
+  border-color: rgba(168, 204, 155, 0.55) !important;
+}
+.briefing__request--error {
+  background: rgba(214, 120, 96, 0.32) !important;
+  color: #FFE6DA !important;
+  border-color: rgba(226, 156, 132, 0.6) !important;
+}
+.briefing__request-note {
+  flex: 1 1 190px;
+  min-width: 0;
+  margin: 0;
+  font-size: 10.5px;
+  color: #C7AC90;
+  line-height: 1.55;
+}
+.briefing__request-note:empty { display: none; }
+
+/* ── 라이트(밝은) 모드 — 브리핑 카드는 불투명 다크 터미널 카드로 ──
+   fx.css 의 `.card { background: var(--card) !important }` 가 이 카드를 흰 카드로
+   덮어버려 크림색 제목·본문이 배경에 묻혔다(2026-12-05 신고).
+   라이트 모드에서만 카드와 글자·버튼 색을 직접 지정해 고대비로 되돌린다.
+   다크 모드 규칙(html[data-theme="dark"])은 그대로 둔다. */
+html:not([data-theme="dark"]) .card.briefing {
+  background:
+    radial-gradient(120% 100% at 100% 0%, #4A2F26 0%, rgba(74, 47, 38, 0) 58%),
+    linear-gradient(168deg, #33201A 0%, #1F1310 100%) !important;
+  border-color: #1A100D !important;
+  box-shadow: 0 2px 4px rgba(31, 19, 16, 0.18), 0 24px 48px -30px rgba(31, 19, 16, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
+  color: #FBF1E4 !important;
+}
+html:not([data-theme="dark"]) .briefing .card__head h2 { color: #FFF7EA !important; }
+html:not([data-theme="dark"]) .briefing .card__hint--briefing { color: #DCC3A9 !important; }
+html:not([data-theme="dark"]) .briefing .chip--dark {
+  background: rgba(255, 255, 255, 0.15) !important;
+  border-color: rgba(255, 255, 255, 0.32) !important;
+  color: #FBEEDC !important;
+}
+html:not([data-theme="dark"]) .briefing .btn--chip {
+  background: rgba(255, 255, 255, 0.13) !important;
+  border-color: rgba(255, 255, 255, 0.32) !important;
+  color: #F6E8D6 !important;
+  box-shadow: none !important;
+}
+html:not([data-theme="dark"]) .briefing__file {
+  background: rgba(0, 0, 0, 0.34) !important;
+  border-color: rgba(255, 255, 255, 0.17) !important;
+}
+html:not([data-theme="dark"]) .briefing__filename { color: #FFEBD2 !important; }
+html:not([data-theme="dark"]) .briefing__info { color: #E6D0B8 !important; }
+html:not([data-theme="dark"]) .briefing__body p { color: #F8EEDF !important; }
+html:not([data-theme="dark"]) .briefing__body p:first-child { color: #FFFBF3 !important; }
+html:not([data-theme="dark"]) .briefing__note {
+  color: #CFB79D !important;
+  border-top-color: rgba(255, 255, 255, 0.15) !important;
+}
+html:not([data-theme="dark"]) .briefing__actions { border-top-color: rgba(255, 255, 255, 0.17) !important; }
+html:not([data-theme="dark"]) .briefing__request-note { color: #DDC3A8 !important; }
+
 /* ---------------- 공부 도구 (탭 · 스톱워치 · D-Day) ---------------- */
 
 .tools { overflow: hidden; }
@@ -3318,6 +3411,455 @@ html[data-theme="dark"] .arch-row .now { color: #94A3B8; }
   .arch-row { padding: 0 16px 3px !important; }
 }
 
+
+
+
+/* ============================================================
+   ── 21. 🏠 홈 대시보드 (home.html) — hm-* 전용 스코프 ──────────
+   2026-12-03 · Phase 1
+   · 이 블록의 모든 선택자는 hm- 로 시작한다. 기존 .badge·.card 같은
+     클래스 이름을 새로 정의하지 않으므로 다른 페이지에는 영향이 없다.
+     (마크업에서 .topbar·.pagenav·.nav-badge·.theme-toggle·.hub-top 은
+      공통 부품을 그대로 쓰고, 모양만 .hm-* 로 덧입힌다)
+   · 색은 전부 fx.css 토큰(var(--card)·var(--line)·var(--blue)…)만 쓴다.
+     → 라이트(#F4F6FA/#FFFFFF/#2563EB)·다크(#0F172A/#1E293B/#3B82F6)
+     두 팔레트가 자동으로 따라온다.
+   · 폭: 400px 폰 ~ 1120px 데스크톱. 가로 스크롤이 생기지 않도록
+     minmax(0,1fr) 과 overflow 규칙을 함께 둔다.
+   ============================================================ */
+
+/* 탭 맨 앞 🏠 홈 — ⏱️ 공부시간(order:-1)보다 한 칸 더 앞으로 */
+.hm-nav-home { order: -2; }
+.hm-nav-home.on {
+  color: #fff !important; border-color: var(--blue-d) !important;
+  background: linear-gradient(180deg, #3B82F6, #2563EB) !important;
+  box-shadow: 0 3px 0 var(--blue-d), 0 8px 14px -8px rgba(37, 99, 235, .9) !important;
+}
+
+/* ── 바탕 ─────────────────────────────────────────────────── */
+.hm-body { margin: 0; padding-bottom: 34px; }
+.hm-topbar .topbar-inner { max-width: 1120px; }
+.hm-topbar .hub-logo { background: linear-gradient(150deg, #34D399, #0FA958); box-shadow: 0 6px 12px -6px rgba(15, 169, 88, .9), inset 0 1px 0 rgba(255, 255, 255, .5); }
+.hm-topbar .hub-brand b { font-size: 16px; }
+html[data-theme="dark"] .hm-topbar .hub-logo { background: linear-gradient(150deg, #4ADE80, #16A34A); }
+
+.hm-shell {
+  max-width: 1120px; margin: 0 auto; padding: 14px 14px 0;
+  display: grid; gap: 12px; min-width: 0;
+}
+.hm-shell > * { min-width: 0; }
+
+/* ── 공통 카드 ────────────────────────────────────────────── */
+.hm-card {
+  background: var(--card); border: 1px solid var(--line); border-radius: 20px;
+  box-shadow: var(--sh-2); padding: 15px 15px 14px; min-width: 0;
+}
+.hm-card-head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+  margin-bottom: 11px; min-width: 0;
+}
+.hm-card-head h2 {
+  margin: 0; font-size: 14px; font-weight: 900; letter-spacing: -.45px; color: var(--ink);
+  display: flex; align-items: center; gap: 6px; min-width: 0;
+}
+.hm-card-head h2 > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hm-card-meta {
+  flex: 0 0 auto; font-size: 10.5px; font-weight: 800; color: var(--ink-3);
+  font-variant-numeric: tabular-nums; letter-spacing: -.1px;
+}
+.hm-card-meta b { color: var(--blue-d); font-weight: 900; }
+html[data-theme="dark"] .hm-card-meta b { color: var(--blue-d); }
+.hm-empty {
+  font-size: 12px; color: var(--ink-3); font-weight: 700;
+  padding: 14px 6px; text-align: center; line-height: 1.6;
+}
+
+/* ── 히어로 ───────────────────────────────────────────────── */
+.hm-hero {
+  position: relative; overflow: hidden; border-radius: 22px;
+  border: 1px solid var(--line); box-shadow: var(--sh-2);
+  background:
+    radial-gradient(560px 240px at 4% -40%, rgba(37, 99, 235, .18), transparent 70%),
+    radial-gradient(460px 240px at 102% 130%, rgba(15, 169, 88, .16), transparent 70%),
+    var(--card);
+  padding: 16px 16px 15px;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 250px);
+  gap: 14px; align-items: stretch;
+}
+html[data-theme="dark"] .hm-hero {
+  background:
+    radial-gradient(560px 240px at 4% -40%, rgba(59, 130, 246, .28), transparent 70%),
+    radial-gradient(460px 240px at 102% 130%, rgba(34, 197, 94, .18), transparent 70%),
+    var(--card);
+}
+.hm-hero-main { display: flex; align-items: center; gap: 14px; min-width: 0; }
+
+.hm-ring { position: relative; flex: 0 0 108px; width: 108px; height: 108px; }
+.hm-ring svg { display: block; width: 100%; height: 100%; transform: rotate(-90deg); }
+.hm-ring-bg { fill: none; stroke: var(--line-2); stroke-width: 9; }
+.hm-ring-arc {
+  fill: none; stroke: url(#hmRingGrad); stroke-width: 9; stroke-linecap: round;
+  transition: stroke-dashoffset .9s cubic-bezier(.22, .61, .36, 1);
+}
+.hm-ring-in {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; line-height: 1; gap: 3px;
+}
+.hm-ring-in b {
+  font-size: 24px; font-weight: 900; letter-spacing: -1.2px; color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.hm-ring-in b i { font-style: normal; font-size: 11px; font-weight: 800; color: var(--ink-3); margin-left: 1px; }
+.hm-ring-in u { text-decoration: none; font-size: 9.5px; font-weight: 800; color: var(--ink-3); letter-spacing: .1px; }
+
+.hm-hero-txt { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.hm-eyebrow {
+  font-size: 10.5px; font-weight: 900; letter-spacing: .3px; text-transform: uppercase;
+  color: var(--blue-d);
+}
+.hm-hero-min {
+  font-size: clamp(26px, 7vw, 34px); font-weight: 900; letter-spacing: -1.6px;
+  color: var(--ink); line-height: 1; font-variant-numeric: tabular-nums;
+}
+.hm-hero-min i { font-style: normal; font-size: 14px; font-weight: 800; color: var(--ink-3); margin-left: 3px; letter-spacing: 0; }
+.hm-hero-sub { font-size: 11.5px; font-weight: 700; color: var(--ink-3); letter-spacing: -.2px; }
+.hm-hero-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 3px; }
+.hm-chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 10px; font-weight: 800; letter-spacing: -.1px;
+  padding: 4px 8px; border-radius: 999px;
+  background: var(--card-soft); color: var(--ink-2); border: 1px solid var(--line);
+  white-space: nowrap;
+}
+.hm-chip--ok { background: var(--green-l); color: var(--green-d); border-color: #8FE3B8; }
+.hm-chip--warn { background: var(--yellow-l); color: #86590A; border-color: var(--warn-line); }
+.hm-chip--off { background: var(--card-soft); color: var(--ink-3); border-color: var(--line); }
+button.hm-chip { cursor: pointer; font-family: inherit; }
+button.hm-chip:hover { border-color: var(--blue-l2); color: var(--blue-d); }
+button.hm-chip:active { transform: translateY(1px); }
+html[data-theme="dark"] .hm-chip--ok { border-color: #1E5B3A; color: #4ADE80; }
+html[data-theme="dark"] .hm-chip--warn { color: #FACC15; border-color: #7C4A1A; }
+
+/* D-Day 카드 */
+.hm-dday {
+  text-decoration: none; color: inherit;
+  border-radius: 16px; padding: 12px 13px 11px;
+  background: linear-gradient(160deg, rgba(37, 99, 235, .10), rgba(37, 99, 235, .02) 62%, rgba(15, 169, 88, .09));
+  border: 1px solid var(--blue-l2);
+  display: flex; flex-direction: column; gap: 2px; justify-content: center;
+  transition: transform .12s ease, border-color .12s ease;
+}
+.hm-dday:hover, .hm-dday:active { border-color: var(--blue); }
+html[data-theme="dark"] .hm-dday { border-color: #2A4570; }
+.hm-dday-top { font-size: 9.5px; font-weight: 900; letter-spacing: .4px; color: var(--blue-d); text-transform: uppercase; }
+.hm-dday-num {
+  font-size: clamp(30px, 8.4vw, 40px); font-weight: 900; letter-spacing: -2px;
+  color: var(--ink); line-height: 1.02; font-variant-numeric: tabular-nums;
+}
+.hm-dday-num.is-today { color: var(--red-d); }
+.hm-dday-name { font-size: 11.5px; font-weight: 800; color: var(--ink-2); letter-spacing: -.2px; }
+.hm-dday-date { font-size: 10.5px; font-weight: 700; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.hm-dday-reg {
+  margin-top: 5px; font-size: 10px; font-weight: 800; color: var(--ink-2);
+  background: rgba(255, 255, 255, .62); border: 1px dashed var(--blue-l2);
+  border-radius: 8px; padding: 4px 7px; letter-spacing: -.2px; line-height: 1.45;
+}
+html[data-theme="dark"] .hm-dday-reg { background: rgba(15, 23, 42, .45); border-color: #2A4570; }
+.hm-dday-reg.is-open { color: var(--green-d); border-color: #8FE3B8; background: var(--green-l); }
+
+/* ── 누적 타일 ────────────────────────────────────────────── */
+.hm-tiles {
+  display: grid; gap: 8px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.hm-tile {
+  background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+  box-shadow: var(--sh-1); padding: 11px 12px 10px; min-width: 0;
+  display: flex; flex-direction: column; gap: 3px;
+  position: relative; overflow: hidden;
+}
+.hm-tile::after {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+  background: linear-gradient(180deg, #60A5FA, #2563EB);
+}
+.hm-tile:nth-child(3)::after { background: linear-gradient(180deg, #34D399, #0FA958); }
+.hm-tile:nth-child(4)::after { background: linear-gradient(180deg, #FBBF24, #F59E0B); }
+.hm-tile:nth-child(5)::after { background: linear-gradient(180deg, #A78BFA, #7C3AED); }
+.hm-tile > span { font-size: 10px; font-weight: 900; color: var(--ink-3); letter-spacing: .1px; }
+.hm-tile > b {
+  font-size: clamp(16px, 4.6vw, 21px); font-weight: 900; letter-spacing: -1px;
+  color: var(--ink); line-height: 1.15; font-variant-numeric: tabular-nums;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.hm-tile > b u { text-decoration: none; font-size: .62em; font-weight: 800; color: var(--ink-3); margin-left: 1px; }
+.hm-tile > em {
+  font-style: normal; font-size: 9.5px; font-weight: 700; color: var(--ink-3);
+  letter-spacing: -.15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* ── 배치 (데스크톱 2열) ───────────────────────────────────── */
+.hm-grid { display: grid; gap: 12px; grid-template-columns: repeat(12, minmax(0, 1fr)); }
+.hm-grid > .hm-card { grid-column: span 12; display: flex; flex-direction: column; }
+.hm-span-7 { grid-column: span 7 !important; }
+.hm-span-5 { grid-column: span 5 !important; }
+.hm-span-6 { grid-column: span 6 !important; }
+
+/* ── 오늘의 학습 5종 ──────────────────────────────────────── */
+.hm-progress { height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; margin: 0 0 11px; }
+.hm-progress > i { display: block; height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, #60A5FA, #2563EB); transition: width .7s ease; }
+
+.hm-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.hm-list > li { min-width: 0; }
+.hm-item {
+  display: flex; align-items: center; gap: 9px; min-width: 0;
+  border: 1px solid var(--line); border-radius: 14px; background: var(--card-soft);
+  padding: 9px 10px; text-decoration: none; color: inherit;
+  transition: border-color .12s ease, transform .12s ease, background .12s ease;
+}
+.hm-item-link {
+  flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 9px;
+  text-decoration: none; color: inherit; border-radius: 10px;
+}
+.hm-item--local:hover, .hm-item--local:focus-within { border-color: var(--blue-l2); background: var(--blue-l); }
+.hm-item-link:hover .hm-item-top b { color: var(--blue-d); }
+a.hm-item:hover, a.hm-item:active { border-color: var(--blue-l2); background: var(--blue-l); }
+.hm-item.is-done { border-color: #8FE3B8; background: var(--green-l); }
+html[data-theme="dark"] .hm-item.is-done { border-color: #1E5B3A; }
+.hm-item-ic {
+  flex: 0 0 30px; height: 30px; border-radius: 10px; display: grid; place-items: center;
+  font-size: 15px; background: var(--card); border: 1px solid var(--line);
+}
+.hm-item.is-done .hm-item-ic { background: #fff; border-color: #8FE3B8; }
+html[data-theme="dark"] .hm-item.is-done .hm-item-ic { background: #0B1220; border-color: #1E5B3A; }
+.hm-item-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.hm-item-top { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.hm-item-top b {
+  font-size: 12.5px; font-weight: 900; letter-spacing: -.35px; color: var(--ink);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.hm-item-top em {
+  font-style: normal; font-size: 10px; font-weight: 700; color: var(--ink-3);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
+}
+.hm-item-track { height: 5px; max-width: 168px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.hm-item-track > i { display: block; height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, #60A5FA, #2563EB); }
+.hm-item.is-done .hm-item-track > i { background: linear-gradient(90deg, #34D399, #0FA958); }
+.hm-item-state {
+  flex: 0 0 auto; font-size: 10px; font-weight: 900; letter-spacing: -.1px;
+  padding: 4px 8px; border-radius: 999px; white-space: nowrap;
+  background: var(--card); color: var(--ink-3); border: 1px solid var(--line);
+}
+.hm-item-state.is-done { background: var(--green); color: #fff; border-color: transparent; }
+.hm-item-state.is-miss { background: var(--yellow-l); color: #86590A; border-color: var(--warn-line); }
+html[data-theme="dark"] .hm-item-state.is-miss { color: #FACC15; border-color: #7C4A1A; }
+.hm-tick {
+  flex: 0 0 auto; cursor: pointer; font: inherit; font-size: 10px; font-weight: 900;
+  padding: 5px 9px; border-radius: 999px; letter-spacing: -.1px;
+  background: var(--card); color: var(--ink-2); border: 1.5px solid var(--line-2);
+  box-shadow: 0 2px 0 var(--line-2); transition: transform .1s ease, box-shadow .1s ease, background .12s ease;
+}
+.hm-tick:active { transform: translateY(2px); box-shadow: none; }
+.hm-tick[aria-pressed="true"] {
+  background: var(--green); color: #fff; border-color: var(--green-d);
+  box-shadow: 0 2px 0 var(--green-d);
+}
+
+/* ── 차트 공통 (세로 막대) ────────────────────────────────── */
+.hm-bars {
+  display: flex; align-items: stretch; gap: 5px;
+  height: auto; min-height: 148px; flex: 1 1 auto;
+  padding: 0 0 0; margin-top: 2px; min-width: 0;
+}
+.hm-bcol { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.hm-bval {
+  font-size: 9px; font-weight: 900; color: var(--ink-3); letter-spacing: -.2px;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.hm-bar {
+  position: relative; width: 100%; max-width: 36px; flex: 1 1 auto; min-height: 26px;
+  background: var(--card-soft); border: 1px solid var(--line);
+  border-radius: 8px; display: flex; align-items: flex-end; overflow: hidden;
+}
+.hm-bar-fill {
+  display: block; width: 100%; min-height: 4px; border-radius: 7px;
+  background: linear-gradient(180deg, #93C5FD, #2563EB);
+  transition: height .8s cubic-bezier(.22, .61, .36, 1);
+}
+.hm-bar-fill--pe { background: linear-gradient(180deg, #6EE7B7, #0FA958); }
+.hm-bar-fill--low { background: linear-gradient(180deg, #FCA5A5, #EF4444); }
+.hm-blab {
+  font-size: 9px; font-weight: 800; color: var(--ink-3); letter-spacing: -.2px;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.hm-blab.on { color: var(--blue-d); font-weight: 900; }
+.hm-legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+.hm-legend-note {
+  margin-top: 5px; font-size: 9.5px; font-weight: 800; color: var(--ink-3);
+  letter-spacing: -.15px; font-variant-numeric: tabular-nums;
+}
+.hm-legend span { display: inline-flex; align-items: center; gap: 5px; font-size: 9.5px; font-weight: 800; color: var(--ink-3); }
+.hm-dot { width: 8px; height: 8px; border-radius: 3px; background: linear-gradient(180deg, #93C5FD, #2563EB); }
+.hm-dot--pe { background: linear-gradient(180deg, #6EE7B7, #0FA958); }
+
+/* ── 취약 분야 ────────────────────────────────────────────── */
+.hm-weak { display: grid; gap: 9px; flex: 1 1 auto; align-content: start; }
+.hm-weak-row { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
+.hm-rank {
+  flex: 0 0 20px; height: 20px; border-radius: 7px; display: grid; place-items: center;
+  font-size: 10px; font-weight: 900; color: #fff; margin-top: 1px;
+  background: linear-gradient(180deg, #3B82F6, #2563EB);
+  box-shadow: 0 2px 0 var(--blue-d);
+}
+.hm-weak-row:nth-child(1) .hm-rank { background: linear-gradient(180deg, #F87171, #DC2626); box-shadow: 0 2px 0 #B91C1C; }
+.hm-weak-row:nth-child(2) .hm-rank { background: linear-gradient(180deg, #FBBF24, #F59E0B); box-shadow: 0 2px 0 #B45309; }
+.hm-weak-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.hm-weak-top { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; min-width: 0; }
+.hm-weak-top b {
+  font-size: 12px; font-weight: 900; letter-spacing: -.35px; color: var(--ink);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.hm-weak-top em {
+  flex: 0 0 auto; font-style: normal; font-size: 10.5px; font-weight: 900; color: var(--red-d);
+  font-variant-numeric: tabular-nums;
+}
+.hm-weak-track { height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.hm-weak-track > i {
+  display: block; height: 100%; border-radius: 999px; width: 0;
+  background: linear-gradient(90deg, #FCA5A5, #EF4444);
+  transition: width .8s cubic-bezier(.22, .61, .36, 1);
+}
+.hm-weak-sub {
+  font-size: 9.5px; font-weight: 700; color: var(--ink-3); letter-spacing: -.15px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.hm-note {
+  margin-top: auto; padding-top: 10px;
+  font-size: 9.5px; font-weight: 700; color: var(--ink-3);
+  letter-spacing: -.15px; line-height: 1.5;
+}
+
+/* ── AI 추천 카드 ─────────────────────────────────────────── */
+.hm-focus {
+  position: relative; overflow: hidden; color: #fff;
+  background: linear-gradient(135deg, #1D4ED8 0%, #2563EB 52%, #0FA958 130%);
+  border: 0 !important;
+  display: flex; flex-direction: column; gap: 9px;
+}
+.hm-focus::before {
+  content: ""; position: absolute; right: -40px; top: -50px; width: 190px; height: 190px;
+  border-radius: 50%; background: rgba(255, 255, 255, .12); pointer-events: none;
+}
+.hm-focus .hm-card-head { margin-bottom: 0; }
+.hm-focus .hm-card-head h2 { color: #fff; }
+.hm-focus .hm-card-meta { color: rgba(255, 255, 255, .78); }
+.hm-focus-title {
+  font-size: 20px; font-weight: 900; letter-spacing: -1px; line-height: 1.2;
+  display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap;
+}
+.hm-focus-title i { font-style: normal; font-size: 11px; font-weight: 800; color: rgba(255, 255, 255, .8); letter-spacing: 0; }
+.hm-focus-txt { font-size: 11.5px; font-weight: 700; line-height: 1.6; color: rgba(255, 255, 255, .92); letter-spacing: -.15px; }
+.hm-focus-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.hm-focus-chips span {
+  font-size: 9.5px; font-weight: 800; padding: 4px 8px; border-radius: 999px;
+  background: rgba(255, 255, 255, .17); border: 1px solid rgba(255, 255, 255, .28);
+  letter-spacing: -.1px;
+}
+.hm-focus-cta {
+  align-self: flex-start; margin-top: auto; text-decoration: none;
+  font-size: 11.5px; font-weight: 900; letter-spacing: -.2px;
+  padding: 8px 13px; border-radius: 11px; color: #1D4ED8; background: #fff;
+  box-shadow: 0 3px 0 rgba(2, 6, 23, .28); transition: transform .1s ease, box-shadow .1s ease;
+}
+.hm-focus-cta:active { transform: translateY(2px); box-shadow: none; }
+
+/* ── 이번 주 리듬 ─────────────────────────────────────────── */
+.hm-week { display: flex; align-items: stretch; gap: 6px; height: auto; min-height: 116px; flex: 1 1 auto; margin-top: 4px; }
+.hm-week-col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.hm-week-val { font-size: 9px; font-weight: 800; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.hm-week-bar {
+  width: 100%; max-width: 30px; flex: 1 1 auto; min-height: 20px;
+  background: var(--card-soft); border: 1px solid var(--line); border-radius: 7px;
+  display: flex; align-items: flex-end; overflow: hidden;
+}
+.hm-week-bar > i { display: block; width: 100%; min-height: 3px; border-radius: 6px; background: linear-gradient(180deg, #C7D2FE, #6366F1); }
+.hm-week-col.is-today .hm-week-bar { border-color: var(--blue); box-shadow: 0 0 0 2px var(--blue-l); }
+.hm-week-col.is-today .hm-week-bar > i { background: linear-gradient(180deg, #60A5FA, #2563EB); }
+.hm-week-col.is-today .hm-week-dow { color: var(--blue-d); }
+.hm-week-col.is-zero .hm-week-bar > i { background: var(--line); }
+.hm-week-dow { font-size: 10px; font-weight: 900; color: var(--ink-3); }
+.hm-week-foot {
+  display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 9px;
+  font-size: 9.5px; font-weight: 700; color: var(--ink-3); letter-spacing: -.15px;
+}
+
+/* ── 오프라인 배너 ────────────────────────────────────────── */
+.hm-offline { display: flex; flex-direction: column; gap: 8px; }
+.hm-off-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px; font-weight: 800; color: var(--ink-2); }
+.hm-off-line b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.hm-off-track { height: 7px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.hm-off-track > i { display: block; height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, #93C5FD, #2563EB); transition: width .8s ease; }
+.hm-off-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.hm-off-list li {
+  font-size: 10px; font-weight: 700; color: var(--ink-3); letter-spacing: -.15px;
+  display: flex; align-items: baseline; gap: 6px; line-height: 1.5;
+}
+.hm-off-list li::before { content: "•"; color: var(--blue); font-weight: 900; }
+
+/* ── 꼬리말 ──────────────────────────────────────────────── */
+.hm-foot {
+  max-width: 1120px; margin: 4px auto 0; padding: 0 16px 8px;
+  display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center;
+  font-size: 9.5px; font-weight: 700; color: var(--ink-3); letter-spacing: -.15px;
+}
+.hm-foot a { color: var(--ink-3); text-decoration: underline; text-underline-offset: 2px; }
+
+/* ── 반응형 ──────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .hm-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .hm-tiles .hm-tile--sm { grid-column: span 1; }
+  .hm-span-7, .hm-span-5, .hm-span-6 { grid-column: span 12 !important; }
+  .hm-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 210px); }
+}
+
+@media (max-width: 620px) {
+  .hm-hero { grid-template-columns: minmax(0, 1fr); gap: 11px; padding: 14px 13px 13px; }
+  .hm-hero-main { gap: 11px; }
+  .hm-ring { flex-basis: 92px; width: 92px; height: 92px; }
+  .hm-ring-in b { font-size: 21px; letter-spacing: -1px; }
+  .hm-dday { flex-direction: row; flex-wrap: wrap; align-items: center; column-gap: 10px; row-gap: 1px; }
+  .hm-dday-num { font-size: 30px; letter-spacing: -1.6px; }
+  .hm-dday-name { flex: 1 1 auto; }
+  .hm-dday-top { flex: 0 0 auto; }
+  .hm-dday-date { flex: 0 0 auto; }
+  .hm-dday-reg { flex: 1 1 100%; margin-top: 4px; }
+}
+
+@media (max-width: 430px) {
+  .hm-shell { padding: 11px 11px 0; gap: 10px; }
+  .hm-card { border-radius: 17px; padding: 13px 12px 12px; }
+  .hm-hero { border-radius: 18px; }
+  .hm-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .hm-tiles .hm-tile:nth-child(3) { grid-column: span 2; }
+  .hm-tile { padding: 10px 11px 9px; }
+  .hm-ring { flex-basis: 84px; width: 84px; height: 84px; }
+  .hm-ring-in b { font-size: 19px; }
+  .hm-ring-in u { font-size: 9px; }
+  .hm-bars { gap: 4px; height: 132px; }
+  .hm-bval { font-size: 8px; }
+  .hm-blab { font-size: 8px; }
+  .hm-item { padding: 8px 9px; gap: 8px; }
+  .hm-item-top b { font-size: 12px; }
+  .hm-item-top em { display: none; }
+  .hm-week { gap: 4px; height: 104px; }
+  .hm-focus-title { font-size: 18px; }
+}
+
+/* 400px 안팎에서 가로 스크롤이 생기지 않게 하는 최후 방어선 */
+.hm-body, .hm-shell, .hm-card, .hm-hero { overflow-x: clip; }
+@media (max-width: 430px) {
+  .hm-body { overflow-x: hidden; }
+}
+
   </style>
   <script>try{var t=localStorage.getItem("fx_theme");if(t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
 </head>
@@ -3509,6 +4051,10 @@ html[data-theme="dark"] .arch-row .now { color: #94A3B8; }
         <p class="briefing__info" id="briefingInfo"></p>
         <div class="briefing__body" id="briefingBody"></div>
         <p class="briefing__note" id="briefingNote">※ 브리핑 문장은 날짜별로 저장되고, 위 숫자는 프로그램이 같은 데이터에서 계산합니다.</p>
+      </div>
+      <div class="briefing__actions">
+        <button type="button" class="btn briefing__request" id="requestAnalysis">🤖 AI 분석 요청</button>
+        <p class="briefing__request-note" id="analysisNote">누르면 머꽁에게 이 날짜 분석을 요청합니다 · 최대 5분 내 반영</p>
       </div>
     </section>
 
@@ -4787,10 +5333,104 @@ window.STUDY_LOG_FALLBACK = {
 
   function has(obj, key) { return !!obj && Object.prototype.hasOwnProperty.call(obj, key); }
 
+  /** 객체의 단순 값(문자열·숫자·불리언)만 얕게 복사한다 — 모르는 필드를 버리지 않기 위해. */
+  function copyScalars(src) {
+    var out = {};
+    for (var k in src) {
+      if (!has(src, k)) { continue; }
+      var v = src[k];
+      if (v == null || typeof v === 'object' || typeof v === 'function') { continue; }
+      out[k] = v;
+    }
+    return out;
+  }
+
+  /**
+   * 🤖 AI 분석 요청 신호 — { date: 'YYYY-MM-DD', requestedAt: ms, status: 'pending'|'done' }
+   * 머꽁의 5분 감시가 이 값을 보고 그 날짜 브리핑을 다시 씁니다.
+   * 서버에 다른 키(handledAt 등)가 붙어 있어도 버리지 않고 그대로 들고 다닌다.
+   */
+  function normalizeAnalysisRequest(v) {
+    if (!v || typeof v !== 'object' || Object.prototype.toString.call(v) === '[object Array]') { return null; }
+    var date = parseKey(v.date) ? v.date : null;
+    if (!date) { return null; }
+    var status = (typeof v.status === 'string' && v.status.trim()) ? v.status.trim().toLowerCase() : '';
+    if (!status) { return null; }
+    var out = copyScalars(v);
+    var at = Math.round(Number(v.requestedAt));
+    out.date = date;
+    out.requestedAt = isFinite(at) && at > 0 ? at : 0;
+    out.status = status.slice(0, 16);
+    return out;
+  }
+
+  /** 요청이 아직 처리되지 않았는가 */
+  function analysisRequestPending(v) {
+    var ar = normalizeAnalysisRequest(v);
+    return !!ar && ar.status === 'pending';
+  }
+
+  /**
+   * 다른 기기·다른 도구가 적어 둔 appliedSessions 를 정리한다.
+   * { '<session-id>': { day: 'YYYY-MM-DD', minutes: 17, at: ms } }
+   * 공부시간 트래커 화면은 이 값을 쓰지 않지만, 저장할 때 지우지 않고 그대로 보존한다.
+   */
+  function normalizeAppliedSessions(src) {
+    var out = {};
+    if (!src || typeof src !== 'object' || Object.prototype.toString.call(src) === '[object Array]') { return out; }
+    for (var k in src) {
+      if (!has(src, k)) { continue; }
+      if (!/^[A-Za-z0-9_-]{1,64}$/.test(String(k))) { continue; }
+      var v = src[k];
+      if (!v || typeof v !== 'object') { continue; }
+      var day = parseKey(v.day) ? v.day : null;
+      var minutes = Math.round(Number(v.minutes));
+      if (!day || !isFinite(minutes) || minutes < 0) { continue; }
+      var item = copyScalars(v);
+      var at = Math.round(Number(v.at));
+      item.day = day;
+      item.minutes = minutes;
+      item.at = isFinite(at) && at > 0 ? at : 0;
+      out[k] = item;
+    }
+    return out;
+  }
+
+  /** 세션 기록은 id 별로 합치고, 같은 id 는 더 나중(at) 것이 이긴다. */
+  function mergeAppliedSessions(a, b) {
+    var out = {};
+    var maps = [a || {}, b || {}];
+    for (var i = 0; i < maps.length; i++) {
+      for (var k in maps[i]) {
+        if (!has(maps[i], k)) { continue; }
+        var cur = out[k], next = maps[i][k];
+        if (!cur || (Number(next.at) || 0) >= (Number(cur.at) || 0)) { out[k] = next; }
+      }
+    }
+    return out;
+  }
+
+  /**
+   * 분석 요청 신호 두 개를 합친다.
+   * - 요청 시각이 다르면 더 나중 요청이 이긴다.
+   * - 같은 요청이면 pending 보다 처리된 상태(done 등)를 남긴다 — 감시가 끝낸 일을 되살리지 않는다.
+   */
+  function mergeAnalysisRequest(local, remote, serverHasRow) {
+    var L = normalizeAnalysisRequest(local);
+    var R = normalizeAnalysisRequest(remote);
+    if (L && R) {
+      if (L.requestedAt !== R.requestedAt) { return R.requestedAt > L.requestedAt ? R : L; }
+      return (L.status === 'pending' && R.status !== 'pending') ? R : L;
+    }
+    if (R) { return R; }
+    if (L && !serverHasRow) { return L; }
+    return null;   // 서버 행은 있는데 신호가 없다 = 처리 완료 후 지워진 것 → 로컬 대기도 지운다
+  }
+
   /** 서버 payload 를 안전한 형태로 정리한다. */
   function normalizeSyncPayload(payload) {
     var src = (payload && typeof payload === 'object') ? payload : {};
-    var out = { entries: {}, monthlyGoals: {}, briefingsByDate: {}, exam: normalizeExam(src.exam), baseUpdatedAt: src.baseUpdatedAt || null, resetAt: Math.max(0, Number(src.resetAt) || 0) };
+    var out = { entries: {}, monthlyGoals: {}, briefingsByDate: {}, exam: normalizeExam(src.exam), analysisRequest: normalizeAnalysisRequest(src.analysisRequest), appliedSessions: normalizeAppliedSessions(src.appliedSessions), baseUpdatedAt: src.baseUpdatedAt || null, resetAt: Math.max(0, Number(src.resetAt) || 0) };
     var e = (src.entries && typeof src.entries === 'object') ? src.entries : {};
     for (var k in e) {
       if (!has(e, k) || !parseKey(k)) { continue; }
@@ -4821,8 +5461,9 @@ window.STUDY_LOG_FALLBACK = {
   function mergeSyncState(base, local, remotePayload) {
     var L = normalizeSyncPayload(local);
     var R = normalizeSyncPayload(remotePayload);
+    var serverHasRow = !!(remotePayload && typeof remotePayload === 'object' && Object.keys(remotePayload).length);
     var baseMs = baseUpdateMs(base);
-    var out = { entries: {}, monthlyGoals: {}, briefingsByDate: {}, exam: null, baseUpdatedAt: (base && base.updatedAt) || null, resetAt: Math.max(L.resetAt, R.resetAt), dropped: [] };
+    var out = { entries: {}, monthlyGoals: {}, briefingsByDate: {}, exam: null, analysisRequest: null, appliedSessions: {}, baseUpdatedAt: (base && base.updatedAt) || null, resetAt: Math.max(L.resetAt, R.resetAt), dropped: [] };
     var k;
 
     var dateKeys = {}, hasDate = {};
@@ -4875,6 +5516,10 @@ window.STUDY_LOG_FALLBACK = {
         out.exam = { date: ew.date, label: ew.label, at: ew.at };
       }
     }
+
+    // 🤖 분석 요청 신호 · 다른 도구의 적용 기록은 병합에서 버리지 않는다
+    out.analysisRequest = mergeAnalysisRequest(L.analysisRequest, R.analysisRequest, serverHasRow);
+    out.appliedSessions = mergeAppliedSessions(R.appliedSessions, L.appliedSessions);
     return out;
   }
 
@@ -4888,7 +5533,9 @@ window.STUDY_LOG_FALLBACK = {
       entries: m.entries || {},
       monthlyGoals: m.monthlyGoals || {},
       briefingsByDate: m.briefingsByDate || {},
-      exam: m.exam || null
+      exam: m.exam || null,
+      analysisRequest: normalizeAnalysisRequest(m.analysisRequest),
+      appliedSessions: normalizeAppliedSessions(m.appliedSessions)
     };
   }
 
@@ -5017,6 +5664,11 @@ window.STUDY_LOG_FALLBACK = {
     weekdayPattern: weekdayPattern,
     computeAchievements: computeAchievements,
     baseUpdateMs: baseUpdateMs,
+    normalizeAnalysisRequest: normalizeAnalysisRequest,
+    analysisRequestPending: analysisRequestPending,
+    normalizeAppliedSessions: normalizeAppliedSessions,
+    mergeAppliedSessions: mergeAppliedSessions,
+    mergeAnalysisRequest: mergeAnalysisRequest,
     normalizeSyncPayload: normalizeSyncPayload,
     mergeSyncState: mergeSyncState,
     buildSyncPayload: buildSyncPayload,
@@ -5541,6 +6193,8 @@ window.STUDY_LOG_FALLBACK = {
     goalOverrides: {},    // 파생
     remoteBriefings: {},  // 다른 기기가 올린 브리핑 (공식 JSON 우선)
     exam: null,           // { date: '2027-03-07', label: '소방기술사', at: ... }
+    analysisRequest: null, // 서버의 🤖 AI 분석 요청 신호 { date, requestedAt, status }
+    appliedSessions: {},  // 다른 도구가 적어 둔 적용 기록 — 건드리지 않고 그대로 되돌려 저장한다
     sw: { running: false, startedAt: 0, accumulatedMs: 0 },
     tab: 'stopwatch',
     resetAt: 0,
@@ -6335,8 +6989,50 @@ window.STUDY_LOG_FALLBACK = {
 
   /* ---------------- 렌더: 날짜별 브리핑 ---------------- */
 
+  var analysisUi = { busy: false, sentDate: null, sentAt: 0, error: '' };
+
+  function analysisTimeLabel(ms) {
+    if (!ms) { return ''; }
+    var d = new Date(ms);
+    var h = d.getHours(), m = d.getMinutes();
+    return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m;
+  }
+
+  /** 🤖 AI 분석 요청 버튼의 상태 — 대기 중인 요청은 새로고침해도 그대로 보인다. */
+  function renderAnalysisRequest(dateKey) {
+    var btn = $('requestAnalysis');
+    var note = $('analysisNote');
+    if (!btn) { return; }
+    var ar = Core.normalizeAnalysisRequest(state.analysisRequest);
+    var pending = !!(ar && ar.date === dateKey && ar.status === 'pending');
+    var label = '🤖 AI 분석 요청';
+    var kind = 'idle';
+    var text = '누르면 머꽁에게 이 날짜 분석을 요청합니다 · 최대 5분 내 반영';
+    if (analysisUi.busy) {
+      label = '⏳ 요청 중…';
+      kind = 'busy';
+      text = '분석 요청을 서버에 보내는 중입니다…';
+    } else if (analysisUi.error) {
+      kind = 'error';
+      text = '⚠️ ' + analysisUi.error;
+    } else if (pending) {
+      var sameSession = analysisUi.sentDate === dateKey && analysisUi.sentAt === ar.requestedAt;
+      label = sameSession ? '✅ 분석 요청됨 (최대 5분 내 반영)' : '⏳ 분석 대기 중 (최대 5분 내 반영)';
+      kind = sameSession ? 'sent' : 'waiting';
+      text = (sameSession ? '✅ 요청을 보냈습니다' : '⏳ 요청 접수됨') +
+        (ar.requestedAt ? ' · ' + analysisTimeLabel(ar.requestedAt) : '') +
+        ' · 머꽁이 5분마다 확인해 이 날짜 브리핑을 새로 씁니다. 5분쯤 뒤 화면을 새로고침해 보세요.';
+    }
+    btn.textContent = label;
+    btn.disabled = analysisUi.busy || pending;
+    btn.className = 'btn briefing__request briefing__request--' + kind;
+    btn.setAttribute('aria-busy', analysisUi.busy ? 'true' : 'false');
+    if (note) { note.textContent = text; note.hidden = !text; }
+  }
+
   function renderBriefing() {
     var dateKey = state.selectedDate || state.today;
+    renderAnalysisRequest(dateKey);
     var b = Core.briefingFor(state.data, dateKey, state.today);
     var body = $('briefingBody');
     if (!b) {
@@ -6372,6 +7068,85 @@ window.STUDY_LOG_FALLBACK = {
       jump.setAttribute('data-target', latest || '');
       jump.hidden = !latest || latest === s.date;
     }
+  }
+
+  /* ---------------- 🤖 AI 분석 요청 (머꽁 5분 감시) ---------------- */
+
+  /**
+   * 현재 날짜로 분석 요청 신호를 서버 payload 에 적는다.
+   * 서버의 최신 payload 를 먼저 읽어 와서 entries·monthlyGoals·briefingsByDate·exam·
+   * resetAt·appliedSessions 는 그대로 두고 analysisRequest 만 새로 쓴다.
+   */
+  function requestAnalysis() {
+    var dateKey = state.selectedDate || state.today;
+    if (!Core.parseKey(dateKey)) {
+      showToast('날짜를 먼저 선택해 주세요.');
+      return Promise.resolve(null);
+    }
+    if (analysisUi.busy) { return Promise.resolve(null); }
+    var ar = Core.normalizeAnalysisRequest(state.analysisRequest);
+    if (ar && ar.date === dateKey && ar.status === 'pending') {
+      showToast('이미 분석을 요청했습니다 · 최대 5분 내 반영');
+      return Promise.resolve(null);
+    }
+    if (!Sync || !Sync.available()) {
+      analysisUi.error = '이 브라우저에서는 서버에 요청을 보낼 수 없습니다 (오프라인).';
+      renderAnalysisRequest(dateKey);
+      showToast('오프라인이라 요청을 보내지 못했어요');
+      return Promise.resolve(null);
+    }
+
+    analysisUi.busy = true;
+    analysisUi.error = '';
+    renderAnalysisRequest(dateKey);
+
+    return Sync.pull().then(function (remote) {
+      var base = (remote && remote.payload && typeof remote.payload === 'object') ? remote.payload : null;
+      var payload, k;
+      if (base) {
+        // 서버 payload 를 그대로 복사 — 우리가 모르는 필드도 잃지 않는다
+        payload = {};
+        for (k in base) { if (has(base, k)) { payload[k] = base[k]; } }
+      } else {
+        payload = Core.buildSyncPayload(state.base, localSnapshot());
+      }
+      // 이 기기에만 있는 최신 수정(방금 적은 기록·목표·시험일)은 함께 싣는다
+      var merged = Core.mergeSyncState(state.base, localSnapshot(), base);
+      payload.entries = merged.entries || {};
+      payload.monthlyGoals = merged.monthlyGoals || {};
+      payload.exam = merged.exam || Core.normalizeExam(payload.exam);
+      payload.appliedSessions = merged.appliedSessions || {};
+      if (!payload.briefingsByDate || typeof payload.briefingsByDate !== 'object') { payload.briefingsByDate = {}; }
+      payload.baseUpdatedAt = payload.baseUpdatedAt || (state.base && state.base.updatedAt) || null;
+      payload.resetAt = Math.max(0, Number(payload.resetAt) || 0, Number(merged.resetAt) || 0);
+      payload.pushedAt = Date.now();
+      payload.analysisRequest = { date: dateKey, requestedAt: Date.now(), status: 'pending' };
+
+      return Sync.push(payload).then(function (res) {
+        analysisUi.busy = false;
+        if (!res || !res.ok) {
+          analysisUi.error = '서버에 저장하지 못했습니다' + ((res && res.error) ? ' (' + res.error + ')' : '');
+          renderAnalysisRequest(dateKey);
+          showToast('요청을 보내지 못했어요 — 잠시 뒤 다시 눌러 주세요');
+          return null;
+        }
+        setSyncBadge('ok');
+        state.syncReady = true;
+        applyMergedState(merged);
+        state.analysisRequest = payload.analysisRequest;
+        analysisUi.sentDate = dateKey;
+        analysisUi.sentAt = payload.analysisRequest.requestedAt;
+        applyAll();
+        showToast('🤖 분석을 요청했어요 · 최대 5분 내 반영');
+        return payload.analysisRequest;
+      });
+    }).catch(function (err) {
+      analysisUi.busy = false;
+      analysisUi.error = '서버에 연결하지 못했습니다' + ((err && err.message) ? ' (' + err.message + ')' : '');
+      renderAnalysisRequest(dateKey);
+      showToast('요청을 보내지 못했어요 — 잠시 뒤 다시 눌러 주세요');
+      return null;
+    });
   }
 
   /* ---------------- 렌더: 데이터 관리 ---------------- */
@@ -6441,7 +7216,7 @@ window.STUDY_LOG_FALLBACK = {
 
   /* ---------------- 동기화 ---------------- */
 
-  function sig(entries, goals, resetAt, exam) {
+  function sig(entries, goals, resetAt, exam, analysisRequest) {
     var parts = [];
     var ek = Object.keys(entries || {}).sort();
     for (var i = 0; i < ek.length; i++) {
@@ -6455,6 +7230,8 @@ window.STUDY_LOG_FALLBACK = {
     }
     var ex = Core.normalizeExam(exam);
     parts.push('exam:' + (ex ? ex.date + '|' + ex.label : ''));
+    var ar = Core.normalizeAnalysisRequest(analysisRequest);
+    parts.push('ar:' + (ar ? ar.date + '@' + ar.requestedAt + ':' + ar.status : ''));
     return parts.join('|') + '#' + (Number(resetAt) || 0);
   }
 
@@ -6464,7 +7241,9 @@ window.STUDY_LOG_FALLBACK = {
       monthlyGoals: state.goals,
       resetAt: state.resetAt,
       briefingsByDate: state.remoteBriefings,
-      exam: currentExam()
+      exam: currentExam(),
+      analysisRequest: state.analysisRequest,
+      appliedSessions: state.appliedSessions
     };
   }
 
@@ -6494,6 +7273,16 @@ window.STUDY_LOG_FALLBACK = {
     if (JSON.stringify(nextExam) !== JSON.stringify(Core.normalizeExam(state.exam))) {
       state.exam = nextExam;
       writeExam();
+      changed = true;
+    }
+    var nextRequest = Core.normalizeAnalysisRequest(merged.analysisRequest);
+    if (JSON.stringify(nextRequest) !== JSON.stringify(Core.normalizeAnalysisRequest(state.analysisRequest))) {
+      state.analysisRequest = nextRequest;
+      changed = true;
+    }
+    var nextSessions = Core.normalizeAppliedSessions(merged.appliedSessions);
+    if (JSON.stringify(nextSessions) !== JSON.stringify(Core.normalizeAppliedSessions(state.appliedSessions))) {
+      state.appliedSessions = nextSessions;
       changed = true;
     }
     return changed;
@@ -6533,8 +7322,8 @@ window.STUDY_LOG_FALLBACK = {
       applyAll();
 
       var remoteNorm = Core.normalizeSyncPayload(remote && remote.payload);
-      var remoteSig = remote ? sig(remoteNorm.entries, remoteNorm.monthlyGoals, remoteNorm.resetAt, remoteNorm.exam) : null;
-      var want = sig(state.entries, state.goals, state.resetAt, currentExam());
+      var remoteSig = remote ? sig(remoteNorm.entries, remoteNorm.monthlyGoals, remoteNorm.resetAt, remoteNorm.exam, remoteNorm.analysisRequest) : null;
+      var want = sig(state.entries, state.goals, state.resetAt, currentExam(), state.analysisRequest);
       if (!remote || remoteSig !== want) { return pushNow(); }
       setSyncBadge('ok');
       return null;
@@ -6662,6 +7451,9 @@ window.STUDY_LOG_FALLBACK = {
 
     var jump = $('briefingJump');
     if (jump) { jump.addEventListener('click', jumpToLatest); }
+
+    var analysisBtn = $('requestAnalysis');
+    if (analysisBtn) { analysisBtn.addEventListener('click', function () { requestAnalysis(); }); }
 
     $('saveGoal').addEventListener('click', function () {
       var hours = Number($('goalHours').value);
@@ -6830,6 +7622,7 @@ window.STUDY_LOG_FALLBACK = {
     exam: function () { return Core.examInfo(currentExam(), state.today); },
     addMinutesToToday: addToToday,
     addStopwatchToToday: swAdd,
+    requestAnalysis: requestAnalysis,
     startStopwatch: swStart,
     pauseStopwatch: swPause,
     resetStopwatch: function () { swReset(true); },

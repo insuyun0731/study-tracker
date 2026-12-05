@@ -528,6 +528,47 @@ check("공식 JSON 시험일이 더 새로우면 그 수정은 버린다", exam_
 exam_same = js_json("StudyCore.mergeSyncState(LOGX, { entries: {}, exam: { date: '2027-04-11', label: '공식', at: %d } }, null)" % NEW_AT)
 check("공식 시험일과 같은 값은 다시 저장하지 않는다", exam_same["exam"] is None, exam_same["exam"])
 
+# ---------------------------------------------------------------- 10-E. AI 분석 요청 신호
+section("10-E. 🤖 AI 분석 요청 신호 · appliedSessions 보존")
+AR_AT = 1796400000000      # 2026-12-05 무렵(테스트 고정값)
+AR_OLD = AR_AT - 600000
+
+ar_norm = js_json("StudyCore.normalizeSyncPayload({ analysisRequest: { date: '2026-12-04', requestedAt: %d, status: ' Pending ' } })" % AR_AT)
+check("서버 payload 의 analysisRequest 를 읽는다",
+      (ar_norm.get("analysisRequest") or {}).get("date") == "2026-12-04" and
+      (ar_norm.get("analysisRequest") or {}).get("status") == "pending", ar_norm.get("analysisRequest"))
+check("요청 시각 보존", (ar_norm.get("analysisRequest") or {}).get("requestedAt") == AR_AT, ar_norm.get("analysisRequest"))
+check("날짜가 잘못된 요청은 버린다", js("StudyCore.normalizeSyncPayload({ analysisRequest: { date: 'nope', requestedAt: 1, status: 'pending' } }).analysisRequest") is None)
+check("상태가 없는 요청은 버린다", js("StudyCore.normalizeSyncPayload({ analysisRequest: { date: '2026-12-04' } }).analysisRequest") is None)
+check("모르는 키(handledAt)도 함께 보존",
+      js_json("StudyCore.normalizeAnalysisRequest({ date: '2026-12-04', requestedAt: 1, status: 'done', handledAt: 5 })").get("handledAt") == 5)
+check("대기 판정 helper",
+      js("StudyCore.analysisRequestPending({ date: '2026-12-04', requestedAt: 1, status: 'pending' })") is True and
+      js("StudyCore.analysisRequestPending({ date: '2026-12-04', requestedAt: 1, status: 'done' })") is False)
+
+keep = js_json("StudyCore.mergeSyncState(LOG, { entries: {}, analysisRequest: { date: '2026-12-04', requestedAt: %d, status: 'pending' } }, null)" % AR_AT)
+check("서버 행이 없으면 이 기기의 요청을 유지", (keep.get("analysisRequest") or {}).get("status") == "pending", keep.get("analysisRequest"))
+
+cleared = js_json("StudyCore.mergeSyncState(LOG, { entries: {}, analysisRequest: { date: '2026-12-04', requestedAt: %d, status: 'pending' } }, { entries: {}, monthlyGoals: {} })" % AR_AT)
+check("서버가 요청을 지웠으면 로컬 대기도 지운다", cleared.get("analysisRequest") is None, cleared.get("analysisRequest"))
+
+done = js_json("StudyCore.mergeSyncState(LOG, { entries: {}, analysisRequest: { date: '2026-12-04', requestedAt: %d, status: 'pending' } }, { entries: {}, analysisRequest: { date: '2026-12-04', requestedAt: %d, status: 'done' } })" % (AR_AT, AR_AT))
+check("같은 요청이 처리되면 done 이 이긴다(대기 되살리지 않음)", (done.get("analysisRequest") or {}).get("status") == "done", done.get("analysisRequest"))
+
+newer = js_json("StudyCore.mergeSyncState(LOG, { entries: {}, analysisRequest: { date: '2026-12-03', requestedAt: %d, status: 'pending' } }, { entries: {}, analysisRequest: { date: '2026-12-04', requestedAt: %d, status: 'pending' } })" % (AR_OLD, AR_AT))
+check("더 나중 요청이 이긴다", (newer.get("analysisRequest") or {}).get("date") == "2026-12-04", newer.get("analysisRequest"))
+
+payload_ar = js_json("StudyCore.buildSyncPayload(LOG, { entries: {}, monthlyGoals: {}, briefingsByDate: {}, resetAt: 0, analysisRequest: { date: '2026-12-04', requestedAt: %d, status: 'pending' }, appliedSessions: { 'abc-1': { day: '2026-12-04', minutes: 16, at: %d } } })" % (AR_AT, AR_AT))
+check("buildSyncPayload 가 analysisRequest 를 싣는다", (payload_ar.get("analysisRequest") or {}).get("status") == "pending", payload_ar.get("analysisRequest"))
+check("buildSyncPayload 가 appliedSessions 를 보존한다", (payload_ar.get("appliedSessions") or {}).get("abc-1", {}).get("minutes") == 16, payload_ar.get("appliedSessions"))
+
+sess = js_json("StudyCore.mergeSyncState(LOG, { entries: {}, appliedSessions: { 's1': { day: '2026-12-03', minutes: 17, at: 5 } } }, { entries: {}, appliedSessions: { 's2': { day: '2026-12-04', minutes: 6, at: 9 } } })")
+check("appliedSessions 는 서버·로컬을 합쳐 보존",
+      sess["appliedSessions"].get("s1", {}).get("minutes") == 17 and sess["appliedSessions"].get("s2", {}).get("minutes") == 6,
+      sess["appliedSessions"])
+check("형식이 깨진 appliedSessions 항목은 버린다",
+      js_json("StudyCore.normalizeAppliedSessions({ 'ok-1': { day: '2026-12-04', minutes: 3, at: 1 }, 'bad': { day: 'nope', minutes: 3 } })") == {"ok-1": {"day": "2026-12-04", "minutes": 3, "at": 1}})
+
 # ---------------------------------------------------------------- 11. 기록 없는 달
 section("11. 기록 없는 달(2026-12) 보기")
 s12 = js_json("StudyCore.computeStats(LOG, '2026-12', '2026-11-28')")
@@ -902,6 +943,95 @@ ctx.eval("StudyTracker.setTab('stopwatch');")
 check("스톱워치 탭으로 되돌아오기", ctx.eval("document.getElementById('panelStopwatch').hidden") is False and
       ctx.eval("document.getElementById('panelExam').hidden") is True)
 
+# ---------------------------------------------------------------- 13-D. AI 분석 요청 버튼
+section("13-D. 🤖 AI 분석 요청 버튼 (머꽁 5분 감시 신호)")
+SERVER_AR = {
+    "baseUpdatedAt": "2026-11-28", "pushedAt": 1796344494351, "resetAt": 1795872000000,
+    "entries": {"2026-12-04": {"minutes": 33, "at": 1796344493639}},
+    "monthlyGoals": {},
+    "exam": {"date": "2027-05-22", "label": "제142회 소방기술사 필기", "at": 1796297295301},
+    "appliedSessions": {"41fdee79-6a0f-41ed-9505-e037395a5da7": {"day": "2026-12-03", "minutes": 17, "at": 1796304871906}},
+    "briefingsByDate": {"2026-12-04": {"title": "[공부갤] 12월 4일 근황.txt", "asOf": "2026-12-04", "paragraphs": ["12월 4일 33분."]}},
+}
+
+
+def server_row(payload, stamp="2026-12-05T08:00:00+00:00"):
+    return [{"sync_key": "yooninsu1_study_tracker_v1", "updated_at": stamp, "payload": payload}]
+
+
+html_src = HTML_PATH.read_text(encoding="utf-8")
+check("브리핑 카드에 '🤖 AI 분석 요청' 버튼", 'id="requestAnalysis"' in html_src and "🤖 AI 분석 요청" in html_src)
+check("버튼 아래 안내 문구 자리", 'id="analysisNote"' in html_src)
+
+ctx.eval("__timers = []; __syncPushed = []; __syncRows = %s;" % json.dumps(server_row(SERVER_AR), ensure_ascii=False))
+ctx.eval(APP_PATH.read_text(encoding="utf-8"))
+ctx.eval("var StudyTracker = window.StudyTracker;")
+drain(2)
+
+check("버튼 초기 라벨 '🤖 AI 분석 요청'",
+      ctx.eval("document.getElementById('requestAnalysis').textContent") == "🤖 AI 분석 요청",
+      ctx.eval("document.getElementById('requestAnalysis').textContent"))
+check("버튼 초기에는 누를 수 있다", ctx.eval("document.getElementById('requestAnalysis').disabled") is False)
+selected = ctx.eval("StudyTracker.state.selectedDate")
+
+ctx.eval("__syncPushed = []; StudyTracker.requestAnalysis();")
+drain(3)
+reqs = [p for p in json.loads(ctx.eval("JSON.stringify(__syncPushed)"))
+        if isinstance(p, list) and p and (p[0].get("payload") or {}).get("analysisRequest")]
+check("분석 요청 1건을 서버에 저장", len(reqs) == 1, len(reqs))
+if reqs:
+    body = reqs[0][0]["payload"]
+    ar = body.get("analysisRequest") or {}
+    check("요청 날짜 = 선택한 날짜", ar.get("date") == selected, (ar.get("date"), selected))
+    check("상태 pending · 요청 시각 기록", ar.get("status") == "pending" and ar.get("requestedAt", 0) > 0, ar)
+    check("기존 entries 보존", (body.get("entries") or {}).get("2026-12-04", {}).get("minutes") == 33,
+          body.get("entries"))
+    check("기존 exam 보존", (body.get("exam") or {}).get("date") == "2027-05-22", body.get("exam"))
+    check("기존 briefingsByDate 보존", "2026-12-04" in (body.get("briefingsByDate") or {}), body.get("briefingsByDate"))
+    check("appliedSessions 보존",
+          (body.get("appliedSessions") or {}).get("41fdee79-6a0f-41ed-9505-e037395a5da7", {}).get("minutes") == 17,
+          body.get("appliedSessions"))
+    check("resetAt·baseUpdatedAt 보존", body.get("resetAt") == 1795872000000 and body.get("baseUpdatedAt") == "2026-11-28",
+          (body.get("resetAt"), body.get("baseUpdatedAt")))
+else:
+    body = {}
+
+check("저장 직후 버튼 '✅ 분석 요청됨 (최대 5분 내 반영)'",
+      ctx.eval("document.getElementById('requestAnalysis').textContent") == "✅ 분석 요청됨 (최대 5분 내 반영)",
+      ctx.eval("document.getElementById('requestAnalysis').textContent"))
+check("저장 직후 버튼 비활성(중복 요청 방지)", ctx.eval("document.getElementById('requestAnalysis').disabled") is True)
+check("하단 안내에 '5분' 안내", "5분" in ctx.eval("document.getElementById('analysisNote').textContent"),
+      ctx.eval("document.getElementById('analysisNote').textContent"))
+
+# 새로고침: 서버에 pending 이 남아 있으면 대기 상태가 그대로 보인다
+ctx.eval("__timers = []; __syncPushed = []; __syncRows = %s;"
+         % json.dumps(server_row(body), ensure_ascii=False))
+ctx.eval(APP_PATH.read_text(encoding="utf-8"))
+ctx.eval("var StudyTracker = window.StudyTracker;")
+drain(2)
+check("새로고침 후에도 대기 신호를 받아 둔다", ctx.eval("StudyCore.analysisRequestPending(StudyTracker.state.analysisRequest)") is True,
+      ctx.eval("JSON.stringify(StudyTracker.state.analysisRequest)"))
+req_date = (body.get("analysisRequest") or {}).get("date") or "2026-11-28"
+ctx.eval("StudyTracker.state.monthKey = '2026-11'; StudyTracker.state.selectedDate = '%s'; StudyTracker.refresh();" % req_date)
+check("새로고침 후에도 대기 상태 표시",
+      ctx.eval("document.getElementById('requestAnalysis').textContent").startswith("⏳ 분석 대기 중"),
+      ctx.eval("document.getElementById('requestAnalysis').textContent"))
+check("새로고침 후에도 버튼 비활성", ctx.eval("document.getElementById('requestAnalysis').disabled") is True)
+check("대기 중에는 같은 요청을 다시 올리지 않는다",
+      not [p for p in json.loads(ctx.eval("JSON.stringify(__syncPushed)"))
+           if isinstance(p, list) and p and (p[0].get("payload") or {}).get("analysisRequest")],
+      ctx.eval("JSON.stringify(__syncPushed)")[:120])
+
+ctx.eval("StudyTracker.state.monthKey = '2026-12'; StudyTracker.state.selectedDate = '2026-12-03'; StudyTracker.refresh();")
+check("다른 날짜를 고르면 버튼은 다시 활성",
+      ctx.eval("document.getElementById('requestAnalysis').textContent") == "🤖 AI 분석 요청" and
+      ctx.eval("document.getElementById('requestAnalysis').disabled") is False,
+      ctx.eval("document.getElementById('requestAnalysis').textContent"))
+ctx.eval("StudyTracker.state.monthKey = '2026-11'; StudyTracker.state.selectedDate = '%s'; StudyTracker.refresh();" % req_date)
+check("대기 중인 날짜로 돌아오면 다시 대기 표시",
+      ctx.eval("document.getElementById('requestAnalysis').textContent").startswith("⏳ 분석 대기 중"),
+      ctx.eval("document.getElementById('requestAnalysis').textContent"))
+
 # ---------------------------------------------------------------- 13. 페이지·보안 정적 검사
 section("14. index.html 배선 및 비밀정보 검사")
 html = HTML_PATH.read_text(encoding="utf-8")
@@ -958,7 +1088,10 @@ if standalone_path.exists():
     standalone = standalone_path.read_text(encoding="utf-8")
     check("dist 가 최신 빌드와 일치 (수정 후 재빌드 필요 없음)", standalone == build_standalone.build())
     check("dist 에 CSS·JS·데이터 인라인", "<style>" in standalone and "window.STUDY_LOG_FALLBACK" in standalone)
-    check("dist 에 로컬 참조 없음", not re.search(r'(?:src|href)="(?!#|https://)', standalone))
+    # 인라인된 JS 문자열 안의 `src="' + u + '"` 같은 조각은 실제 참조가 아니다(build_standalone 과 같은 기준)
+    local_refs = [m for m in re.findall(r'(?:src|href)="(?!#|https://)([^"]*)"', standalone)
+                  if not re.search(r"['+$`\\]", m)]
+    check("dist 에 로컬 참조 없음", not local_refs, local_refs[:3])
     check("dist 에 11월 기록 포함", '"2026-11-02"' in standalone and '"2026-11-27"' in standalone)
     check("dist 에 비밀키 없음", not secret_pat.search(standalone))
 

@@ -829,10 +829,104 @@
 
   function has(obj, key) { return !!obj && Object.prototype.hasOwnProperty.call(obj, key); }
 
+  /** 객체의 단순 값(문자열·숫자·불리언)만 얕게 복사한다 — 모르는 필드를 버리지 않기 위해. */
+  function copyScalars(src) {
+    var out = {};
+    for (var k in src) {
+      if (!has(src, k)) { continue; }
+      var v = src[k];
+      if (v == null || typeof v === 'object' || typeof v === 'function') { continue; }
+      out[k] = v;
+    }
+    return out;
+  }
+
+  /**
+   * 🤖 AI 분석 요청 신호 — { date: 'YYYY-MM-DD', requestedAt: ms, status: 'pending'|'done' }
+   * 머꽁의 5분 감시가 이 값을 보고 그 날짜 브리핑을 다시 씁니다.
+   * 서버에 다른 키(handledAt 등)가 붙어 있어도 버리지 않고 그대로 들고 다닌다.
+   */
+  function normalizeAnalysisRequest(v) {
+    if (!v || typeof v !== 'object' || Object.prototype.toString.call(v) === '[object Array]') { return null; }
+    var date = parseKey(v.date) ? v.date : null;
+    if (!date) { return null; }
+    var status = (typeof v.status === 'string' && v.status.trim()) ? v.status.trim().toLowerCase() : '';
+    if (!status) { return null; }
+    var out = copyScalars(v);
+    var at = Math.round(Number(v.requestedAt));
+    out.date = date;
+    out.requestedAt = isFinite(at) && at > 0 ? at : 0;
+    out.status = status.slice(0, 16);
+    return out;
+  }
+
+  /** 요청이 아직 처리되지 않았는가 */
+  function analysisRequestPending(v) {
+    var ar = normalizeAnalysisRequest(v);
+    return !!ar && ar.status === 'pending';
+  }
+
+  /**
+   * 다른 기기·다른 도구가 적어 둔 appliedSessions 를 정리한다.
+   * { '<session-id>': { day: 'YYYY-MM-DD', minutes: 17, at: ms } }
+   * 공부시간 트래커 화면은 이 값을 쓰지 않지만, 저장할 때 지우지 않고 그대로 보존한다.
+   */
+  function normalizeAppliedSessions(src) {
+    var out = {};
+    if (!src || typeof src !== 'object' || Object.prototype.toString.call(src) === '[object Array]') { return out; }
+    for (var k in src) {
+      if (!has(src, k)) { continue; }
+      if (!/^[A-Za-z0-9_-]{1,64}$/.test(String(k))) { continue; }
+      var v = src[k];
+      if (!v || typeof v !== 'object') { continue; }
+      var day = parseKey(v.day) ? v.day : null;
+      var minutes = Math.round(Number(v.minutes));
+      if (!day || !isFinite(minutes) || minutes < 0) { continue; }
+      var item = copyScalars(v);
+      var at = Math.round(Number(v.at));
+      item.day = day;
+      item.minutes = minutes;
+      item.at = isFinite(at) && at > 0 ? at : 0;
+      out[k] = item;
+    }
+    return out;
+  }
+
+  /** 세션 기록은 id 별로 합치고, 같은 id 는 더 나중(at) 것이 이긴다. */
+  function mergeAppliedSessions(a, b) {
+    var out = {};
+    var maps = [a || {}, b || {}];
+    for (var i = 0; i < maps.length; i++) {
+      for (var k in maps[i]) {
+        if (!has(maps[i], k)) { continue; }
+        var cur = out[k], next = maps[i][k];
+        if (!cur || (Number(next.at) || 0) >= (Number(cur.at) || 0)) { out[k] = next; }
+      }
+    }
+    return out;
+  }
+
+  /**
+   * 분석 요청 신호 두 개를 합친다.
+   * - 요청 시각이 다르면 더 나중 요청이 이긴다.
+   * - 같은 요청이면 pending 보다 처리된 상태(done 등)를 남긴다 — 감시가 끝낸 일을 되살리지 않는다.
+   */
+  function mergeAnalysisRequest(local, remote, serverHasRow) {
+    var L = normalizeAnalysisRequest(local);
+    var R = normalizeAnalysisRequest(remote);
+    if (L && R) {
+      if (L.requestedAt !== R.requestedAt) { return R.requestedAt > L.requestedAt ? R : L; }
+      return (L.status === 'pending' && R.status !== 'pending') ? R : L;
+    }
+    if (R) { return R; }
+    if (L && !serverHasRow) { return L; }
+    return null;   // 서버 행은 있는데 신호가 없다 = 처리 완료 후 지워진 것 → 로컬 대기도 지운다
+  }
+
   /** 서버 payload 를 안전한 형태로 정리한다. */
   function normalizeSyncPayload(payload) {
     var src = (payload && typeof payload === 'object') ? payload : {};
-    var out = { entries: {}, monthlyGoals: {}, briefingsByDate: {}, exam: normalizeExam(src.exam), baseUpdatedAt: src.baseUpdatedAt || null, resetAt: Math.max(0, Number(src.resetAt) || 0) };
+    var out = { entries: {}, monthlyGoals: {}, briefingsByDate: {}, exam: normalizeExam(src.exam), analysisRequest: normalizeAnalysisRequest(src.analysisRequest), appliedSessions: normalizeAppliedSessions(src.appliedSessions), baseUpdatedAt: src.baseUpdatedAt || null, resetAt: Math.max(0, Number(src.resetAt) || 0) };
     var e = (src.entries && typeof src.entries === 'object') ? src.entries : {};
     for (var k in e) {
       if (!has(e, k) || !parseKey(k)) { continue; }
@@ -863,8 +957,9 @@
   function mergeSyncState(base, local, remotePayload) {
     var L = normalizeSyncPayload(local);
     var R = normalizeSyncPayload(remotePayload);
+    var serverHasRow = !!(remotePayload && typeof remotePayload === 'object' && Object.keys(remotePayload).length);
     var baseMs = baseUpdateMs(base);
-    var out = { entries: {}, monthlyGoals: {}, briefingsByDate: {}, exam: null, baseUpdatedAt: (base && base.updatedAt) || null, resetAt: Math.max(L.resetAt, R.resetAt), dropped: [] };
+    var out = { entries: {}, monthlyGoals: {}, briefingsByDate: {}, exam: null, analysisRequest: null, appliedSessions: {}, baseUpdatedAt: (base && base.updatedAt) || null, resetAt: Math.max(L.resetAt, R.resetAt), dropped: [] };
     var k;
 
     var dateKeys = {}, hasDate = {};
@@ -917,6 +1012,10 @@
         out.exam = { date: ew.date, label: ew.label, at: ew.at };
       }
     }
+
+    // 🤖 분석 요청 신호 · 다른 도구의 적용 기록은 병합에서 버리지 않는다
+    out.analysisRequest = mergeAnalysisRequest(L.analysisRequest, R.analysisRequest, serverHasRow);
+    out.appliedSessions = mergeAppliedSessions(R.appliedSessions, L.appliedSessions);
     return out;
   }
 
@@ -930,7 +1029,9 @@
       entries: m.entries || {},
       monthlyGoals: m.monthlyGoals || {},
       briefingsByDate: m.briefingsByDate || {},
-      exam: m.exam || null
+      exam: m.exam || null,
+      analysisRequest: normalizeAnalysisRequest(m.analysisRequest),
+      appliedSessions: normalizeAppliedSessions(m.appliedSessions)
     };
   }
 
@@ -1059,6 +1160,11 @@
     weekdayPattern: weekdayPattern,
     computeAchievements: computeAchievements,
     baseUpdateMs: baseUpdateMs,
+    normalizeAnalysisRequest: normalizeAnalysisRequest,
+    analysisRequestPending: analysisRequestPending,
+    normalizeAppliedSessions: normalizeAppliedSessions,
+    mergeAppliedSessions: mergeAppliedSessions,
+    mergeAnalysisRequest: mergeAnalysisRequest,
     normalizeSyncPayload: normalizeSyncPayload,
     mergeSyncState: mergeSyncState,
     buildSyncPayload: buildSyncPayload,

@@ -1042,6 +1042,99 @@ code {
   line-height: 1.55;
 }
 
+/* 🤖 AI 분석 요청 — 머꽁의 5분 감시가 이 신호를 보고 브리핑을 다시 쓴다 */
+.briefing__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+/* fx.css 의 `.btn { background: var(--card) !important }` 를 이 버튼에서만 덮는다 */
+.briefing__request {
+  flex: 0 0 auto;
+  max-width: 100%;
+  padding: 8px 14px !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  border-radius: 999px !important;
+  background: linear-gradient(170deg, #F2B77F 0%, #DE8B5B 100%) !important;
+  color: #3A231A !important;
+  border: 1px solid rgba(255, 240, 226, 0.5) !important;
+  box-shadow: 0 3px 0 rgba(120, 66, 38, 0.55), 0 10px 18px -12px rgba(0, 0, 0, 0.85) !important;
+}
+.briefing__request:hover { background: linear-gradient(170deg, #F8C795 0%, #E4935F 100%) !important; color: #3A231A !important; }
+.briefing__request[disabled] { cursor: default; box-shadow: none !important; }
+.briefing__request[disabled]:active { transform: none; }
+.briefing__request--busy {
+  background: rgba(255, 255, 255, 0.14) !important;
+  color: #F7ECD9 !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
+}
+.briefing__request--waiting,
+.briefing__request--sent {
+  background: rgba(122, 168, 108, 0.28) !important;
+  color: #EAF6E0 !important;
+  border-color: rgba(168, 204, 155, 0.55) !important;
+}
+.briefing__request--error {
+  background: rgba(214, 120, 96, 0.32) !important;
+  color: #FFE6DA !important;
+  border-color: rgba(226, 156, 132, 0.6) !important;
+}
+.briefing__request-note {
+  flex: 1 1 190px;
+  min-width: 0;
+  margin: 0;
+  font-size: 10.5px;
+  color: #C7AC90;
+  line-height: 1.55;
+}
+.briefing__request-note:empty { display: none; }
+
+/* ── 라이트(밝은) 모드 — 브리핑 카드는 불투명 다크 터미널 카드로 ──
+   fx.css 의 `.card { background: var(--card) !important }` 가 이 카드를 흰 카드로
+   덮어버려 크림색 제목·본문이 배경에 묻혔다(2026-12-05 신고).
+   라이트 모드에서만 카드와 글자·버튼 색을 직접 지정해 고대비로 되돌린다.
+   다크 모드 규칙(html[data-theme="dark"])은 그대로 둔다. */
+html:not([data-theme="dark"]) .card.briefing {
+  background:
+    radial-gradient(120% 100% at 100% 0%, #4A2F26 0%, rgba(74, 47, 38, 0) 58%),
+    linear-gradient(168deg, #33201A 0%, #1F1310 100%) !important;
+  border-color: #1A100D !important;
+  box-shadow: 0 2px 4px rgba(31, 19, 16, 0.18), 0 24px 48px -30px rgba(31, 19, 16, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
+  color: #FBF1E4 !important;
+}
+html:not([data-theme="dark"]) .briefing .card__head h2 { color: #FFF7EA !important; }
+html:not([data-theme="dark"]) .briefing .card__hint--briefing { color: #DCC3A9 !important; }
+html:not([data-theme="dark"]) .briefing .chip--dark {
+  background: rgba(255, 255, 255, 0.15) !important;
+  border-color: rgba(255, 255, 255, 0.32) !important;
+  color: #FBEEDC !important;
+}
+html:not([data-theme="dark"]) .briefing .btn--chip {
+  background: rgba(255, 255, 255, 0.13) !important;
+  border-color: rgba(255, 255, 255, 0.32) !important;
+  color: #F6E8D6 !important;
+  box-shadow: none !important;
+}
+html:not([data-theme="dark"]) .briefing__file {
+  background: rgba(0, 0, 0, 0.34) !important;
+  border-color: rgba(255, 255, 255, 0.17) !important;
+}
+html:not([data-theme="dark"]) .briefing__filename { color: #FFEBD2 !important; }
+html:not([data-theme="dark"]) .briefing__info { color: #E6D0B8 !important; }
+html:not([data-theme="dark"]) .briefing__body p { color: #F8EEDF !important; }
+html:not([data-theme="dark"]) .briefing__body p:first-child { color: #FFFBF3 !important; }
+html:not([data-theme="dark"]) .briefing__note {
+  color: #CFB79D !important;
+  border-top-color: rgba(255, 255, 255, 0.15) !important;
+}
+html:not([data-theme="dark"]) .briefing__actions { border-top-color: rgba(255, 255, 255, 0.17) !important; }
+html:not([data-theme="dark"]) .briefing__request-note { color: #DDC3A8 !important; }
+
 /* ---------------- 공부 도구 (탭 · 스톱워치 · D-Day) ---------------- */
 
 .tools { overflow: hidden; }

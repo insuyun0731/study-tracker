@@ -29,6 +29,8 @@
     goalOverrides: {},    // 파생
     remoteBriefings: {},  // 다른 기기가 올린 브리핑 (공식 JSON 우선)
     exam: null,           // { date: '2027-03-07', label: '소방기술사', at: ... }
+    analysisRequest: null, // 서버의 🤖 AI 분석 요청 신호 { date, requestedAt, status }
+    appliedSessions: {},  // 다른 도구가 적어 둔 적용 기록 — 건드리지 않고 그대로 되돌려 저장한다
     sw: { running: false, startedAt: 0, accumulatedMs: 0 },
     tab: 'stopwatch',
     resetAt: 0,
@@ -823,8 +825,50 @@
 
   /* ---------------- 렌더: 날짜별 브리핑 ---------------- */
 
+  var analysisUi = { busy: false, sentDate: null, sentAt: 0, error: '' };
+
+  function analysisTimeLabel(ms) {
+    if (!ms) { return ''; }
+    var d = new Date(ms);
+    var h = d.getHours(), m = d.getMinutes();
+    return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m;
+  }
+
+  /** 🤖 AI 분석 요청 버튼의 상태 — 대기 중인 요청은 새로고침해도 그대로 보인다. */
+  function renderAnalysisRequest(dateKey) {
+    var btn = $('requestAnalysis');
+    var note = $('analysisNote');
+    if (!btn) { return; }
+    var ar = Core.normalizeAnalysisRequest(state.analysisRequest);
+    var pending = !!(ar && ar.date === dateKey && ar.status === 'pending');
+    var label = '🤖 AI 분석 요청';
+    var kind = 'idle';
+    var text = '누르면 머꽁에게 이 날짜 분석을 요청합니다 · 최대 5분 내 반영';
+    if (analysisUi.busy) {
+      label = '⏳ 요청 중…';
+      kind = 'busy';
+      text = '분석 요청을 서버에 보내는 중입니다…';
+    } else if (analysisUi.error) {
+      kind = 'error';
+      text = '⚠️ ' + analysisUi.error;
+    } else if (pending) {
+      var sameSession = analysisUi.sentDate === dateKey && analysisUi.sentAt === ar.requestedAt;
+      label = sameSession ? '✅ 분석 요청됨 (최대 5분 내 반영)' : '⏳ 분석 대기 중 (최대 5분 내 반영)';
+      kind = sameSession ? 'sent' : 'waiting';
+      text = (sameSession ? '✅ 요청을 보냈습니다' : '⏳ 요청 접수됨') +
+        (ar.requestedAt ? ' · ' + analysisTimeLabel(ar.requestedAt) : '') +
+        ' · 머꽁이 5분마다 확인해 이 날짜 브리핑을 새로 씁니다. 5분쯤 뒤 화면을 새로고침해 보세요.';
+    }
+    btn.textContent = label;
+    btn.disabled = analysisUi.busy || pending;
+    btn.className = 'btn briefing__request briefing__request--' + kind;
+    btn.setAttribute('aria-busy', analysisUi.busy ? 'true' : 'false');
+    if (note) { note.textContent = text; note.hidden = !text; }
+  }
+
   function renderBriefing() {
     var dateKey = state.selectedDate || state.today;
+    renderAnalysisRequest(dateKey);
     var b = Core.briefingFor(state.data, dateKey, state.today);
     var body = $('briefingBody');
     if (!b) {
@@ -860,6 +904,85 @@
       jump.setAttribute('data-target', latest || '');
       jump.hidden = !latest || latest === s.date;
     }
+  }
+
+  /* ---------------- 🤖 AI 분석 요청 (머꽁 5분 감시) ---------------- */
+
+  /**
+   * 현재 날짜로 분석 요청 신호를 서버 payload 에 적는다.
+   * 서버의 최신 payload 를 먼저 읽어 와서 entries·monthlyGoals·briefingsByDate·exam·
+   * resetAt·appliedSessions 는 그대로 두고 analysisRequest 만 새로 쓴다.
+   */
+  function requestAnalysis() {
+    var dateKey = state.selectedDate || state.today;
+    if (!Core.parseKey(dateKey)) {
+      showToast('날짜를 먼저 선택해 주세요.');
+      return Promise.resolve(null);
+    }
+    if (analysisUi.busy) { return Promise.resolve(null); }
+    var ar = Core.normalizeAnalysisRequest(state.analysisRequest);
+    if (ar && ar.date === dateKey && ar.status === 'pending') {
+      showToast('이미 분석을 요청했습니다 · 최대 5분 내 반영');
+      return Promise.resolve(null);
+    }
+    if (!Sync || !Sync.available()) {
+      analysisUi.error = '이 브라우저에서는 서버에 요청을 보낼 수 없습니다 (오프라인).';
+      renderAnalysisRequest(dateKey);
+      showToast('오프라인이라 요청을 보내지 못했어요');
+      return Promise.resolve(null);
+    }
+
+    analysisUi.busy = true;
+    analysisUi.error = '';
+    renderAnalysisRequest(dateKey);
+
+    return Sync.pull().then(function (remote) {
+      var base = (remote && remote.payload && typeof remote.payload === 'object') ? remote.payload : null;
+      var payload, k;
+      if (base) {
+        // 서버 payload 를 그대로 복사 — 우리가 모르는 필드도 잃지 않는다
+        payload = {};
+        for (k in base) { if (has(base, k)) { payload[k] = base[k]; } }
+      } else {
+        payload = Core.buildSyncPayload(state.base, localSnapshot());
+      }
+      // 이 기기에만 있는 최신 수정(방금 적은 기록·목표·시험일)은 함께 싣는다
+      var merged = Core.mergeSyncState(state.base, localSnapshot(), base);
+      payload.entries = merged.entries || {};
+      payload.monthlyGoals = merged.monthlyGoals || {};
+      payload.exam = merged.exam || Core.normalizeExam(payload.exam);
+      payload.appliedSessions = merged.appliedSessions || {};
+      if (!payload.briefingsByDate || typeof payload.briefingsByDate !== 'object') { payload.briefingsByDate = {}; }
+      payload.baseUpdatedAt = payload.baseUpdatedAt || (state.base && state.base.updatedAt) || null;
+      payload.resetAt = Math.max(0, Number(payload.resetAt) || 0, Number(merged.resetAt) || 0);
+      payload.pushedAt = Date.now();
+      payload.analysisRequest = { date: dateKey, requestedAt: Date.now(), status: 'pending' };
+
+      return Sync.push(payload).then(function (res) {
+        analysisUi.busy = false;
+        if (!res || !res.ok) {
+          analysisUi.error = '서버에 저장하지 못했습니다' + ((res && res.error) ? ' (' + res.error + ')' : '');
+          renderAnalysisRequest(dateKey);
+          showToast('요청을 보내지 못했어요 — 잠시 뒤 다시 눌러 주세요');
+          return null;
+        }
+        setSyncBadge('ok');
+        state.syncReady = true;
+        applyMergedState(merged);
+        state.analysisRequest = payload.analysisRequest;
+        analysisUi.sentDate = dateKey;
+        analysisUi.sentAt = payload.analysisRequest.requestedAt;
+        applyAll();
+        showToast('🤖 분석을 요청했어요 · 최대 5분 내 반영');
+        return payload.analysisRequest;
+      });
+    }).catch(function (err) {
+      analysisUi.busy = false;
+      analysisUi.error = '서버에 연결하지 못했습니다' + ((err && err.message) ? ' (' + err.message + ')' : '');
+      renderAnalysisRequest(dateKey);
+      showToast('요청을 보내지 못했어요 — 잠시 뒤 다시 눌러 주세요');
+      return null;
+    });
   }
 
   /* ---------------- 렌더: 데이터 관리 ---------------- */
@@ -929,7 +1052,7 @@
 
   /* ---------------- 동기화 ---------------- */
 
-  function sig(entries, goals, resetAt, exam) {
+  function sig(entries, goals, resetAt, exam, analysisRequest) {
     var parts = [];
     var ek = Object.keys(entries || {}).sort();
     for (var i = 0; i < ek.length; i++) {
@@ -943,6 +1066,8 @@
     }
     var ex = Core.normalizeExam(exam);
     parts.push('exam:' + (ex ? ex.date + '|' + ex.label : ''));
+    var ar = Core.normalizeAnalysisRequest(analysisRequest);
+    parts.push('ar:' + (ar ? ar.date + '@' + ar.requestedAt + ':' + ar.status : ''));
     return parts.join('|') + '#' + (Number(resetAt) || 0);
   }
 
@@ -952,7 +1077,9 @@
       monthlyGoals: state.goals,
       resetAt: state.resetAt,
       briefingsByDate: state.remoteBriefings,
-      exam: currentExam()
+      exam: currentExam(),
+      analysisRequest: state.analysisRequest,
+      appliedSessions: state.appliedSessions
     };
   }
 
@@ -982,6 +1109,16 @@
     if (JSON.stringify(nextExam) !== JSON.stringify(Core.normalizeExam(state.exam))) {
       state.exam = nextExam;
       writeExam();
+      changed = true;
+    }
+    var nextRequest = Core.normalizeAnalysisRequest(merged.analysisRequest);
+    if (JSON.stringify(nextRequest) !== JSON.stringify(Core.normalizeAnalysisRequest(state.analysisRequest))) {
+      state.analysisRequest = nextRequest;
+      changed = true;
+    }
+    var nextSessions = Core.normalizeAppliedSessions(merged.appliedSessions);
+    if (JSON.stringify(nextSessions) !== JSON.stringify(Core.normalizeAppliedSessions(state.appliedSessions))) {
+      state.appliedSessions = nextSessions;
       changed = true;
     }
     return changed;
@@ -1021,8 +1158,8 @@
       applyAll();
 
       var remoteNorm = Core.normalizeSyncPayload(remote && remote.payload);
-      var remoteSig = remote ? sig(remoteNorm.entries, remoteNorm.monthlyGoals, remoteNorm.resetAt, remoteNorm.exam) : null;
-      var want = sig(state.entries, state.goals, state.resetAt, currentExam());
+      var remoteSig = remote ? sig(remoteNorm.entries, remoteNorm.monthlyGoals, remoteNorm.resetAt, remoteNorm.exam, remoteNorm.analysisRequest) : null;
+      var want = sig(state.entries, state.goals, state.resetAt, currentExam(), state.analysisRequest);
       if (!remote || remoteSig !== want) { return pushNow(); }
       setSyncBadge('ok');
       return null;
@@ -1150,6 +1287,9 @@
 
     var jump = $('briefingJump');
     if (jump) { jump.addEventListener('click', jumpToLatest); }
+
+    var analysisBtn = $('requestAnalysis');
+    if (analysisBtn) { analysisBtn.addEventListener('click', function () { requestAnalysis(); }); }
 
     $('saveGoal').addEventListener('click', function () {
       var hours = Number($('goalHours').value);
@@ -1318,6 +1458,7 @@
     exam: function () { return Core.examInfo(currentExam(), state.today); },
     addMinutesToToday: addToToday,
     addStopwatchToToday: swAdd,
+    requestAnalysis: requestAnalysis,
     startStopwatch: swStart,
     pauseStopwatch: swPause,
     resetStopwatch: function () { swReset(true); },

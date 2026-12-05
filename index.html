@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;family=Noto+Serif+KR:wght@600;700&amp;display=swap" />
-  <link rel="stylesheet" href="assets/styles.css?v=27" />
+  <link rel="stylesheet" href="assets/styles.css?v=28" />
   <link rel="stylesheet" href="assets/fx.css?v=27" />
   <script>try{var t=localStorage.getItem("fx_theme");if(t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
 </head>
@@ -202,6 +202,10 @@
         <div class="briefing__body" id="briefingBody"></div>
         <p class="briefing__note" id="briefingNote">※ 브리핑 문장은 날짜별로 저장되고, 위 숫자는 프로그램이 같은 데이터에서 계산합니다.</p>
       </div>
+      <div class="briefing__actions">
+        <button type="button" class="btn briefing__request" id="requestAnalysis">🤖 AI 분석 요청</button>
+        <p class="briefing__request-note" id="analysisNote">누르면 머꽁에게 이 날짜 분석을 요청합니다 · 최대 5분 내 반영</p>
+      </div>
     </section>
 
 
@@ -339,11 +343,11 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="data/study-log.embed.js?v=27"></script>
-  <script src="js/study-core.js?v=27"></script>
+  <script src="data/study-log.embed.js?v=28"></script>
+  <script src="js/study-core.js?v=28"></script>
   <script src="js/study-charts.js?v=27"></script>
   <script src="js/study-sync.js?v=27"></script>
-  <script src="js/study-app.js?v=27"></script>
+  <script src="js/study-app.js?v=28"></script>
   <script src="js/fx.js?v=27"></script>
 </body>
 </html>
