@@ -720,6 +720,52 @@ code {
 .field-row { display: flex; gap: 8px; }
 .day-detail__actions { display: flex; gap: 6px; }
 
+/* ── ⏱️ 내 타이머 vs 🌐 사이트 자동 누적 (2026-12-07 2차 패치) ─────────
+   달력 칸은 '수동+자동' 합계를 보여 주고, 이 패널에서 둘을 나눠 고친다. */
+.dd-sum-chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  margin-left: 6px; padding: 2px 9px; border-radius: 999px;
+  font-size: 11px; font-weight: 700; letter-spacing: -0.01em; vertical-align: 2px;
+  color: var(--coral-deep, #C15C43); background: #FFF1EA; border: 1px solid #F6C6B4;
+}
+.dd-sum-chip.is-off { color: var(--muted); background: #F4EEE6; border-color: #E4D8C8; }
+.dd-split { display: grid; gap: 9px; margin-top: 11px; grid-template-columns: 1fr; }
+@media (min-width: 620px) { .dd-split { grid-template-columns: 1fr 1fr; } }
+.dd-card {
+  border-radius: 13px; padding: 11px 12px 12px;
+  border: 1px solid #EBDCC6; background: #FFFDF8;
+}
+.dd-card--manual { border-color: #F0D9C4; background: #FFFBF5; }
+.dd-card--auto { border-color: #D9E6F3; background: #F6FAFF; }
+.dd-card--auto.is-off { border-color: #E4DCD0; background: #FAF7F2; }
+.dd-card__t { margin: 0; font-size: 11.5px; font-weight: 700; color: var(--brown, #6B4A32); display: flex; align-items: center; gap: 5px; }
+.dd-card__v { margin: 3px 0 0; font-size: 17px; font-weight: 700; letter-spacing: -0.03em; color: var(--espresso, #37241C); }
+.dd-card--auto .dd-card__v { color: #2F5F8A; }
+.dd-card--auto.is-off .dd-card__v { color: var(--muted, #8B7663); }
+.dd-card__hint { margin: 2px 0 0; font-size: 10.5px; color: var(--muted, #8B7663); }
+.dd-form { display: grid; gap: 8px; margin-top: 7px; }
+.dd-auto-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.dd-toggle, .dd-clear {
+  font: inherit; font-size: 11px; font-weight: 700; cursor: pointer;
+  padding: 5px 10px; border-radius: 999px;
+  border: 1px solid #D9E6F3; background: #FFF; color: #2F5F8A;
+}
+.dd-toggle.is-on { color: #1C6B4A; background: #E7F7EE; border-color: #A9DFC2; }
+.dd-clear { color: var(--brown, #6B4A32); border-color: #E6D8C5; background: #FFFDF8; }
+.dd-toggle[disabled], .dd-clear[disabled] { opacity: 0.5; cursor: default; }
+html[data-theme="dark"] .dd-card { background: #1A1712; border-color: #3A3229; }
+html[data-theme="dark"] .dd-card--auto { background: #131E2A; border-color: #2A3F55; }
+html[data-theme="dark"] .dd-card--auto.is-off { background: #1A1712; border-color: #3A3229; }
+html[data-theme="dark"] .dd-card__t { color: #E6D0B8; }
+html[data-theme="dark"] .dd-card__v { color: #F5E9DA; }
+html[data-theme="dark"] .dd-card--auto .dd-card__v { color: #A9CBE8; }
+html[data-theme="dark"] .dd-card__hint { color: #B7A491; }
+html[data-theme="dark"] .dd-toggle { background: #16233B; border-color: #2C4A7A; color: #A9C6FF; }
+html[data-theme="dark"] .dd-toggle.is-on { background: #10301F; border-color: #1D6B42; color: #7BE0A8; }
+html[data-theme="dark"] .dd-clear { background: #231C15; border-color: #453A2C; color: #E6D0B8; }
+html[data-theme="dark"] .dd-sum-chip { color: #F2B49E; background: #2A1A12; border-color: #7C3B24; }
+html[data-theme="dark"] .dd-sum-chip.is-off { color: #B7A491; background: #231C15; border-color: #453A2C; }
+
 /* ---------------- 폼 요소 ---------------- */
 
 .field { display: inline-flex; flex-direction: column; gap: 3px; }

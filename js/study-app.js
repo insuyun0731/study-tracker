@@ -16,6 +16,8 @@
   var STORE_META = 'study-tracker:v1:meta';
   var STORE_EXAM = 'study-tracker:v1:exam';
   var STORE_SW = 'study-tracker:v1:stopwatch';
+  var STORE_AUTO = 'study-tracker:v1:auto';        // 🌐 사이트 자동 누적 { 'YYYY-MM-DD': { minutes, at } }
+  var STORE_AUTOEX = 'study-tracker:v1:autoex';    // 합산 제외 표시 { 'YYYY-MM-DD': { at } }
 
   var state = {
     base: null,
@@ -30,6 +32,8 @@
     remoteBriefings: {},  // 다른 기기가 올린 브리핑 (공식 JSON 우선)
     exam: null,           // { date: '2027-03-07', label: '소방기술사', at: ... }
     analysisRequest: null, // 서버의 🤖 AI 분석 요청 신호 { date, requestedAt, status }
+    autoEntries: {},      // 🌐 사이트 자동 누적(fx.js 타이머) { '2026-12-07': { minutes, at } }
+    autoExcluded: {},     // 합산에서 뺀 날 { '2026-12-07': { at } }
     appliedSessions: {},  // 다른 도구가 적어 둔 적용 기록 — 건드리지 않고 그대로 되돌려 저장한다
     sw: { running: false, startedAt: 0, accumulatedMs: 0 },
     tab: 'stopwatch',
@@ -75,6 +79,18 @@
       var at = (v && typeof v === 'object') ? Number(v.at) : 0;
       if (!isFinite(minutes)) { continue; }
       out[k] = { minutes: Math.max(0, Math.round(minutes)), at: isFinite(at) && at > 0 ? Math.round(at) : 0 };
+    }
+    return out;
+  }
+
+  /** 합산 제외 표시 저장값 { '2026-12-07': { at } } 을 읽는다. */
+  function readExcludedMap(key) {
+    var raw = readStore(key), out = {};
+    for (var k in raw) {
+      if (!has(raw, k)) { continue; }
+      var v = raw[k];
+      var at = (v && typeof v === 'object') ? Number(v.at) : Number(v);
+      out[k] = { at: isFinite(at) && at > 0 ? Math.round(at) : 0, off: !!(v && typeof v === 'object' && v.off) };
     }
     return out;
   }
@@ -156,6 +172,22 @@
       }
     }
     state.goalOverrides = goalOverrides;
+
+    /* 🌐 사이트 자동 누적 합산 — 달력·통계는 '수동 + 자동' 합계를 쓴다.
+       제외 표시된 날은 자동분을 더하지 않는다(그날 수동 기록만 남는다). */
+    for (var ak in state.autoEntries) {
+      if (!has(state.autoEntries, ak) || !Core.parseKey(ak)) { continue; }
+      var autoMin = Math.round(Number(state.autoEntries[ak] && state.autoEntries[ak].minutes) || 0);
+      if (autoMin <= 0) { continue; }
+      var ax = state.autoExcluded[ak];
+      if (has(state.autoExcluded, ak) && !(ax && ax.off)) { continue; }
+      var node = merged.days[ak];
+      var man = node == null ? 0 : (typeof node === 'object' ? Number(node.minutes) || 0 : Number(node) || 0);
+      var mm = (node && typeof node === 'object' && typeof node.memo === 'string' && node.memo) ? node.memo : null;
+      var sum = { minutes: Math.round(man) + autoMin, auto: autoMin };
+      if (mm) { sum.memo = mm; }
+      merged.days[ak] = sum;
+    }
 
     var briefings = {};
     for (k in state.remoteBriefings) {
@@ -339,6 +371,21 @@
     $('calendar').innerHTML = html;
   }
 
+  /** 그 날의 수동(내 타이머) 분 — 이 기기 수정값이 없으면 공식 기록값 */
+  function manualMinutesOf(key) {
+    if (has(state.entries, key)) { return Math.max(0, Math.round(Number(state.entries[key].minutes) || 0)); }
+    return Math.max(0, Math.round(Core.minutesOn(state.base, key)));
+  }
+  /** 그 날의 사이트 자동 누적 분 */
+  function autoMinutesOf(key) {
+    if (!has(state.autoEntries, key)) { return 0; }
+    return Math.max(0, Math.round(Number(state.autoEntries[key].minutes) || 0));
+  }
+  function autoExcludedOf(key) {
+    if (!has(state.autoExcluded, key)) { return false; }
+    return !state.autoExcluded[key].off;   // off=true 는 '다시 합산'으로 되돌린 표시
+  }
+
   function renderDayDetail(stats) {
     var key = state.selectedDate;
     var box = $('dayDetail');
@@ -346,10 +393,12 @@
       box.innerHTML = '<p class="day-detail__empty">날짜를 눌러 그날 기록을 확인하고 고칠 수 있어요.</p>';
       return;
     }
-    var minutes = Core.minutesOn(state.data, key);
+    var minutes = Core.minutesOn(state.data, key);      // 수동 + 자동(제외 안 한 날)
+    var manual = manualMinutesOf(key);
+    var auto = autoMinutesOf(key);
+    var excluded = autoExcludedOf(key);
     var baseMinutes = Core.minutesOn(state.base, key);
-    var entry = has(state.entries, key) ? state.entries[key] : null;
-    var hasOverride = !!entry && entry.minutes !== baseMinutes;
+    var hasOverride = has(state.entries, key) && state.entries[key].minutes !== baseMinutes;
     var memo = Core.memoOn(state.data, key);
 
     var compare = '';
@@ -360,29 +409,79 @@
         : '이 달 평균(' + Core.formatDuration(Math.round(stats.avgMinutes)) + ')보다 ' + (diff > 0 ? '+' : '−') + Core.formatDuration(Math.abs(diff));
     }
 
+    var chip = auto > 0
+      ? '<span class="dd-sum-chip' + (excluded ? ' is-off' : '') + '">수동 ' + manual + '분 ' + (excluded ? '· 자동 ' + auto + '분 제외' : '+ 자동 ' + auto + '분') + '</span>'
+      : '';
+
     box.innerHTML =
       '<div class="day-detail__head">' +
         '<div>' +
           '<p class="day-detail__date">' + esc(Core.formatDateLabel(key, { year: true })) + '</p>' +
           '<p class="day-detail__value">' + (minutes > 0 ? esc(Core.formatDuration(minutes)) : '기록 없음') +
-            (minutes > 0 ? ' <span class="day-detail__clock">' + Core.formatClock(minutes) + ' · ' + minutes + '분</span>' : '') + '</p>' +
+            (minutes > 0 ? ' <span class="day-detail__clock">' + Core.formatClock(minutes) + ' · ' + minutes + '분</span>' : '') +
+            ' ' + chip + '</p>' +
           (compare ? '<p class="day-detail__compare">' + esc(compare) + '</p>' : '') +
           (memo ? '<p class="day-detail__memo">메모: ' + esc(memo) + '</p>' : '') +
           (hasOverride ? '<p class="day-detail__flag">이 브라우저에서 고친 기록' + (baseMinutes !== minutes ? ' (원본 ' + Core.formatDuration(baseMinutes) + ')' : '') + '</p>' : '') +
         '</div>' +
-        '<div class="day-detail__form">' +
-          '<div class="field-row">' +
-            '<label class="field field--tiny" for="dayHours"><span class="field__label">시간</span>' +
-              '<input class="field__input" id="dayHours" type="number" inputmode="numeric" min="0" max="24" value="' + Math.floor(minutes / 60) + '" /></label>' +
-            '<label class="field field--tiny" for="dayMinutes"><span class="field__label">분</span>' +
-              '<input class="field__input" id="dayMinutes" type="number" inputmode="numeric" min="0" max="59" step="5" value="' + (minutes % 60) + '" /></label>' +
+      '</div>' +
+      '<div class="dd-split">' +
+        '<section class="dd-card dd-card--manual">' +
+          '<p class="dd-card__t"><span aria-hidden="true">⏱️</span> 내 타이머 (직접 입력)</p>' +
+          '<p class="dd-card__v">' + Core.formatDuration(manual) + '</p>' +
+          '<div class="dd-form">' +
+            '<div class="field-row">' +
+              '<label class="field field--tiny" for="dayHours"><span class="field__label">시간</span>' +
+                '<input class="field__input" id="dayHours" type="number" inputmode="numeric" min="0" max="24" value="' + Math.floor(manual / 60) + '" /></label>' +
+              '<label class="field field--tiny" for="dayMinutes"><span class="field__label">분</span>' +
+                '<input class="field__input" id="dayMinutes" type="number" inputmode="numeric" min="0" max="59" step="5" value="' + (manual % 60) + '" /></label>' +
+            '</div>' +
+            '<div class="day-detail__actions">' +
+              '<button type="button" class="btn btn--primary btn--sm" id="saveDay">저장</button>' +
+              (hasOverride ? '<button type="button" class="btn btn--ghost btn--sm" id="resetDay">되돌리기</button>' : '') +
+            '</div>' +
           '</div>' +
-          '<div class="day-detail__actions">' +
-            '<button type="button" class="btn btn--primary btn--sm" id="saveDay">저장</button>' +
-            (hasOverride ? '<button type="button" class="btn btn--ghost btn--sm" id="resetDay">되돌리기</button>' : '') +
+          '<p class="dd-card__hint">공부사이트 타이머와 별개로, 내가 직접 적는 기록입니다.</p>' +
+        '</section>' +
+        '<section class="dd-card dd-card--auto' + (excluded ? ' is-off' : '') + '">' +
+          '<p class="dd-card__t"><span aria-hidden="true">🌐</span> 사이트 자동 누적</p>' +
+          '<p class="dd-card__v">' + Core.formatDuration(auto) + '</p>' +
+          '<p class="dd-card__hint">문제·교안 타이머 기록</p>' +
+          '<div class="dd-auto-acts">' +
+            '<button type="button" class="dd-toggle' + (excluded ? '' : ' is-on') + '" id="ddAutoToggle" aria-pressed="' + (excluded ? 'false' : 'true') + '"' + (auto > 0 ? '' : ' disabled') + '>' +
+              (excluded ? '제외됨 · 합산하기' : '합산 중 ✓') +
+            '</button>' +
+            '<button type="button" class="dd-clear" id="ddAutoClear"' + (auto > 0 ? '' : ' disabled') + '>0분 비우기</button>' +
           '</div>' +
-        '</div>' +
+        '</section>' +
       '</div>';
+  }
+
+  /** 🌐 자동 누적 합산/제외 토글 */
+  function toggleAutoExcluded() {
+    var key = state.selectedDate;
+    if (!key) { return; }
+    var was = autoExcludedOf(key);
+    /* 지우지 않고 off 표시를 남긴다 — 다른 기기와 합칠 때 '다시 합산'이 이기게 하려는 것 */
+    state.autoExcluded[key] = was ? { at: Date.now(), off: true } : { at: Date.now() };
+    writeStore(STORE_AUTOEX, state.autoExcluded);
+    applyAll();
+    scheduleSync();
+    showToast(was ? '이 날 자동 누적을 다시 합산해요' : '이 날 자동 누적을 합산에서 뺐어요');
+  }
+
+  /** 🌐 자동 누적 0분으로 비우기 */
+  function clearAutoMinutes() {
+    var key = state.selectedDate;
+    if (!key) { return; }
+    var auto = autoMinutesOf(key);
+    if (auto <= 0) { return; }
+    if (!window.confirm('이 날 사이트 자동 누적 ' + auto + '분을 비울까요?\n(내 타이머 직접 입력값은 그대로 남습니다)')) { return; }
+    state.autoEntries[key] = { minutes: 0, at: Date.now() };
+    writeStore(STORE_AUTO, state.autoEntries);
+    applyAll();
+    scheduleSync();
+    showToast('자동 누적을 0분으로 비웠어요');
   }
 
   function saveDayFromForm() {
@@ -1064,6 +1163,13 @@
       var g = goals[gk[j]] || {};
       parts.push('g:' + gk[j] + '=' + (Number(g.minutes) || 0));
     }
+    var au = state.autoEntries || {};
+    var auk = Object.keys(au).sort();
+    for (var ai = 0; ai < auk.length; ai++) {
+      parts.push('a:' + auk[ai] + '=' + (Number(au[auk[ai]].minutes) || 0));
+    }
+    var axk = Object.keys(state.autoExcluded || {}).sort();
+    for (var xi = 0; xi < axk.length; xi++) { parts.push('x:' + axk[xi]); }
     var ex = Core.normalizeExam(exam);
     parts.push('exam:' + (ex ? ex.date + '|' + ex.label : ''));
     var ar = Core.normalizeAnalysisRequest(analysisRequest);
@@ -1077,6 +1183,8 @@
       monthlyGoals: state.goals,
       resetAt: state.resetAt,
       briefingsByDate: state.remoteBriefings,
+      autoEntries: state.autoEntries,
+      autoExcluded: state.autoExcluded,
       exam: currentExam(),
       analysisRequest: state.analysisRequest,
       appliedSessions: state.appliedSessions
@@ -1114,6 +1222,18 @@
     var nextRequest = Core.normalizeAnalysisRequest(merged.analysisRequest);
     if (JSON.stringify(nextRequest) !== JSON.stringify(Core.normalizeAnalysisRequest(state.analysisRequest))) {
       state.analysisRequest = nextRequest;
+      changed = true;
+    }
+    var nextAuto = merged.autoEntries || {};
+    if (JSON.stringify(nextAuto) !== JSON.stringify(state.autoEntries)) {
+      state.autoEntries = nextAuto;
+      writeStore(STORE_AUTO, state.autoEntries);
+      changed = true;
+    }
+    var nextAutoEx = merged.autoExcluded || {};
+    if (JSON.stringify(nextAutoEx) !== JSON.stringify(state.autoExcluded)) {
+      state.autoExcluded = nextAutoEx;
+      writeStore(STORE_AUTOEX, state.autoExcluded);
       changed = true;
     }
     var nextSessions = Core.normalizeAppliedSessions(merged.appliedSessions);
@@ -1274,6 +1394,8 @@
 
     $('dayDetail').addEventListener('click', function (e) {
       if (e.target.id === 'saveDay') { saveDayFromForm(); return; }
+      if (e.target.id === 'ddAutoToggle') { toggleAutoExcluded(); return; }
+      if (e.target.id === 'ddAutoClear') { clearAutoMinutes(); return; }
       if (e.target.id === 'resetDay') {
         var key = state.selectedDate;
         if (!key) { return; }
@@ -1322,11 +1444,15 @@
       if (!window.confirm('이 브라우저에서 고친 기록과 목표를 모두 되돌릴까요? (원본 JSON은 그대로입니다)')) { return; }
       state.entries = {};
       state.goals = {};
+      state.autoEntries = {};
+      state.autoExcluded = {};
       state.exam = null;
       state.sw = { running: false, startedAt: 0, accumulatedMs: 0 };
       state.resetAt = Date.now();
       writeStore(STORE_DAYS, {});
       writeStore(STORE_GOALS, {});
+      writeStore(STORE_AUTO, {});
+      writeStore(STORE_AUTOEX, {});
       writeExam();
       writeStopwatch();
       stopSwTimer();
@@ -1429,6 +1555,8 @@
     state.today = Core.kstTodayKey();
     state.entries = readEntryMap(STORE_DAYS);
     state.goals = readEntryMap(STORE_GOALS);
+    state.autoEntries = readEntryMap(STORE_AUTO);
+    state.autoExcluded = readExcludedMap(STORE_AUTOEX);
     state.exam = readExam();
     state.sw = readStopwatch();
     var meta = readMeta();

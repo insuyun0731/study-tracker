@@ -926,12 +926,28 @@
   /** 서버 payload 를 안전한 형태로 정리한다. */
   function normalizeSyncPayload(payload) {
     var src = (payload && typeof payload === 'object') ? payload : {};
-    var out = { entries: {}, monthlyGoals: {}, briefingsByDate: {}, exam: normalizeExam(src.exam), analysisRequest: normalizeAnalysisRequest(src.analysisRequest), appliedSessions: normalizeAppliedSessions(src.appliedSessions), baseUpdatedAt: src.baseUpdatedAt || null, resetAt: Math.max(0, Number(src.resetAt) || 0) };
+    var out = { entries: {}, monthlyGoals: {}, briefingsByDate: {}, autoEntries: {}, autoExcluded: {}, exam: normalizeExam(src.exam), analysisRequest: normalizeAnalysisRequest(src.analysisRequest), appliedSessions: normalizeAppliedSessions(src.appliedSessions), baseUpdatedAt: src.baseUpdatedAt || null, resetAt: Math.max(0, Number(src.resetAt) || 0) };
     var e = (src.entries && typeof src.entries === 'object') ? src.entries : {};
     for (var k in e) {
       if (!has(e, k) || !parseKey(k)) { continue; }
       var v = normalizeEntryValue(e[k]);
       if (v) { out.entries[k] = v; }
+    }
+    /* 🔵 사이트 자동 누적 — { '2026-12-07': { minutes: 29, at: ms } } (fx.js 타이머가 적는다) */
+    var au = (src.autoEntries && typeof src.autoEntries === 'object') ? src.autoEntries : {};
+    for (var ak in au) {
+      if (!has(au, ak) || !parseKey(ak)) { continue; }
+      var av = normalizeEntryValue(au[ak]);
+      if (av) { out.autoEntries[ak] = av; }
+    }
+    /* 자동 누적 제외 표시 — { '2026-12-07': { at: ms } } (있으면 그날 자동분은 합산하지 않는다) */
+    var ax = (src.autoExcluded && typeof src.autoExcluded === 'object') ? src.autoExcluded : {};
+    for (var xk in ax) {
+      if (!has(ax, xk) || !parseKey(xk)) { continue; }
+      var xv = ax[xk];
+      var xat = Math.round(Number(xv && typeof xv === 'object' ? xv.at : xv));
+      var xoff = !!(xv && typeof xv === 'object' && xv.off);
+      out.autoExcluded[xk] = { at: isFinite(xat) && xat > 0 ? xat : 0, off: xoff };
     }
     var g = (src.monthlyGoals && typeof src.monthlyGoals === 'object') ? src.monthlyGoals : {};
     for (var mk in g) {
@@ -959,7 +975,7 @@
     var R = normalizeSyncPayload(remotePayload);
     var serverHasRow = !!(remotePayload && typeof remotePayload === 'object' && Object.keys(remotePayload).length);
     var baseMs = baseUpdateMs(base);
-    var out = { entries: {}, monthlyGoals: {}, briefingsByDate: {}, exam: null, analysisRequest: null, appliedSessions: {}, baseUpdatedAt: (base && base.updatedAt) || null, resetAt: Math.max(L.resetAt, R.resetAt), dropped: [] };
+    var out = { entries: {}, monthlyGoals: {}, briefingsByDate: {}, autoEntries: {}, autoExcluded: {}, exam: null, analysisRequest: null, appliedSessions: {}, baseUpdatedAt: (base && base.updatedAt) || null, resetAt: Math.max(L.resetAt, R.resetAt), dropped: [] };
     var k;
 
     var dateKeys = {}, hasDate = {};
@@ -975,6 +991,28 @@
       if (official && baseMs && (!win.at || win.at <= baseMs)) { out.dropped.push(dk); continue; }
       if (official && win.minutes === minutesOn(base, dk)) { out.dropped.push(dk); continue; }
       out.entries[dk] = { minutes: win.minutes, at: win.at };
+    }
+
+    /* 🔵 자동 누적 — 같은 날은 at 이 큰 쪽이 이긴다(서버가 최신). 제외 표시도 같은 규칙. */
+    var autoKeys = {};
+    for (k in L.autoEntries) { if (has(L.autoEntries, k)) { autoKeys[k] = true; } }
+    for (k in R.autoEntries) { if (has(R.autoEntries, k)) { autoKeys[k] = true; } }
+    for (var auK in autoKeys) {
+      if (!has(autoKeys, auK)) { continue; }
+      var aa = L.autoEntries[auK], bb = R.autoEntries[auK];
+      var aw = (!bb) ? aa : (!aa ? bb : (bb.at >= aa.at ? bb : aa));
+      if (!aw) { continue; }
+      if (aw.minutes > 0) { out.autoEntries[auK] = { minutes: aw.minutes, at: aw.at }; }
+    }
+    var exKeys = {};
+    for (k in L.autoExcluded) { if (has(L.autoExcluded, k)) { exKeys[k] = true; } }
+    for (k in R.autoExcluded) { if (has(R.autoExcluded, k)) { exKeys[k] = true; } }
+    for (var exK in exKeys) {
+      if (!has(exKeys, exK)) { continue; }
+      var ea = L.autoExcluded[exK], eb = R.autoExcluded[exK];
+      var ew2 = (!eb) ? ea : (!ea ? eb : (eb.at >= ea.at ? eb : ea));
+      if (!ew2) { continue; }
+      if (ew2.at > 0) { out.autoExcluded[exK] = { at: ew2.at, off: !!ew2.off }; }
     }
 
     var monthKeys = {};
@@ -1027,6 +1065,8 @@
       pushedAt: Date.now(),
       resetAt: Math.max(0, Number(m.resetAt) || 0),
       entries: m.entries || {},
+      autoEntries: normalizeSyncPayload({ autoEntries: m.autoEntries }).autoEntries,
+      autoExcluded: normalizeSyncPayload({ autoExcluded: m.autoExcluded }).autoExcluded,
       monthlyGoals: m.monthlyGoals || {},
       briefingsByDate: m.briefingsByDate || {},
       exam: m.exam || null,
