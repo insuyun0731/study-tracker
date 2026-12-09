@@ -1440,28 +1440,6 @@
       showToast(plan.label + ' 목표를 ' + Core.formatDuration(plan.recommendedMinutes) + '으로 올렸어요');
     });
 
-    $('resetAll').addEventListener('click', function () {
-      if (!window.confirm('이 브라우저에서 고친 기록과 목표를 모두 되돌릴까요? (원본 JSON은 그대로입니다)')) { return; }
-      state.entries = {};
-      state.goals = {};
-      state.autoEntries = {};
-      state.autoExcluded = {};
-      state.exam = null;
-      state.sw = { running: false, startedAt: 0, accumulatedMs: 0 };
-      state.resetAt = Date.now();
-      writeStore(STORE_DAYS, {});
-      writeStore(STORE_GOALS, {});
-      writeStore(STORE_AUTO, {});
-      writeStore(STORE_AUTOEX, {});
-      writeExam();
-      writeStopwatch();
-      stopSwTimer();
-      writeMeta();
-      applyAll();
-      scheduleSync();
-      showToast('모든 로컬 수정을 되돌렸어요');
-    });
-
     $('exportJson').addEventListener('click', function () {
       exportJson();
     });
