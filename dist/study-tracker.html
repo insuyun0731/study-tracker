@@ -17,49 +17,49 @@
    ========================================================== */
 
 :root {
-  --ivory: #FAF5EC;
-  --ivory-2: #FFFCF6;
-  --paper: #FFFDF9;
-  --cream: #F3E8D8;
-  --sand: #E8D9C4;
-  --line: #EBDFCC;
-  --line-soft: #F1E7D8;
-  --brown: #6B4A32;
-  --brown-deep: #553B2A;
-  --espresso: #37241C;
-  --caramel: #B0794B;
-  --caramel-soft: #C89A6C;
-  --muted: #8B7663;
-  --gold: #C08A3E;
-  --green: #69885F;
-  --green-soft: #EEF3E7;
-  --rose: #B4665A;
+  --ivory: #ECF2FA;
+  --ivory-2: #F7FAFE;
+  --paper: #F9FBFF;
+  --cream: #D9E3F2;
+  --sand: #C5D3E7;
+  --line: #CDD9EA;
+  --line-soft: #D9E2F0;
+  --brown: #33496A;
+  --brown-deep: #2B3B54;
+  --espresso: #1D2736;
+  --caramel: #4E74AD;
+  --caramel-soft: #6E91C6;
+  --muted: #577397;
+  --gold: #4173BD;
+  --green: #536F94;
+  --green-soft: #F3EFE7;
+  --rose: #5C7EB2;
   --blue: #6E86A6;
 
   /* 컬러 포인트 — 아이보리와 어울리는 채도 낮춘 화사한 색 */
-  --coral: #DD7457;
-  --coral-deep: #C15C43;
-  --coral-soft: #F8D3C6;
-  --terracotta: #C96B4A;
-  --sage: #7FA46B;
-  --sage-deep: #5F8450;
-  --sage-soft: #E2EEDA;
+  --coral: #5A8DDA;
+  --coral-deep: #4676BE;
+  --coral-soft: #C7DAF7;
+  --terracotta: #4D7DC6;
+  --sage: #6CA389;
+  --sage-deep: #51836C;
+  --sage-soft: #DAEEE5;
   --sky: #6BA3C9;
   --sky-deep: #4E86AE;
   --sky-soft: #DDEBF6;
-  --amber: #E3AE4E;
-  --amber-deep: #C08A2E;
-  --amber-soft: #FBEBCF;
+  --amber: #528ADF;
+  --amber-deep: #3269BC;
+  --amber-soft: #D0E1FA;
   --lavender: #9B87C7;
   --lavender-deep: #7E6BAE;
   --lavender-soft: #E9E2F6;
 
   --radius: 22px;
   --radius-sm: 14px;
-  --shadow-sm: 0 1px 2px rgba(55, 36, 28, 0.04), 0 6px 16px -10px rgba(55, 36, 28, 0.18);
-  --shadow: 0 1px 2px rgba(55, 36, 28, 0.04), 0 14px 34px -20px rgba(55, 36, 28, 0.32);
-  --shadow-lg: 0 2px 4px rgba(55, 36, 28, 0.05), 0 22px 44px -26px rgba(55, 36, 28, 0.4);
-  --ring: 0 0 0 3px rgba(176, 121, 75, 0.16);
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 16px -10px rgba(15, 23, 42, 0.18);
+  --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 14px 34px -20px rgba(15, 23, 42, 0.32);
+  --shadow-lg: 0 2px 4px rgba(15, 23, 42, 0.05), 0 22px 44px -26px rgba(15, 23, 42, 0.4);
+  --ring: 0 0 0 3px rgba(37, 99, 235, 0.16);
 }
 
 * { box-sizing: border-box; }
@@ -71,9 +71,9 @@ html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
   background:
-    radial-gradient(70% 46% at 12% 0%, rgba(255, 224, 209, 0.55) 0%, rgba(255, 224, 209, 0) 62%),
-    radial-gradient(64% 42% at 88% 2%, rgba(219, 235, 246, 0.6) 0%, rgba(219, 235, 246, 0) 60%),
-    radial-gradient(90% 60% at 50% -10%, #FFF8EC 0%, rgba(255, 248, 236, 0) 60%),
+    radial-gradient(70% 46% at 12% 0%, rgba(219, 234, 254, 0.55) 0%, rgba(219, 234, 254, 0) 62%),
+    radial-gradient(64% 42% at 88% 2%, rgba(219, 234, 254, 0.6) 0%, rgba(219, 234, 254, 0) 60%),
+    radial-gradient(90% 60% at 50% -10%, #EDF4FE 0%, rgba(237, 244, 254, 0) 60%),
     var(--ivory);
   color: var(--espresso);
   font-family: "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
@@ -91,7 +91,7 @@ body {
   left: -9999px;
   top: 10px;
   background: var(--brown);
-  color: #FFF9F2;
+  color: #F3F7FE;
   padding: 8px 14px;
   border-radius: 10px;
   z-index: 60;
@@ -103,7 +103,7 @@ body {
 code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.88em;
-  background: rgba(107, 74, 50, 0.07);
+  background: rgba(15, 23, 42, 0.07);
   border-radius: 6px;
   padding: 1px 5px;
 }
@@ -115,11 +115,11 @@ code {
   overflow: hidden;
   isolation: isolate;
   background:
-    radial-gradient(70% 90% at 100% 0%, rgba(248, 211, 198, 0.72) 0%, rgba(248, 211, 198, 0) 58%),
-    radial-gradient(66% 80% at 0% 6%, rgba(226, 238, 218, 0.66) 0%, rgba(226, 238, 218, 0) 56%),
+    radial-gradient(70% 90% at 100% 0%, rgba(199, 218, 247, 0.72) 0%, rgba(199, 218, 247, 0) 58%),
+    radial-gradient(66% 80% at 0% 6%, rgba(218, 238, 229, 0.66) 0%, rgba(218, 238, 229, 0) 56%),
     radial-gradient(60% 70% at 76% 100%, rgba(221, 235, 246, 0.72) 0%, rgba(221, 235, 246, 0) 60%),
-    linear-gradient(178deg, #FBF1E3 0%, #FDF9F1 60%, var(--ivory) 100%);
-  border-bottom: 1px solid rgba(232, 217, 196, 0.85);
+    linear-gradient(178deg, #E4EDFA 0%, #F1F6FD 60%, var(--ivory) 100%);
+  border-bottom: 1px solid rgba(197, 211, 231, 0.85);
   padding: 18px 16px 20px;
 }
 
@@ -130,7 +130,7 @@ code {
   width: 260px;
   height: 260px;
   border-radius: 50%;
-  background: radial-gradient(circle at 50% 50%, rgba(227, 174, 78, 0.22) 0%, rgba(227, 174, 78, 0) 70%);
+  background: radial-gradient(circle at 50% 50%, rgba(82, 138, 223, 0.22) 0%, rgba(82, 138, 223, 0) 70%);
   pointer-events: none;
   z-index: -1;
 }
@@ -143,7 +143,7 @@ code {
   justify-self: end;
   align-self: end;
   margin: 0 0 -6px;
-  color: rgba(107, 74, 50, 0.22);
+  color: rgba(15, 23, 42, 0.22);
   pointer-events: none;
 }
 
@@ -169,8 +169,8 @@ code {
   width: 46px;
   height: 46px;
   border-radius: 16px;
-  background: linear-gradient(160deg, #FFFFFF 0%, #FBF1E3 100%);
-  border: 1px solid #EEDFCA;
+  background: linear-gradient(160deg, #FFFFFF 0%, #E4EDFA 100%);
+  border: 1px solid #CBD9ED;
   color: var(--brown);
   box-shadow: var(--shadow-sm), inset 0 1px 0 #FFF;
   flex: none;
@@ -180,7 +180,7 @@ code {
   margin: 0 0 1px;
   font-size: 8.8px;
   letter-spacing: 0.15em;
-  color: #A08C79;
+  color: #6E88AB;
   font-weight: 500;
 }
 
@@ -208,18 +208,18 @@ code {
   gap: 7px;
   min-height: 34px;
   padding: 4px 12px 4px 10px;
-  border: 1px solid rgba(193, 92, 67, 0.45);
+  border: 1px solid rgba(37, 99, 235, 0.45);
   border-radius: 14px;
-  background: linear-gradient(135deg, #EE9475 0%, #DD7457 46%, #C96B4A 100%);
-  color: #FFF9F3;
+  background: linear-gradient(135deg, #78A6EB 0%, #5A8DDA 46%, #4D7DC6 100%);
+  color: #F4F8FE;
   font: inherit;
   cursor: pointer;
   text-align: left;
-  box-shadow: 0 8px 18px -12px rgba(193, 92, 67, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  box-shadow: 0 8px 18px -12px rgba(37, 99, 235, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.28);
   transition: transform 0.12s ease, box-shadow 0.16s ease, filter 0.16s ease;
   -webkit-tap-highlight-color: transparent;
 }
-.hero__dday:hover { filter: brightness(1.04); box-shadow: 0 10px 22px -12px rgba(193, 92, 67, 1); }
+.hero__dday:hover { filter: brightness(1.04); box-shadow: 0 10px 22px -12px rgba(37, 99, 235, 1); }
 .hero__dday:active { transform: scale(0.97); }
 .hero__dday-cap {
   font-size: 9.5px;
@@ -244,14 +244,14 @@ code {
   border-left: 1px solid rgba(255, 255, 255, 0.28);
 }
 .hero__dday.is-empty {
-  background: linear-gradient(135deg, rgba(255, 253, 249, 0.95), rgba(251, 235, 207, 0.9));
-  border-color: #EBD6B6;
-  color: #8A6C4D;
+  background: linear-gradient(135deg, rgba(249, 251, 255, 0.95), rgba(208, 225, 250, 0.9));
+  border-color: #B7CBEA;
+  color: #4F6688;
   box-shadow: var(--shadow-sm);
 }
-.hero__dday.is-empty .hero__dday-date { border-left-color: rgba(138, 108, 77, 0.25); }
+.hero__dday.is-empty .hero__dday-date { border-left-color: rgba(79, 102, 136, 0.25); }
 .hero__dday.is-past {
-  background: linear-gradient(135deg, #B9AFC9 0%, #9B87C7 100%);
+  background: linear-gradient(135deg, #A8B9D0 0%, #9B87C7 100%);
   border-color: #7E6BAE;
 }
 
@@ -268,15 +268,15 @@ code {
   letter-spacing: -0.01em;
   white-space: nowrap;
   border: 1px solid transparent;
-  background: rgba(255, 253, 249, 0.9);
+  background: rgba(249, 251, 255, 0.9);
   color: var(--muted);
-  box-shadow: 0 2px 8px -6px rgba(55, 36, 28, 0.5);
+  box-shadow: 0 2px 8px -6px rgba(15, 23, 42, 0.5);
 }
-.sync-badge--idle { border-color: #E9DCCA; color: #8B7663; }
-.sync-badge--syncing { border-color: #E6D3B4; color: #A9793F; background: #FDF5E7; }
-.sync-badge--ok { border-color: #D3E0C8; color: #55764C; background: #F1F6EB; }
-.sync-badge--error { border-color: #EBD3CD; color: #A2604F; background: #FCF1EE; }
-.sync-badge--off { border-color: #E5DACB; color: #8B7663; background: #FBF7F0; }
+.sync-badge--idle { border-color: #CBD7E8; color: #577397; }
+.sync-badge--syncing { border-color: #B5C8E5; color: #426AA6; background: #E8F0FC; }
+.sync-badge--ok { border-color: #C9DFD5; color: #445D7E; background: #F6F2EB; }
+.sync-badge--error { border-color: #CED9EA; color: #5171A0; background: #EEF4FC; }
+.sync-badge--off { border-color: #CCD6E4; color: #577397; background: #F0F4FB; }
 .sync-badge--syncing { animation: badge-pulse 1.8s ease-in-out infinite; }
 @keyframes badge-pulse {
   0%, 100% { opacity: 1; }
@@ -287,7 +287,7 @@ code {
   display: inline-flex;
   align-items: center;
   gap: 1px;
-  background: rgba(255, 253, 249, 0.92);
+  background: rgba(249, 251, 255, 0.92);
   border: 1px solid var(--line);
   border-radius: 999px;
   padding: 3px;
@@ -351,8 +351,8 @@ code {
 }
 
 .hero__goal {
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 250, 241, 0.86) 100%);
-  border: 1px solid #EEDFCA;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.9) 0%, rgba(242, 247, 254, 0.86) 100%);
+  border: 1px solid #CBD9ED;
   border-radius: 18px;
   padding: 12px 14px 11px;
   box-shadow: var(--shadow-sm), inset 0 1px 0 #FFF;
@@ -376,8 +376,8 @@ code {
   margin: 8px 0 0;
   height: 10px;
   border-radius: 999px;
-  background: #EFE2CF;
-  box-shadow: inset 0 1px 2px rgba(107, 74, 50, 0.14);
+  background: #D0DCEE;
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.14);
   overflow: hidden;
 }
 .progress__fill {
@@ -385,7 +385,7 @@ code {
   height: 100%;
   width: 0;
   border-radius: 999px;
-  background: linear-gradient(90deg, #E3AE4E 0%, #DD7457 52%, #C15C43 100%);
+  background: linear-gradient(90deg, #528ADF 0%, #5A8DDA 52%, #4676BE 100%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
   transition: width 0.5s cubic-bezier(0.22, 0.61, 0.36, 1);
 }
@@ -423,7 +423,7 @@ code {
   width: 16px;
   height: 3px;
   border-radius: 999px;
-  background: linear-gradient(90deg, var(--caramel), rgba(176, 121, 75, 0.25));
+  background: linear-gradient(90deg, var(--caramel), rgba(37, 99, 235, 0.25));
 }
 .section__hint {
   margin: 2px 0 0;
@@ -442,10 +442,10 @@ code {
 .metric {
   --tone: var(--caramel);
   --tone-soft: var(--caramel-soft);
-  --tone-wash: rgba(176, 121, 75, 0.1);
+  --tone-wash: rgba(37, 99, 235, 0.1);
   position: relative;
   overflow: hidden;
-  background: linear-gradient(170deg, var(--paper) 0%, #FFF9F1 100%);
+  background: linear-gradient(170deg, var(--paper) 0%, #F2F7FE 100%);
   border: 1px solid var(--line);
   border-radius: 17px;
   padding: 13px 13px 11px;
@@ -473,11 +473,11 @@ code {
   pointer-events: none;
 }
 
-.metric--coral { --tone: var(--coral); --tone-soft: var(--coral-soft); --tone-wash: rgba(221, 116, 87, 0.16); }
-.metric--terracotta { --tone: var(--terracotta); --tone-soft: #F2D2C4; --tone-wash: rgba(201, 107, 74, 0.16); }
-.metric--sage { --tone: var(--sage); --tone-soft: var(--sage-soft); --tone-wash: rgba(127, 164, 107, 0.18); }
+.metric--coral { --tone: var(--coral); --tone-soft: var(--coral-soft); --tone-wash: rgba(90, 141, 218, 0.16); }
+.metric--terracotta { --tone: var(--terracotta); --tone-soft: #C5D7F1; --tone-wash: rgba(77, 125, 198, 0.16); }
+.metric--sage { --tone: var(--sage); --tone-soft: var(--sage-soft); --tone-wash: rgba(108, 163, 137, 0.18); }
 .metric--sky { --tone: var(--sky); --tone-soft: var(--sky-soft); --tone-wash: rgba(107, 163, 201, 0.18); }
-.metric--amber { --tone: var(--amber-deep); --tone-soft: var(--amber-soft); --tone-wash: rgba(227, 174, 78, 0.2); }
+.metric--amber { --tone: var(--amber-deep); --tone-soft: var(--amber-soft); --tone-wash: rgba(82, 138, 223, 0.2); }
 .metric--lavender { --tone: var(--lavender-deep); --tone-soft: var(--lavender-soft); --tone-wash: rgba(155, 135, 199, 0.18); }
 .metric--rose { --tone: #C2738A; --tone-soft: #F6DCE4; --tone-wash: rgba(194, 115, 138, 0.16); }
 
@@ -524,13 +524,13 @@ code {
 }
 
 .metric--primary {
-  background: linear-gradient(165deg, #FFFDF7 0%, #FDEEDF 100%);
-  border-color: #F2D6BF;
+  background: linear-gradient(165deg, #F8FAFE 0%, #E0EBFC 100%);
+  border-color: #C0D4F1;
 }
 
 .metric--accent {
-  background: linear-gradient(165deg, #FCFDF7 0%, #EEF5E5 100%);
-  border-color: #DDE6D0;
+  background: linear-gradient(165deg, #FDFBF7 0%, #F5EFE5 100%);
+  border-color: #E6DED0;
 }
 
 .data-note {
@@ -544,7 +544,7 @@ code {
 
 .card {
   position: relative;
-  background: linear-gradient(175deg, var(--paper) 0%, #FFFBF4 100%);
+  background: linear-gradient(175deg, var(--paper) 0%, #F5F9FE 100%);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   padding: 17px 15px 18px;
@@ -572,13 +572,13 @@ code {
   height: 7px;
   border-radius: 50%;
   background: var(--caramel);
-  box-shadow: 0 0 0 3px rgba(176, 121, 75, 0.14);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
   flex: none;
 }
-.card__dot--coral { background: var(--coral); box-shadow: 0 0 0 3px rgba(221, 116, 87, 0.16); }
-.card__dot--sage { background: var(--sage); box-shadow: 0 0 0 3px rgba(127, 164, 107, 0.18); }
+.card__dot--coral { background: var(--coral); box-shadow: 0 0 0 3px rgba(90, 141, 218, 0.16); }
+.card__dot--sage { background: var(--sage); box-shadow: 0 0 0 3px rgba(108, 163, 137, 0.18); }
 .card__dot--sky { background: var(--sky); box-shadow: 0 0 0 3px rgba(107, 163, 201, 0.18); }
-.card__dot--amber { background: var(--amber); box-shadow: 0 0 0 3px rgba(227, 174, 78, 0.2); }
+.card__dot--amber { background: var(--amber); box-shadow: 0 0 0 3px rgba(82, 138, 223, 0.2); }
 .card__dot--lavender { background: var(--lavender); box-shadow: 0 0 0 3px rgba(155, 135, 199, 0.2); }
 .card__hint {
   margin: 0;
@@ -600,13 +600,13 @@ code {
 .calendar__dow {
   text-align: center;
   font-size: 10.5px;
-  color: #A4917E;
+  color: #738DAF;
   padding: 0 0 3px;
   font-weight: 600;
   letter-spacing: 0.02em;
 }
-.calendar__dow--sun { color: #BE7263; }
-.calendar__dow--sat { color: #7489A6; }
+.calendar__dow--sun { color: #6588BC; }
+.calendar__dow--sat { color: #6B88AF; }
 
 .day {
   position: relative;
@@ -628,7 +628,7 @@ code {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
 }
 .day:active { transform: scale(0.955); }
-.day:hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 4px 12px -8px rgba(55, 36, 28, 0.5); }
+.day:hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 4px 12px -8px rgba(15, 23, 42, 0.5); }
 
 .day--out { cursor: default; opacity: 0; box-shadow: none; }
 
@@ -647,36 +647,36 @@ code {
   letter-spacing: -0.02em;
 }
 
-.day--sun .day__num { color: #B4665A; }
-.day--sat .day__num { color: #647A99; }
+.day--sun .day__num { color: #5C7EB2; }
+.day--sat .day__num { color: #5979A4; }
 
 .day--none {
-  background: #FDF8F0;
-  border-color: #F0E6D6;
+  background: #F0F5FD;
+  border-color: #D7E1EF;
 }
-.day--none .day__num { color: #A99683; font-weight: 500; }
-.day--none .day__time { color: #CBBBA8; }
-.day--none:hover { background: #FBF3E7; }
+.day--none .day__num { color: #7892B3; font-weight: 500; }
+.day--none .day__time { color: #A9B6CA; }
+.day--none:hover { background: #E7EFFB; }
 
-.day--l1 { background: linear-gradient(170deg, #FDF0DC 0%, #FBE6C7 100%); border-color: #F3DFC0; }
-.day--l2 { background: linear-gradient(170deg, #FBD9BC 0%, #F7C7A2 100%); border-color: #F0BB94; }
-.day--l3 { background: linear-gradient(170deg, #F09C7C 0%, #E2805F 100%); border-color: #D9754F; color: #FFF9F4; }
+.day--l1 { background: linear-gradient(170deg, #DDE9FC 0%, #C8DCFA 100%); border-color: #C1D5F2; }
+.day--l2 { background: linear-gradient(170deg, #BED6F9 0%, #A4C4F5 100%); border-color: #96B9EE; }
+.day--l3 { background: linear-gradient(170deg, #7FABED 0%, #6294DF 100%); border-color: #5287D6; color: #F5F9FE; }
 .day--l4 {
-  background: linear-gradient(165deg, #CE6C4E 0%, #AE4F36 100%);
-  border-color: #9E4830;
-  color: #FFF7F1;
-  box-shadow: 0 6px 14px -8px rgba(158, 72, 48, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  background: linear-gradient(165deg, #5182CB 0%, #3967AB 100%);
+  border-color: #335D9B;
+  color: #F2F7FE;
+  box-shadow: 0 6px 14px -8px rgba(51, 93, 155, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.16);
 }
-.day--l2 .day__num { color: #7C4B2C; }
-.day--l2 .day__time { color: #96604A; }
+.day--l2 .day__num { color: #2E4C7A; }
+.day--l2 .day__time { color: #4C6994; }
 .day--l3 .day__num, .day--l4 .day__num { color: inherit; }
 .day--l3 .day__time, .day--l4 .day__time { color: inherit; }
 
-.day--today { box-shadow: inset 0 0 0 2px rgba(95, 132, 80, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.4); }
-.day--today.day--l4 { box-shadow: inset 0 0 0 2px #E9F0E2, 0 6px 14px -8px rgba(158, 72, 48, 0.85); }
+.day--today { box-shadow: inset 0 0 0 2px rgba(81, 131, 108, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.4); }
+.day--today.day--l4 { box-shadow: inset 0 0 0 2px #F0EBE2, 0 6px 14px -8px rgba(51, 93, 155, 0.85); }
 
 .day--selected {
-  box-shadow: inset 0 0 0 2px var(--paper), 0 0 0 2px var(--coral-deep), 0 8px 18px -12px rgba(193, 92, 67, 0.8);
+  box-shadow: inset 0 0 0 2px var(--paper), 0 0 0 2px var(--coral-deep), 0 8px 18px -12px rgba(37, 99, 235, 0.8);
   z-index: 1;
 }
 .day--selected .day__num { font-weight: 700; }
@@ -694,17 +694,17 @@ code {
   width: 12px;
   height: 12px;
   border-radius: 4px;
-  border: 1px solid #E5D6C1;
-  background: #FDF8F0;
+  border: 1px solid #C2D0E4;
+  background: #F0F5FD;
 }
-.legend__swatch--l1 { background: linear-gradient(170deg, #FDF0DC, #FBE6C7); border-color: #F3DFC0; }
-.legend__swatch--l3 { background: linear-gradient(170deg, #F09C7C, #E2805F); border-color: #D9754F; }
-.legend__swatch--l4 { background: linear-gradient(165deg, #CE6C4E, #AE4F36); border-color: #9E4830; }
+.legend__swatch--l1 { background: linear-gradient(170deg, #DDE9FC, #C8DCFA); border-color: #C1D5F2; }
+.legend__swatch--l3 { background: linear-gradient(170deg, #7FABED, #6294DF); border-color: #5287D6; }
+.legend__swatch--l4 { background: linear-gradient(165deg, #5182CB, #3967AB); border-color: #335D9B; }
 
 .day-detail {
   margin-top: 13px;
-  background: linear-gradient(170deg, #FCF6EC 0%, #FBF3E6 100%);
-  border: 1px solid #EFE2CF;
+  background: linear-gradient(170deg, #ECF2FC 0%, #E7EFFA 100%);
+  border: 1px solid #D0DCEE;
   border-radius: 16px;
   padding: 13px;
   box-shadow: inset 0 1px 0 #FFF;
@@ -739,23 +739,23 @@ code {
   display: inline-flex; align-items: center; gap: 4px;
   margin-left: 6px; padding: 2px 9px; border-radius: 999px;
   font-size: 11px; font-weight: 700; letter-spacing: -0.01em; vertical-align: 2px;
-  color: var(--coral-deep, #C15C43); background: #FFF1EA; border: 1px solid #F6C6B4;
+  color: var(--coral-deep, #4676BE); background: #ECF3FD; border: 1px solid #B6CFF4;
 }
-.dd-sum-chip.is-off { color: var(--muted); background: #F4EEE6; border-color: #E4D8C8; }
+.dd-sum-chip.is-off { color: var(--muted); background: #E6ECF4; border-color: #C9D3E3; }
 .dd-split { display: grid; gap: 9px; margin-top: 11px; grid-template-columns: 1fr; }
 @media (min-width: 620px) { .dd-split { grid-template-columns: 1fr 1fr; } }
 .dd-card {
   border-radius: 13px; padding: 11px 12px 12px;
-  border: 1px solid #EBDCC6; background: #FFFDF8;
+  border: 1px solid #C7D5EA; background: #F9FBFE;
 }
-.dd-card--manual { border-color: #F0D9C4; background: #FFFBF5; }
+.dd-card--manual { border-color: #C5D6EF; background: #F6F9FE; }
 .dd-card--auto { border-color: #D9E6F3; background: #F6FAFF; }
-.dd-card--auto.is-off { border-color: #E4DCD0; background: #FAF7F2; }
-.dd-card__t { margin: 0; font-size: 11.5px; font-weight: 700; color: var(--brown, #6B4A32); display: flex; align-items: center; gap: 5px; }
-.dd-card__v { margin: 3px 0 0; font-size: 17px; font-weight: 700; letter-spacing: -0.03em; color: var(--espresso, #37241C); }
+.dd-card--auto.is-off { border-color: #D1D8E4; background: #F2F5FA; }
+.dd-card__t { margin: 0; font-size: 11.5px; font-weight: 700; color: var(--brown, #33496A); display: flex; align-items: center; gap: 5px; }
+.dd-card__v { margin: 3px 0 0; font-size: 17px; font-weight: 700; letter-spacing: -0.03em; color: var(--espresso, #1D2736); }
 .dd-card--auto .dd-card__v { color: #2F5F8A; }
-.dd-card--auto.is-off .dd-card__v { color: var(--muted, #8B7663); }
-.dd-card__hint { margin: 2px 0 0; font-size: 10.5px; color: var(--muted, #8B7663); }
+.dd-card--auto.is-off .dd-card__v { color: var(--muted, #577397); }
+.dd-card__hint { margin: 2px 0 0; font-size: 10.5px; color: var(--muted, #577397); }
 .dd-form { display: grid; gap: 8px; margin-top: 7px; }
 .dd-auto-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .dd-toggle, .dd-clear {
@@ -763,33 +763,33 @@ code {
   padding: 5px 10px; border-radius: 999px;
   border: 1px solid #D9E6F3; background: #FFF; color: #2F5F8A;
 }
-.dd-toggle.is-on { color: #1C6B4A; background: #E7F7EE; border-color: #A9DFC2; }
-.dd-clear { color: var(--brown, #6B4A32); border-color: #E6D8C5; background: #FFFDF8; }
+.dd-toggle.is-on { color: #1E6946; background: #E7F7F0; border-color: #AADEC6; }
+.dd-clear { color: var(--brown, #33496A); border-color: #C6D2E5; background: #F9FBFE; }
 .dd-toggle[disabled], .dd-clear[disabled] { opacity: 0.5; cursor: default; }
 /* 다크 모드 — 패널 바탕이 크림색으로 남아 글자가 묻히던 문제(2차 패치에서 함께 정리) */
 html[data-theme="dark"] .day-detail {
-  background: linear-gradient(170deg, #1C1813 0%, #171410 100%);
-  border-color: #3A3229;
-  box-shadow: inset 0 1px 0 #2A241C;
+  background: linear-gradient(170deg, #11171E 0%, #0E1319 100%);
+  border-color: #24303F;
+  box-shadow: inset 0 1px 0 #18222E;
 }
-html[data-theme="dark"] .day-detail__value { color: #F5E9DA; }
+html[data-theme="dark"] .day-detail__value { color: #DBE5F4; }
 html[data-theme="dark"] .day-detail__date,
 html[data-theme="dark"] .day-detail__clock,
 html[data-theme="dark"] .day-detail__compare,
-html[data-theme="dark"] .day-detail__memo { color: #B7A491; }
-html[data-theme="dark"] .day-detail__flag { color: #E6C89A; }
-html[data-theme="dark"] .dd-card { background: #1A1712; border-color: #3A3229; }
+html[data-theme="dark"] .day-detail__memo { color: #89A0BF; }
+html[data-theme="dark"] .day-detail__flag { color: #9CB9E4; }
+html[data-theme="dark"] .dd-card { background: #10151C; border-color: #24303F; }
 html[data-theme="dark"] .dd-card--auto { background: #131E2A; border-color: #2A3F55; }
-html[data-theme="dark"] .dd-card--auto.is-off { background: #1A1712; border-color: #3A3229; }
-html[data-theme="dark"] .dd-card__t { color: #E6D0B8; }
-html[data-theme="dark"] .dd-card__v { color: #F5E9DA; }
+html[data-theme="dark"] .dd-card--auto.is-off { background: #10151C; border-color: #24303F; }
+html[data-theme="dark"] .dd-card__t { color: #B9CBE5; }
+html[data-theme="dark"] .dd-card__v { color: #DBE5F4; }
 html[data-theme="dark"] .dd-card--auto .dd-card__v { color: #A9CBE8; }
-html[data-theme="dark"] .dd-card__hint { color: #B7A491; }
+html[data-theme="dark"] .dd-card__hint { color: #89A0BF; }
 html[data-theme="dark"] .dd-toggle { background: #16233B; border-color: #2C4A7A; color: #A9C6FF; }
-html[data-theme="dark"] .dd-toggle.is-on { background: #10301F; border-color: #1D6B42; color: #7BE0A8; }
-html[data-theme="dark"] .dd-clear { background: #231C15; border-color: #453A2C; color: #E6D0B8; }
-html[data-theme="dark"] .dd-sum-chip { color: #F2B49E; background: #2A1A12; border-color: #7C3B24; }
-html[data-theme="dark"] .dd-sum-chip.is-off { color: #B7A491; background: #231C15; border-color: #453A2C; }
+html[data-theme="dark"] .dd-toggle.is-on { background: #112F21; border-color: #1F6946; color: #7EDDB1; }
+html[data-theme="dark"] .dd-clear { background: #151B23; border-color: #2D3644; color: #B9CBE5; }
+html[data-theme="dark"] .dd-sum-chip { color: #A0C0F0; background: #131C29; border-color: #26487A; }
+html[data-theme="dark"] .dd-sum-chip.is-off { color: #89A0BF; background: #151B23; border-color: #2D3644; }
 
 /* ---------------- 폼 요소 ---------------- */
 
@@ -799,7 +799,7 @@ html[data-theme="dark"] .dd-sum-chip.is-off { color: #B7A491; background: #231C1
 
 .field__input {
   width: 100%;
-  border: 1px solid #E6D8C5;
+  border: 1px solid #C6D2E5;
   background: #FFFFFF;
   border-radius: 11px;
   padding: 8px 10px;
@@ -834,16 +834,16 @@ html[data-theme="dark"] .dd-sum-chip.is-off { color: #B7A491; background: #231C1
 }
 .btn:active { transform: scale(0.975); }
 .btn--primary {
-  background: linear-gradient(170deg, #7A5439 0%, #64432C 100%);
-  color: #FFF9F2;
-  box-shadow: 0 8px 18px -12px rgba(80, 52, 34, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  background: linear-gradient(170deg, #3B5378 0%, #2D4363 100%);
+  color: #F3F7FE;
+  box-shadow: 0 8px 18px -12px rgba(35, 53, 79, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.16);
 }
-.btn--primary:hover { background: linear-gradient(170deg, #85603F 0%, #5C3E28 100%); }
+.btn--primary:hover { background: linear-gradient(170deg, #415B83 0%, #293D5B 100%); }
 .btn--ghost {
-  background: #FFFDF8;
+  background: #F9FBFE;
   color: var(--brown);
-  border-color: #E2D1B9;
-  box-shadow: 0 2px 8px -6px rgba(55, 36, 28, 0.5);
+  border-color: #BACAE1;
+  box-shadow: 0 2px 8px -6px rgba(15, 23, 42, 0.5);
 }
 .btn--ghost:hover { background: var(--cream); }
 .btn--sm { padding: 6px 13px; font-size: 12.5px; }
@@ -854,7 +854,7 @@ html[data-theme="dark"] .dd-sum-chip.is-off { color: #B7A491; background: #231C1
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.08);
   border-color: rgba(255, 255, 255, 0.22);
-  color: #EAD9C4;
+  color: #C5D3E9;
   box-shadow: none;
 }
 .btn--chip:hover { background: rgba(255, 255, 255, 0.15); }
@@ -865,40 +865,40 @@ html[data-theme="dark"] .dd-sum-chip.is-off { color: #B7A491; background: #231C1
 
 .chart { display: block; width: 100%; height: auto; max-width: 100%; overflow: visible; }
 
-.chart .bar { fill: #EE9A78; transition: fill 0.15s ease; }
-.chart .bar:hover { fill: #E07F5C; }
-.chart .bar--sun { fill: #E9A9A1; }
+.chart .bar { fill: #7BA8EB; transition: fill 0.15s ease; }
+.chart .bar:hover { fill: #5F91DD; }
+.chart .bar--sun { fill: #A3BEE7; }
 .chart .bar--sat { fill: #8FB6D6; }
-.chart .bar--best { fill: #C15C43; }
-.chart .bar--goal-met { fill: #8FB377; }
-.chart .empty-dot { fill: transparent; stroke: #C6B4A1; stroke-width: 1.2; }
-.chart .grid-line { stroke: #F0E4D3; stroke-width: 1; stroke-dasharray: 3 5; }
-.chart .axis-line { stroke: #E2D0B9; stroke-width: 1; }
-.chart .axis-label { fill: #937F6C; font-size: 10.5px; font-family: inherit; letter-spacing: -0.01em; }
-.chart .bar-value { fill: #7A4F36; font-size: 10.5px; font-weight: 700; font-family: inherit; }
-.chart .today-line { stroke: #5F8450; stroke-width: 1; stroke-dasharray: 2 3; }
-.chart .today-label { fill: #5F8450; font-size: 9.5px; font-weight: 600; font-family: inherit; }
+.chart .bar--best { fill: #4676BE; }
+.chart .bar--goal-met { fill: #78B297; }
+.chart .empty-dot { fill: transparent; stroke: #A2B0C5; stroke-width: 1.2; }
+.chart .grid-line { stroke: #D4DFEF; stroke-width: 1; stroke-dasharray: 3 5; }
+.chart .axis-line { stroke: #BACAE1; stroke-width: 1; }
+.chart .axis-label { fill: #5F7BA0; font-size: 10.5px; font-family: inherit; letter-spacing: -0.01em; }
+.chart .bar-value { fill: #385278; font-size: 10.5px; font-weight: 700; font-family: inherit; }
+.chart .today-line { stroke: #51836C; stroke-width: 1; stroke-dasharray: 2 3; }
+.chart .today-label { fill: #51836C; font-size: 9.5px; font-weight: 600; font-family: inherit; }
 .chart .avg-line { stroke: #9B87C7; stroke-width: 1.1; stroke-dasharray: 1.5 4.5; stroke-opacity: 0.85; }
 .chart .avg-label { fill: #7E6BAE; font-size: 9px; font-family: inherit; }
 .chart .area { fill: rgba(107, 163, 201, 0.16); }
 .chart .line { fill: none; stroke: #4E86AE; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
-.chart .line-dot { fill: #FFFDF9; stroke: #4E86AE; stroke-width: 1.6; }
+.chart .line-dot { fill: #F9FBFF; stroke: #4E86AE; stroke-width: 1.6; }
 .chart .line-dot-ring { fill: none; stroke: #4E86AE; stroke-width: 1.2; opacity: 0.45; }
-.chart .label-chip { fill: rgba(255, 253, 249, 0.94); }
-.chart .line-dot--last { fill: #4E86AE; stroke: #FFFDF9; stroke-width: 2; }
-.chart .goal-line { stroke: #7FA46B; stroke-width: 1.4; stroke-dasharray: 5 4; }
-.chart .goal-label { fill: #5F8450; font-size: 10px; font-weight: 600; font-family: inherit; }
-.chart .goal-tick { stroke: #7FA46B; stroke-width: 2; }
+.chart .label-chip { fill: rgba(249, 251, 255, 0.94); }
+.chart .line-dot--last { fill: #4E86AE; stroke: #F9FBFF; stroke-width: 2; }
+.chart .goal-line { stroke: #6CA389; stroke-width: 1.4; stroke-dasharray: 5 4; }
+.chart .goal-label { fill: #51836C; font-size: 10px; font-weight: 600; font-family: inherit; }
+.chart .goal-tick { stroke: #6CA389; stroke-width: 2; }
 
 /* 요일별 미니 막대 — 요일마다 다른 색 */
-.chart .wb--mon { fill: #E88A6B; }
-.chart .wb--tue { fill: #E9B75C; }
-.chart .wb--wed { fill: #8FB377; }
+.chart .wb--mon { fill: #6E9EE5; }
+.chart .wb--tue { fill: #6095E5; }
+.chart .wb--wed { fill: #78B297; }
 .chart .wb--thu { fill: #7FAFD2; }
 .chart .wb--fri { fill: #A392CD; }
-.chart .wb--sat { fill: #D2765A; }
+.chart .wb--sat { fill: #5D8BCF; }
 .chart .wb--sun { fill: #D98BA0; }
-.chart .wd-label--sun { fill: #B4665A; }
+.chart .wd-label--sun { fill: #5C7EB2; }
 .chart .wd-label--sat { fill: #4E86AE; }
 
 .chart-legend {
@@ -911,10 +911,10 @@ html[data-theme="dark"] .dd-sum-chip.is-off { color: #B7A491; background: #231C1
   color: var(--muted);
 }
 .chart-legend__item { display: inline-flex; align-items: center; gap: 5px; }
-.chart-legend__dash { width: 14px; height: 0; border-top: 1.5px dashed #BFA98F; }
+.chart-legend__dash { width: 14px; height: 0; border-top: 1.5px dashed #90A2BE; }
 .chart-legend__dash--avg { border-top-color: #9B87C7; }
-.chart-legend__dot { width: 7px; height: 7px; border-radius: 50%; border: 1.2px solid #C6B4A1; }
-.chart-legend__bar { width: 8px; height: 9px; border-radius: 2.5px; background: #C15C43; }
+.chart-legend__dot { width: 7px; height: 7px; border-radius: 50%; border: 1.2px solid #A2B0C5; }
+.chart-legend__bar { width: 8px; height: 9px; border-radius: 2.5px; background: #4676BE; }
 
 .chart-empty {
   display: flex;
@@ -922,9 +922,9 @@ html[data-theme="dark"] .dd-sum-chip.is-off { color: #B7A491; background: #231C1
   align-items: center;
   gap: 7px;
   padding: 28px 12px;
-  border: 1px dashed #E7D8C3;
+  border: 1px dashed #C4D2E6;
   border-radius: 16px;
-  background: #FDF8F1;
+  background: #F1F6FD;
   color: var(--muted);
   font-size: 12.5px;
   text-align: center;
@@ -943,8 +943,8 @@ html[data-theme="dark"] .dd-sum-chip.is-off { color: #B7A491; background: #231C1
   margin: 0;
 }
 .goal-stats > div {
-  background: linear-gradient(170deg, #FDF7EE 0%, #FBF2E5 100%);
-  border: 1px solid #EEE1CF;
+  background: linear-gradient(170deg, #EEF4FD 0%, #E6EEFA 100%);
+  border: 1px solid #D0DCED;
   border-radius: 14px;
   padding: 9px 11px;
   box-shadow: inset 0 1px 0 #FFF;
@@ -962,9 +962,9 @@ html[data-theme="dark"] .dd-sum-chip.is-off { color: #B7A491; background: #231C1
 .streak-record {
   margin: 0;
   font-size: 12px;
-  color: #4F6B46;
-  background: linear-gradient(170deg, #F4F8EE 0%, #EBF2E2 100%);
-  border: 1px solid #DCE6D0;
+  color: #3E5573;
+  background: linear-gradient(170deg, #F8F4EE 0%, #F2ECE2 100%);
+  border: 1px solid #E6DED0;
   border-radius: 14px;
   padding: 10px 12px;
   line-height: 1.55;
@@ -999,12 +999,12 @@ html[data-theme="dark"] .dd-sum-chip.is-off { color: #B7A491; background: #231C1
   font-variant-numeric: tabular-nums;
   color: var(--espresso);
 }
-.goal-plan__value--up { color: #B05A3C; }
+.goal-plan__value--up { color: #3F6BAD; }
 .goal-apply { justify-self: start; }
 .goal-why {
   margin: 0;
   font-size: 12px;
-  color: #5C4A3C;
+  color: #354963;
   line-height: 1.6;
 }
 .goal-why:empty { display: none; }
@@ -1025,14 +1025,14 @@ html[data-theme="dark"] .dd-sum-chip.is-off { color: #B7A491; background: #231C1
 .briefing {
   overflow: hidden;
   background:
-    radial-gradient(120% 100% at 100% 0%, #4B312A 0%, rgba(75, 49, 42, 0) 58%),
-    linear-gradient(168deg, #3E2723 0%, #301E19 100%);
-  border-color: #33211C;
-  color: #F3E7D8;
-  box-shadow: 0 2px 4px rgba(48, 30, 25, 0.2), 0 24px 48px -30px rgba(48, 30, 25, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    radial-gradient(120% 100% at 100% 0%, #2B374A 0%, rgba(43, 55, 74, 0) 58%),
+    linear-gradient(168deg, #242E3D 0%, #1A222F 100%);
+  border-color: #1D2532;
+  color: #D9E3F2;
+  box-shadow: 0 2px 4px rgba(26, 34, 47, 0.2), 0 24px 48px -30px rgba(26, 34, 47, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
-.briefing .card__head h2 { color: #FBF3E7; font-size: 15.5px; }
-.card__hint--briefing { color: #B79C85; margin-top: 3px; }
+.briefing .card__head h2 { color: #E7EFFB; font-size: 15.5px; }
+.card__hint--briefing { color: #8699B6; margin-top: 3px; }
 .card__head--briefing { align-items: flex-start; }
 
 .briefing__art {
@@ -1041,7 +1041,7 @@ html[data-theme="dark"] .dd-sum-chip.is-off { color: #B7A491; background: #231C1
   top: 8px;
   width: 92px;
   height: auto;
-  color: rgba(243, 231, 216, 0.16);
+  color: rgba(217, 227, 242, 0.16);
   pointer-events: none;
 }
 
@@ -1056,7 +1056,7 @@ html[data-theme="dark"] .dd-sum-chip.is-off { color: #B7A491; background: #231C1
   margin: 9px 0 0;
   background: rgba(255, 255, 255, 0.09);
   border: 1px solid rgba(255, 255, 255, 0.16);
-  color: #E4D3BF;
+  color: #C0CEE3;
   font-weight: 600;
 }
 
@@ -1081,9 +1081,9 @@ html[data-theme="dark"] .dd-sum-chip.is-off { color: #B7A491; background: #231C1
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.18);
 }
-.briefing__bar i:first-child { background: rgba(214, 138, 112, 0.6); }
-.briefing__bar i:nth-child(2) { background: rgba(214, 184, 112, 0.55); }
-.briefing__bar i:nth-child(3) { background: rgba(140, 178, 128, 0.5); }
+.briefing__bar i:first-child { background: rgba(115, 153, 211, 0.6); }
+.briefing__bar i:nth-child(2) { background: rgba(115, 153, 211, 0.55); }
+.briefing__bar i:nth-child(3) { background: rgba(129, 177, 155, 0.5); }
 
 .briefing__filename {
   margin: 0 0 5px;
@@ -1091,25 +1091,25 @@ html[data-theme="dark"] .dd-sum-chip.is-off { color: #B7A491; background: #231C1
   border-bottom: 1px dashed rgba(255, 255, 255, 0.16);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 12px;
-  color: #F2DFC8;
+  color: #C9D9F1;
   letter-spacing: -0.01em;
 }
-.briefing__info { margin: 0 0 11px; font-size: 10.5px; color: #C6AC94; line-height: 1.5; }
+.briefing__info { margin: 0 0 11px; font-size: 10.5px; color: #95A8C5; line-height: 1.5; }
 .briefing__body p {
   margin: 0 0 11px;
   font-size: 13px;
   line-height: 1.78;
-  color: #F3E7D6;
+  color: #D7E2F2;
   letter-spacing: -0.008em;
 }
-.briefing__body p:first-child { color: #FFF6E8; }
+.briefing__body p:first-child { color: #EAF2FD; }
 .briefing__body p:last-child { margin-bottom: 0; }
 .briefing__note {
   margin: 12px 0 0;
   padding-top: 9px;
   border-top: 1px solid rgba(255, 255, 255, 0.1);
   font-size: 10px;
-  color: #A38C77;
+  color: #6C89AE;
   line-height: 1.55;
 }
 
@@ -1132,32 +1132,32 @@ html[data-theme="dark"] .dd-sum-chip.is-off { color: #B7A491; background: #231C1
   font-size: 12.5px !important;
   font-weight: 700 !important;
   border-radius: 999px !important;
-  background: linear-gradient(170deg, #F2B77F 0%, #DE8B5B 100%) !important;
-  color: #3A231A !important;
-  border: 1px solid rgba(255, 240, 226, 0.5) !important;
-  box-shadow: 0 3px 0 rgba(120, 66, 38, 0.55), 0 10px 18px -12px rgba(0, 0, 0, 0.85) !important;
+  background: linear-gradient(170deg, #82AEEF 0%, #5E90DB 100%) !important;
+  color: #1B2739 !important;
+  border: 1px solid rgba(228, 238, 253, 0.5) !important;
+  box-shadow: 0 3px 0 rgba(40, 71, 118, 0.55), 0 10px 18px -12px rgba(0, 0, 0, 0.85) !important;
 }
-.card.briefing .briefing__request:hover { background: linear-gradient(170deg, #F8C795 0%, #E4935F 100%) !important; color: #3A231A !important; border-color: rgba(255, 244, 232, 0.7) !important; }
+.card.briefing .briefing__request:hover { background: linear-gradient(170deg, #97BDF6 0%, #6295E1 100%) !important; color: #1B2739 !important; border-color: rgba(234, 242, 253, 0.7) !important; }
 .card.briefing .briefing__request:active { transform: translateY(2px); box-shadow: none !important; }
 .card.briefing .briefing__request[disabled] { cursor: default; }
 .card.briefing .briefing__request[disabled]:active { transform: none; }
 .card.briefing .briefing__request--busy {
   background: rgba(255, 255, 255, 0.14) !important;
-  color: #F7ECD9 !important;
+  color: #DAE5F6 !important;
   border-color: rgba(255, 255, 255, 0.28) !important;
   box-shadow: none !important;
 }
 .card.briefing .briefing__request--waiting,
 .card.briefing .briefing__request--sent {
-  background: rgba(122, 168, 108, 0.3) !important;
-  color: #EAF6E0 !important;
-  border-color: rgba(168, 204, 155, 0.6) !important;
+  background: rgba(110, 166, 140, 0.3) !important;
+  color: #E1F5EC !important;
+  border-color: rgba(156, 203, 181, 0.6) !important;
   box-shadow: none !important;
 }
 .card.briefing .briefing__request--error {
-  background: rgba(214, 120, 96, 0.34) !important;
-  color: #FFE6DA !important;
-  border-color: rgba(226, 156, 132, 0.65) !important;
+  background: rgba(99, 144, 211, 0.34) !important;
+  color: #DDE9FC !important;
+  border-color: rgba(134, 170, 224, 0.65) !important;
   box-shadow: none !important;
 }
 .briefing__request-note {
@@ -1165,7 +1165,7 @@ html[data-theme="dark"] .dd-sum-chip.is-off { color: #B7A491; background: #231C1
   min-width: 0;
   margin: 0;
   font-size: 10.5px;
-  color: #C7AC90;
+  color: #91A6C6;
   line-height: 1.55;
 }
 .briefing__request-note:empty { display: none; }
@@ -1177,39 +1177,39 @@ html[data-theme="dark"] .dd-sum-chip.is-off { color: #B7A491; background: #231C1
    다크 모드 규칙(html[data-theme="dark"])은 그대로 둔다. */
 html:not([data-theme="dark"]) .card.briefing {
   background:
-    radial-gradient(120% 100% at 100% 0%, #4A2F26 0%, rgba(74, 47, 38, 0) 58%),
-    linear-gradient(168deg, #33201A 0%, #1F1310 100%) !important;
-  border-color: #1A100D !important;
-  box-shadow: 0 2px 4px rgba(31, 19, 16, 0.18), 0 24px 48px -30px rgba(31, 19, 16, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
-  color: #FBF1E4 !important;
+    radial-gradient(120% 100% at 100% 0%, #273549 0%, rgba(39, 53, 73, 0) 58%),
+    linear-gradient(168deg, #1B2432 0%, #10161F 100%) !important;
+  border-color: #0D121A !important;
+  box-shadow: 0 2px 4px rgba(16, 22, 31, 0.18), 0 24px 48px -30px rgba(16, 22, 31, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.07) !important;
+  color: #E5EDFA !important;
 }
-html:not([data-theme="dark"]) .briefing .card__head h2 { color: #FFF7EA !important; }
-html:not([data-theme="dark"]) .briefing .card__hint--briefing { color: #DCC3A9 !important; }
+html:not([data-theme="dark"]) .briefing .card__head h2 { color: #ECF3FD !important; }
+html:not([data-theme="dark"]) .briefing .card__hint--briefing { color: #AABEDB !important; }
 html:not([data-theme="dark"]) .briefing .chip--dark {
   background: rgba(255, 255, 255, 0.15) !important;
   border-color: rgba(255, 255, 255, 0.32) !important;
-  color: #FBEEDC !important;
+  color: #DDE9FA !important;
 }
 html:not([data-theme="dark"]) .briefing .btn--chip {
   background: rgba(255, 255, 255, 0.13) !important;
   border-color: rgba(255, 255, 255, 0.32) !important;
-  color: #F6E8D6 !important;
+  color: #D7E3F5 !important;
   box-shadow: none !important;
 }
 html:not([data-theme="dark"]) .briefing__file {
   background: rgba(0, 0, 0, 0.34) !important;
   border-color: rgba(255, 255, 255, 0.17) !important;
 }
-html:not([data-theme="dark"]) .briefing__filename { color: #FFEBD2 !important; }
-html:not([data-theme="dark"]) .briefing__info { color: #E6D0B8 !important; }
-html:not([data-theme="dark"]) .briefing__body p { color: #F8EEDF !important; }
-html:not([data-theme="dark"]) .briefing__body p:first-child { color: #FFFBF3 !important; }
+html:not([data-theme="dark"]) .briefing__filename { color: #D5E5FC !important; }
+html:not([data-theme="dark"]) .briefing__info { color: #B9CBE5 !important; }
+html:not([data-theme="dark"]) .briefing__body p { color: #E0E9F7 !important; }
+html:not([data-theme="dark"]) .briefing__body p:first-child { color: #F4F8FE !important; }
 html:not([data-theme="dark"]) .briefing__note {
-  color: #CFB79D !important;
+  color: #9EB1CE !important;
   border-top-color: rgba(255, 255, 255, 0.15) !important;
 }
 html:not([data-theme="dark"]) .briefing__actions { border-top-color: rgba(255, 255, 255, 0.17) !important; }
-html:not([data-theme="dark"]) .briefing__request-note { color: #DDC3A8 !important; }
+html:not([data-theme="dark"]) .briefing__request-note { color: #A9BDDC !important; }
 
 /* ---------------- 공부 도구 (탭 · 스톱워치 · D-Day) ---------------- */
 
@@ -1220,10 +1220,10 @@ html:not([data-theme="dark"]) .briefing__request-note { color: #DDC3A8 !importan
   gap: 5px;
   margin: 13px 0 3px;
   padding: 4px;
-  background: #F6EEDF;
-  border: 1px solid #EFE0C9;
+  background: #E0E8F5;
+  border: 1px solid #CAD8EE;
   border-radius: 999px;
-  box-shadow: inset 0 1px 2px rgba(107, 74, 50, 0.06);
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.06);
 }
 
 .tab {
@@ -1233,7 +1233,7 @@ html:not([data-theme="dark"]) .briefing__request-note { color: #DDC3A8 !importan
   border-radius: 999px;
   padding: 9px 8px;
   background: transparent;
-  color: #7B6453;
+  color: #496385;
   font: inherit;
   font-size: 12.5px;
   font-weight: 700;
@@ -1244,12 +1244,12 @@ html:not([data-theme="dark"]) .briefing__request-note { color: #DDC3A8 !importan
   -webkit-tap-highlight-color: transparent;
 }
 .tab:active { transform: scale(0.98); }
-.tab--coral { --tab-a: #EE9475; --tab-b: #C15C43; }
-.tab--amber { --tab-a: #EDBB5C; --tab-b: #C08A2E; }
+.tab--coral { --tab-a: #78A6EB; --tab-b: #4676BE; }
+.tab--amber { --tab-a: #6097E9; --tab-b: #3269BC; }
 .tab.is-active {
   color: #FFFFFF;
   background: linear-gradient(135deg, var(--tab-a) 0%, var(--tab-b) 100%);
-  box-shadow: 0 8px 16px -12px rgba(90, 51, 33, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.26);
+  box-shadow: 0 8px 16px -12px rgba(37, 99, 235, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.26);
 }
 
 .tab-panel { margin-top: 12px; }
@@ -1261,10 +1261,10 @@ html:not([data-theme="dark"]) .briefing__request-note { color: #DDC3A8 !importan
   text-align: center;
   padding: 14px 12px 13px;
   border-radius: 18px;
-  border: 1px solid #F2DEC9;
+  border: 1px solid #CADAF1;
   background:
-    radial-gradient(85% 90% at 50% 0%, #FFF6EA 0%, rgba(255, 246, 234, 0) 70%),
-    linear-gradient(170deg, #FFFCF7 0%, #FDF2E4 100%);
+    radial-gradient(85% 90% at 50% 0%, #ECF3FD 0%, rgba(236, 243, 253, 0) 70%),
+    linear-gradient(170deg, #F8FAFE 0%, #E5EEFC 100%);
   box-shadow: inset 0 1px 0 #FFF;
 }
 
@@ -1279,7 +1279,7 @@ html:not([data-theme="dark"]) .briefing__request-note { color: #DDC3A8 !importan
 }
 @supports ((-webkit-background-clip: text) or (background-clip: text)) {
   .stopwatch__time {
-    background: linear-gradient(112deg, #B0492F 0%, #C08A2E 38%, #B9732A 62%, #5F8450 100%);
+    background: linear-gradient(112deg, #3263AD 0%, #3269BC 38%, #2E64B5 62%, #51836C 100%);
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -1309,20 +1309,20 @@ html:not([data-theme="dark"]) .briefing__request-note { color: #DDC3A8 !importan
 }
 
 .btn--start {
-  background: linear-gradient(170deg, #93B77D 0%, #6C9159 100%);
-  color: #FFFDF8;
-  box-shadow: 0 10px 20px -14px rgba(95, 132, 80, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  background: linear-gradient(170deg, #7EB69C 0%, #5A9077 100%);
+  color: #F9FBFE;
+  box-shadow: 0 10px 20px -14px rgba(81, 131, 108, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.24);
 }
 .btn--start:hover { filter: brightness(1.05); }
 .btn--pause {
-  background: linear-gradient(170deg, #EDBB5C 0%, #C08A2E 100%);
-  color: #4A3517;
-  box-shadow: 0 10px 20px -14px rgba(192, 138, 46, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  background: linear-gradient(170deg, #6097E9 0%, #3269BC 100%);
+  color: #182C49;
+  box-shadow: 0 10px 20px -14px rgba(50, 105, 188, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.3);
 }
 .btn--save {
-  background: linear-gradient(170deg, #E88263 0%, #C15C43 100%);
-  color: #FFF8F2;
-  box-shadow: 0 10px 20px -14px rgba(193, 92, 67, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  background: linear-gradient(170deg, #6699E5 0%, #4676BE 100%);
+  color: #F3F7FE;
+  box-shadow: 0 10px 20px -14px rgba(37, 99, 235, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 .btn--save:hover { filter: brightness(1.04); }
 
@@ -1340,10 +1340,10 @@ html:not([data-theme="dark"]) .briefing__request-note { color: #DDC3A8 !importan
   text-align: center;
   padding: 14px 12px 13px;
   border-radius: 18px;
-  border: 1px solid #F0DFC2;
+  border: 1px solid #C3D5EF;
   background:
-    radial-gradient(85% 90% at 50% 0%, #FFF8E6 0%, rgba(255, 248, 230, 0) 70%),
-    linear-gradient(170deg, #FFFDF8 0%, #FDF4E2 100%);
+    radial-gradient(85% 90% at 50% 0%, #E8F0FD 0%, rgba(232, 240, 253, 0) 70%),
+    linear-gradient(170deg, #F9FBFE 0%, #E3EDFC 100%);
   box-shadow: inset 0 1px 0 #FFF;
 }
 .exam__dday {
@@ -1354,7 +1354,7 @@ html:not([data-theme="dark"]) .briefing__request-note { color: #DDC3A8 !importan
   font-variant-numeric: tabular-nums;
   color: var(--coral-deep);
 }
-.exam.is-empty .exam__dday { color: #B3A08C; }
+.exam.is-empty .exam__dday { color: #839CBC; }
 .exam.is-past .exam__dday { color: var(--lavender-deep); }
 .exam__date {
   margin: 0;
@@ -1395,8 +1395,8 @@ html:not([data-theme="dark"]) .briefing__request-note { color: #DDC3A8 !importan
   min-width: 0;
   padding: 9px 11px 10px;
   border-radius: 13px;
-  border: 1px solid #E7DAC6;
-  background: linear-gradient(170deg, #FFFDF8 0%, #FBF5EA 100%);
+  border: 1px solid #C7D3E6;
+  background: linear-gradient(170deg, #F9FBFE 0%, #EAF1FB 100%);
 }
 .badge-scope__box--month {
   border-color: #D8E3F1;
@@ -1406,14 +1406,14 @@ html:not([data-theme="dark"]) .briefing__request-note { color: #DDC3A8 !importan
   font-size: 10px;
   font-weight: 800;
   letter-spacing: -0.01em;
-  color: #8A6A4E;
+  color: #506688;
 }
 .badge-scope__box--month .badge-scope__tag { color: #3E6E9E; }
 .badge-scope__value {
   font-size: 13.5px;
   font-weight: 800;
   letter-spacing: -0.02em;
-  color: #5A4231;
+  color: #324259;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
   word-break: keep-all;
@@ -1434,7 +1434,7 @@ html:not([data-theme="dark"]) .briefing__request-note { color: #DDC3A8 !importan
   overflow-wrap: anywhere;
   word-break: keep-all;
 }
-.badge-policy strong { color: #55764C; font-weight: 800; }
+.badge-policy strong { color: #445D7E; font-weight: 800; }
 
 .badge-grid {
   display: grid;
@@ -1446,7 +1446,7 @@ html:not([data-theme="dark"]) .briefing__request-note { color: #DDC3A8 !importan
 .badge {
   --tone: var(--caramel);
   --tone-deep: var(--brown);
-  --tone-wash: rgba(176, 121, 75, 0.1);
+  --tone-wash: rgba(37, 99, 235, 0.1);
   position: relative;
   overflow: hidden;
   display: grid;
@@ -1454,8 +1454,8 @@ html:not([data-theme="dark"]) .briefing__request-note { color: #DDC3A8 !importan
   min-width: 0;
   padding: 10px 11px 9px;
   border-radius: 15px;
-  border: 1px solid #EFE2D0;
-  background: linear-gradient(170deg, #FFFDF9 0%, #FBF4E9 100%);
+  border: 1px solid #D1DDEE;
+  background: linear-gradient(170deg, #F9FBFF 0%, #E9F0FB 100%);
   box-shadow: var(--shadow-sm), inset 0 1px 0 #FFF;
 }
 .badge::after {
@@ -1469,10 +1469,10 @@ html:not([data-theme="dark"]) .briefing__request-note { color: #DDC3A8 !importan
   background: radial-gradient(circle, var(--tone-wash), transparent 70%);
   pointer-events: none;
 }
-.badge--coral { --tone: var(--coral); --tone-deep: var(--coral-deep); --tone-wash: rgba(221, 116, 87, 0.2); }
-.badge--sage { --tone: var(--sage); --tone-deep: var(--sage-deep); --tone-wash: rgba(127, 164, 107, 0.22); }
+.badge--coral { --tone: var(--coral); --tone-deep: var(--coral-deep); --tone-wash: rgba(90, 141, 218, 0.2); }
+.badge--sage { --tone: var(--sage); --tone-deep: var(--sage-deep); --tone-wash: rgba(108, 163, 137, 0.22); }
 .badge--sky { --tone: var(--sky); --tone-deep: var(--sky-deep); --tone-wash: rgba(107, 163, 201, 0.22); }
-.badge--amber { --tone: var(--amber-deep); --tone-deep: #A97A1F; --tone-wash: rgba(227, 174, 78, 0.24); }
+.badge--amber { --tone: var(--amber-deep); --tone-deep: #2257A6; --tone-wash: rgba(82, 138, 223, 0.24); }
 .badge--lavender { --tone: var(--lavender); --tone-deep: var(--lavender-deep); --tone-wash: rgba(155, 135, 199, 0.24); }
 
 .badge__emoji {
@@ -1494,7 +1494,7 @@ html:not([data-theme="dark"]) .briefing__request-note { color: #DDC3A8 !importan
   font-size: 12.5px;
   font-weight: 700;
   letter-spacing: -0.02em;
-  color: #6F5D4E;
+  color: #455B78;
   line-height: 1.3;
   overflow-wrap: anywhere;
   word-break: keep-all;
@@ -1526,7 +1526,7 @@ html:not([data-theme="dark"]) .briefing__request-note { color: #DDC3A8 !importan
   height: 5px;
   margin-top: 7px;
   border-radius: 999px;
-  background: #EFE6D8;
+  background: #D9E1EE;
   overflow: hidden;
 }
 .badge__fill {
@@ -1550,7 +1550,7 @@ html:not([data-theme="dark"]) .briefing__request-note { color: #DDC3A8 !importan
 .badge.is-earned {
   border-color: var(--tone);
   background: linear-gradient(168deg, #FFFFFF 0%, var(--tone-wash) 100%);
-  box-shadow: 0 1px 2px rgba(55, 36, 28, 0.05), 0 12px 22px -18px var(--tone-deep), inset 0 1px 0 #FFF;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 12px 22px -18px var(--tone-deep), inset 0 1px 0 #FFF;
 }
 .badge.is-earned .badge__emoji {
   filter: none;
@@ -1582,13 +1582,13 @@ html:not([data-theme="dark"]) .briefing__request-note { color: #DDC3A8 !importan
   margin: 9px 0 0;
   padding: 9px 12px;
   border-radius: 13px;
-  border: 1px dashed #CFE0D2;
-  background: linear-gradient(170deg, #F7FBF2 0%, #EFF6E8 100%);
+  border: 1px dashed #CCD6E3;
+  background: linear-gradient(170deg, #FBF8F2 0%, #F6F1E8 100%);
   font-size: 11.5px;
-  color: #4F6B46;
+  color: #3E5573;
   line-height: 1.5;
 }
-.insight strong { color: #3F5A37; }
+.insight strong { color: #38594A; }
 
 /* ---------------- 데이터 관리 / 푸터 ---------------- */
 
@@ -1608,12 +1608,12 @@ html:not([data-theme="dark"]) .briefing__request-note { color: #DDC3A8 !importan
   width: 46px;
   height: auto;
   margin: 0 auto 6px;
-  color: rgba(139, 118, 99, 0.45);
+  color: rgba(87, 115, 151, 0.45);
 }
 .footer p { margin: 0 0 4px; }
 .footer__small { font-size: 10.5px; opacity: 0.85; }
 
-.fatal { color: #A03E32; font-size: 13px; }
+.fatal { color: #355F9D; font-size: 13px; }
 
 .toast {
   position: fixed;
@@ -1621,13 +1621,13 @@ html:not([data-theme="dark"]) .briefing__request-note { color: #DDC3A8 !importan
   bottom: 22px;
   transform: translate(-50%, 14px);
   max-width: calc(100% - 32px);
-  background: linear-gradient(170deg, #43302A 0%, #2F1E19 100%);
-  color: #FFF6E9;
+  background: linear-gradient(170deg, #2B3442 0%, #1A222E 100%);
+  color: #EBF2FD;
   border-radius: 999px;
   padding: 10px 18px;
   font-size: 12.5px;
   text-align: center;
-  box-shadow: 0 16px 30px -18px rgba(47, 30, 25, 0.9);
+  box-shadow: 0 16px 30px -18px rgba(26, 34, 46, 0.9);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.22s ease, transform 0.22s ease;
@@ -3981,7 +3981,7 @@ html[data-theme="dark"] .hm-item-state.is-miss { color: #FACC15; border-color: #
    맞춘다. fx.css 뒤에 불러오고, fx.css 가 !important 로 잡은 곳은
    같은 !important 로 덮는다.
 
-   · 바탕 #141210 · 카드 #211B16 · 선 #3A322A · 글 #F4E9DA · 보조 #B7A491
+   · 바탕 #212833 · 카드 #28303E · 선 #384357 · 글 #C7D9F0 · 보조 #9FACC2
    · 달력 열농도는 밝기 대신 채도로 구분한다(l1→l4 로 점점 진한 코랄).
    ============================================================ */
 
@@ -3989,38 +3989,38 @@ html[data-theme="dark"] {
   color-scheme: dark;
 
   /* 트래커 팔레트 — styles.css 의 변수를 다크용으로 갈아 끼운다 */
-  --ivory: #141210;
-  --ivory-2: #1C1713;
-  --paper: #211B16;
-  --cream: #2A231C;
-  --sand: #3A2F25;
-  --line: #3A322A;
-  --line-soft: #2F2822;
-  --brown: #E4CFB8;
-  --brown-deep: #F0DDC7;
-  --espresso: #F4E9DA;
-  --caramel: #D6A273;
-  --caramel-soft: #A97C55;
-  --muted: #B7A491;
-  --gold: #E2B466;
-  --green: #8FB482;
-  --green-soft: #24301F;
-  --rose: #D18D7F;
+  --ivory: #212833;
+  --ivory-2: #252C39;
+  --paper: #28303E;
+  --cream: #2D3646;
+  --sand: #3B4A5E;
+  --line: #384357;
+  --line-soft: #313B4D;
+  --brown: #B7CBE5;
+  --brown-deep: #C6D8F1;
+  --espresso: #C7D9F0;
+  --caramel: #719ED8;
+  --caramel-soft: #5379AB;
+  --muted: #9FACC2;
+  --gold: #639BE5;
+  --green: #83B39D;
+  --green-soft: #303A4B;
+  --rose: #7DA2D3;
   --blue: #93AAC9;
 
-  --coral: #E08363;
-  --coral-deep: #F0A184;
-  --coral-soft: #432A20;
-  --terracotta: #D07A56;
-  --sage: #8CA878;
-  --sage-deep: #A7C28E;
-  --sage-soft: #23301D;
+  --coral: #6099E3;
+  --coral-deep: #81B2F3;
+  --coral-soft: #304969;
+  --terracotta: #538AD3;
+  --sage: #8998B3;
+  --sage-deep: #C3AF8D;
+  --sage-soft: #3B5E4E;
   --sky: #8BB4D2;
   --sky-deep: #A8C8DF;
   --sky-soft: #1B2A38;
-  --amber: #E3B25E;
-  --amber-deep: #EFC474;
-  --amber-soft: #33280F;
+  --amber: #5B97E6;
+  --amber-deep: #71A9F2;
+  --amber-soft: #214778;
   --lavender: #AE9BD3;
   --lavender-deep: #C1B2DF;
   --lavender-soft: #251F35;
@@ -4028,43 +4028,43 @@ html[data-theme="dark"] {
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, .55), 0 6px 16px -10px rgba(0, 0, 0, .9);
   --shadow: 0 1px 2px rgba(0, 0, 0, .55), 0 14px 34px -20px rgba(0, 0, 0, .95);
   --shadow-lg: 0 2px 4px rgba(0, 0, 0, .6), 0 22px 44px -26px rgba(0, 0, 0, 1);
-  --ring: 0 0 0 3px rgba(214, 162, 115, .22);
+  --ring: 0 0 0 3px rgba(96, 165, 250, .22);
 }
 
 /* ── 바탕 ─────────────────────────────────────────────── */
 html[data-theme="dark"] body {
-  background-color: #141210 !important;
+  background-color: #212833 !important;
   background-image:
-    radial-gradient(620px 340px at 92% -8%, rgba(224, 131, 99, .16) 0%, transparent 66%),
+    radial-gradient(620px 340px at 92% -8%, rgba(59, 130, 246, .16) 0%, transparent 66%),
     radial-gradient(520px 320px at 2% 2%, rgba(107, 163, 201, .12) 0%, transparent 62%),
-    radial-gradient(90% 60% at 50% -10%, rgba(60, 46, 34, .55) 0%, transparent 60%) !important;
+    radial-gradient(90% 60% at 50% -10%, rgba(37, 99, 235, .55) 0%, transparent 60%) !important;
   color: var(--espresso);
 }
 
 /* ── 히어로 ───────────────────────────────────────────── */
 html[data-theme="dark"] .hero {
   background:
-    radial-gradient(70% 90% at 100% 0%, rgba(224, 131, 99, .18) 0%, rgba(224, 131, 99, 0) 58%),
-    radial-gradient(66% 80% at 0% 6%, rgba(140, 168, 120, .14) 0%, rgba(140, 168, 120, 0) 56%),
+    radial-gradient(70% 90% at 100% 0%, rgba(59, 130, 246, .18) 0%, rgba(59, 130, 246, 0) 58%),
+    radial-gradient(66% 80% at 0% 6%, rgba(16, 185, 129, .14) 0%, rgba(16, 185, 129, 0) 56%),
     radial-gradient(60% 70% at 76% 100%, rgba(139, 180, 210, .16) 0%, rgba(139, 180, 210, 0) 60%),
-    linear-gradient(178deg, #1F1913 0%, #191410 60%, #141210 100%);
-  border-bottom-color: #2E2620;
+    linear-gradient(178deg, #394A60 0%, #232A36 60%, #212833 100%);
+  border-bottom-color: #303A4B;
 }
 html[data-theme="dark"] .hero__glow { opacity: .5; }
-html[data-theme="dark"] .hero__art { color: rgba(228, 207, 184, .18); }
+html[data-theme="dark"] .hero__art { color: rgba(203, 213, 225, .18); }
 
 html[data-theme="dark"] .brand__mark {
-  background: linear-gradient(160deg, #2A231C 0%, #1E1814 100%);
-  border-color: #3A2F25;
+  background: linear-gradient(160deg, #2D3646 0%, #262E3B 100%);
+  border-color: #3B4A5E;
   color: var(--brown);
   box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255, 255, 255, .05);
 }
-html[data-theme="dark"] .brand__eyebrow { color: #A08C79; }
+html[data-theme="dark"] .brand__eyebrow { color: #8595B1; }
 html[data-theme="dark"] .brand__title { color: var(--espresso); }
 
 html[data-theme="dark"] .hero__goal {
-  background: linear-gradient(160deg, rgba(36, 29, 23, .96) 0%, rgba(28, 23, 19, .94) 100%);
-  border-color: #3A2F25;
+  background: linear-gradient(160deg, rgba(30, 41, 59, .96) 0%, rgba(23, 33, 51, .94) 100%);
+  border-color: #3B4A5E;
   box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255, 255, 255, .05);
 }
 html[data-theme="dark"] .goal-head strong { color: var(--espresso); }
@@ -4072,29 +4072,29 @@ html[data-theme="dark"] .hero__value { color: var(--espresso); }
 
 /* 동기화 배지 — 아이보리 알약이 어둠에 떠 보이던 것 */
 html[data-theme="dark"] .sync-badge {
-  background: #221C17;
-  border-color: #3A322A;
-  color: #C9B8A5;
+  background: #28313F;
+  border-color: #384357;
+  color: #A4B4CA;
   box-shadow: none;
 }
-html[data-theme="dark"] .sync-badge--idle { border-color: #3A322A; color: #B7A491; }
-html[data-theme="dark"] .sync-badge--syncing { border-color: #5A4419; color: #EFC474; background: #2A2113; }
-html[data-theme="dark"] .sync-badge--ok { border-color: #2A4426; color: #9FD08F; background: #17251A; }
-html[data-theme="dark"] .sync-badge--error { border-color: #5A2A24; color: #F0958A; background: #2A1715; }
-html[data-theme="dark"] .sync-badge--off { border-color: #3A322A; color: #A08C79; background: #221C17; }
+html[data-theme="dark"] .sync-badge--idle { border-color: #384357; color: #9FACC2; }
+html[data-theme="dark"] .sync-badge--syncing { border-color: #1F467A; color: #71A9F2; background: #2E486B; }
+html[data-theme="dark"] .sync-badge--ok { border-color: #38614E; color: #91CEB2; background: #3C5D4E; }
+html[data-theme="dark"] .sync-badge--error { border-color: #2A486F; color: #87B6F3; background: #324967; }
+html[data-theme="dark"] .sync-badge--off { border-color: #384357; color: #8595B1; background: #28313F; }
 
 /* 진행 막대 — 밝은 트랙 */
-html[data-theme="dark"] .progress { background: #322920; box-shadow: inset 0 1px 2px rgba(0, 0, 0, .6); }
+html[data-theme="dark"] .progress { background: #313C4D; box-shadow: inset 0 1px 2px rgba(0, 0, 0, .6); }
 
 /* ── 한눈에 보기 (지표 카드) ───────────────────────────── */
 html[data-theme="dark"] .metric {
-  background: linear-gradient(170deg, #241E18 0%, #1D1813 100%);
-  border-color: #3A322A;
+  background: linear-gradient(170deg, #293241 0%, #252D3A 100%);
+  border-color: #384357;
   box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255, 255, 255, .04);
 }
 html[data-theme="dark"] .metric::after { opacity: .45; }
-html[data-theme="dark"] .metric--primary { background: linear-gradient(165deg, #2B211A 0%, #231A14 100%); border-color: #4A3226; }
-html[data-theme="dark"] .metric--accent { background: linear-gradient(165deg, #21261B 0%, #1B2016 100%); border-color: #34402C; }
+html[data-theme="dark"] .metric--primary { background: linear-gradient(165deg, #394A60 0%, #374A62 100%); border-color: #334966; }
+html[data-theme="dark"] .metric--accent { background: linear-gradient(165deg, #2B3444 0%, #272F3D 100%); border-color: #3B475C; }
 html[data-theme="dark"] .metric__value { color: var(--espresso); }
 html[data-theme="dark"] .metric__label,
 html[data-theme="dark"] .metric__sub { color: var(--muted); }
@@ -4102,37 +4102,37 @@ html[data-theme="dark"] .metric__icon { background: rgba(255, 255, 255, .06); }
 
 /* 섹션 머리 */
 html[data-theme="dark"] .section__hint,
-html[data-theme="dark"] .data-note { color: #A08C79; }
+html[data-theme="dark"] .data-note { color: #8595B1; }
 
 /* ── 카드(공부 도구·달력·브리핑·기록) ───────────────────── */
 html[data-theme="dark"] .card {
-  background: linear-gradient(175deg, #221C17 0%, #1C1713 100%) !important;
-  border-color: #3A322A !important;
+  background: linear-gradient(175deg, #28313F 0%, #252C39 100%) !important;
+  border-color: #384357 !important;
   box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, .04) !important;
 }
 html[data-theme="dark"] .card__hint,
-html[data-theme="dark"] .card__head p { color: #A08C79; }
+html[data-theme="dark"] .card__head p { color: #8595B1; }
 
 /* ── 공부 도구 탭 ──────────────────────────────────────── */
 html[data-theme="dark"] .tabs {
-  background: #271F19;
-  border-color: #3A322A;
+  background: #2B3443;
+  border-color: #384357;
   box-shadow: inset 0 1px 2px rgba(0, 0, 0, .5);
 }
-html[data-theme="dark"] .tab { color: #C9B8A5; }
-html[data-theme="dark"] .tab.is-active { color: #FFF8F2; }
+html[data-theme="dark"] .tab { color: #A4B4CA; }
+html[data-theme="dark"] .tab.is-active { color: #BCD7FB; }
 
 /* 스톱워치 · D-Day 판 */
 html[data-theme="dark"] .stopwatch,
 html[data-theme="dark"] .exam {
-  border-color: #3A322A;
+  border-color: #384357;
   background:
-    radial-gradient(85% 90% at 50% 0%, rgba(224, 131, 99, .12) 0%, rgba(224, 131, 99, 0) 70%),
-    linear-gradient(170deg, #221C17 0%, #1B1612 100%);
+    radial-gradient(85% 90% at 50% 0%, rgba(59, 130, 246, .12) 0%, rgba(59, 130, 246, 0) 70%),
+    linear-gradient(170deg, #28313F 0%, #242B38 100%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04);
 }
 html[data-theme="dark"] .stopwatch__time {
-  background: linear-gradient(112deg, #F0A184 0%, #EFC474 38%, #E2B466 62%, #A7C28E 100%);
+  background: linear-gradient(112deg, #81B2F3 0%, #71A9F2 38%, #639BE5 62%, #C3AF8D 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -4142,52 +4142,52 @@ html[data-theme="dark"] .stopwatch__today { color: var(--brown); }
 
 /* ── 달력 ─────────────────────────────────────────────── */
 html[data-theme="dark"] .month-nav {
-  background: #221C17;
-  border-color: #3A322A;
+  background: #28313F;
+  border-color: #384357;
   box-shadow: var(--shadow-sm);
 }
 html[data-theme="dark"] .month-nav__btn { color: var(--brown); }
-html[data-theme="dark"] .month-nav__btn:hover { background: #2A231C; }
-html[data-theme="dark"] .month-nav__btn:active { background: #3A2F25; }
+html[data-theme="dark"] .month-nav__btn:hover { background: #2D3646; }
+html[data-theme="dark"] .month-nav__btn:active { background: #3B4A5E; }
 html[data-theme="dark"] .month-nav__label { color: var(--espresso); }
 
-html[data-theme="dark"] .calendar__dow { color: #A08C79; }
-html[data-theme="dark"] .calendar__dow--sun { color: #D18D7F; }
+html[data-theme="dark"] .calendar__dow { color: #8595B1; }
+html[data-theme="dark"] .calendar__dow--sun { color: #7DA2D3; }
 html[data-theme="dark"] .calendar__dow--sat { color: #93AAC9; }
 
 html[data-theme="dark"] .day { color: var(--espresso); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04); }
 html[data-theme="dark"] .day:hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04), 0 4px 12px -8px rgba(0, 0, 0, .9); }
 html[data-theme="dark"] .day--none {
-  background: #1E1915;
-  border-color: #2E2620;
+  background: #262E3C;
+  border-color: #303A4B;
 }
-html[data-theme="dark"] .day--none .day__num { color: #B7A491; }
-html[data-theme="dark"] .day--none .day__time { color: #8B7663; }
-html[data-theme="dark"] .day--none:hover { background: #26201A; }
-html[data-theme="dark"] .day--l1 { background: linear-gradient(170deg, #3A2C1E 0%, #33261A 100%); border-color: #4A3826; }
-html[data-theme="dark"] .day--l1 .day__num { color: #F3DFC2; }
-html[data-theme="dark"] .day--l1 .day__time { color: #D8BE9C; }
-html[data-theme="dark"] .day--l2 { background: linear-gradient(170deg, #5A3A25 0%, #4C301E 100%); border-color: #6E4A2E; }
-html[data-theme="dark"] .day--l2 .day__num { color: #FFE9D6; }
-html[data-theme="dark"] .day--l2 .day__time { color: #EFCBB0; }
-html[data-theme="dark"] .day--l3 { background: linear-gradient(170deg, #A8552F 0%, #8C4324 100%); border-color: #B96439; color: #FFF6F0; }
-html[data-theme="dark"] .day--l4 { background: linear-gradient(165deg, #CE6C4E 0%, #AE4F36 100%); border-color: #D9754F; color: #FFF7F1; }
-html[data-theme="dark"] .day--sun .day__num { color: #E2A396; }
+html[data-theme="dark"] .day--none .day__num { color: #9FACC2; }
+html[data-theme="dark"] .day--none .day__time { color: #6D80A1; }
+html[data-theme="dark"] .day--none:hover { background: #2B3443; }
+html[data-theme="dark"] .day--l1 { background: linear-gradient(170deg, #334966 0%, #324967 100%); border-color: #334966; }
+html[data-theme="dark"] .day--l1 .day__num { color: #C1D7F4; }
+html[data-theme="dark"] .day--l1 .day__time { color: #9BB6DA; }
+html[data-theme="dark"] .day--l2 { background: linear-gradient(170deg, #2B486E 0%, #2A486F 100%); border-color: #2C4A70; }
+html[data-theme="dark"] .day--l2 .day__num { color: #BCD7FB; }
+html[data-theme="dark"] .day--l2 .day__time { color: #AECBF1; }
+html[data-theme="dark"] .day--l3 { background: linear-gradient(170deg, #2C63AB 0%, #21518F 100%); border-color: #3670BC; color: #BCD7FB; }
+html[data-theme="dark"] .day--l4 { background: linear-gradient(165deg, #4B85D1 0%, #336AB1 100%); border-color: #4C8ADC; color: #BCD7FB; }
+html[data-theme="dark"] .day--sun .day__num { color: #94B7E4; }
 html[data-theme="dark"] .day--sat .day__num { color: #A8C0DA; }
 html[data-theme="dark"] .day--selected {
-  box-shadow: inset 0 0 0 2px #141210, 0 0 0 2px var(--coral), 0 8px 18px -12px rgba(224, 131, 99, .8);
+  box-shadow: inset 0 0 0 2px #212833, 0 0 0 2px var(--coral), 0 8px 18px -12px rgba(59, 130, 246, .8);
 }
-html[data-theme="dark"] .day--today { box-shadow: inset 0 0 0 2px rgba(167, 194, 142, .8), inset 0 1px 0 rgba(255, 255, 255, .06); }
+html[data-theme="dark"] .day--today { box-shadow: inset 0 0 0 2px rgba(52, 211, 153, .8), inset 0 1px 0 rgba(255, 255, 255, .06); }
 
 html[data-theme="dark"] .legend { color: var(--muted); }
-html[data-theme="dark"] .legend__swatch { border-color: #4A3826; background: #1E1915; }
-html[data-theme="dark"] .legend__swatch--l1 { background: linear-gradient(170deg, #3A2C1E, #33261A); border-color: #4A3826; }
-html[data-theme="dark"] .legend__swatch--l3 { background: linear-gradient(170deg, #A8552F, #8C4324); }
+html[data-theme="dark"] .legend__swatch { border-color: #334966; background: #262E3C; }
+html[data-theme="dark"] .legend__swatch--l1 { background: linear-gradient(170deg, #334966, #324967); border-color: #334966; }
+html[data-theme="dark"] .legend__swatch--l3 { background: linear-gradient(170deg, #2C63AB, #21518F); }
 
 /* 날짜 상세 */
 html[data-theme="dark"] .day-detail {
-  background: linear-gradient(170deg, #221C17 0%, #1B1612 100%);
-  border-color: #3A322A;
+  background: linear-gradient(170deg, #28313F 0%, #242B38 100%);
+  border-color: #384357;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04);
 }
 html[data-theme="dark"] .day-detail__value { color: var(--espresso); }
@@ -4203,13 +4203,13 @@ html[data-theme="dark"] input[type="text"],
 html[data-theme="dark"] input[type="number"],
 html[data-theme="dark"] select,
 html[data-theme="dark"] textarea {
-  background: #1B1612 !important;
-  border-color: #3A322A !important;
+  background: #242B38 !important;
+  border-color: #384357 !important;
   color: var(--espresso) !important;
 }
 html[data-theme="dark"] .btn--ghost {
-  background: #26201A;
-  border-color: #3A322A;
+  background: #2B3443;
+  border-color: #384357;
   color: var(--brown);
 }
 
@@ -4219,8 +4219,8 @@ html[data-theme="dark"] .briefing__body,
 html[data-theme="dark"] .notes-item,
 html[data-theme="dark"] .note-item,
 html[data-theme="dark"] .history-item {
-  background: #221C17;
-  border-color: #3A322A;
+  background: #28313F;
+  border-color: #384357;
   color: var(--espresso);
 }
 html[data-theme="dark"] .chart-card,
@@ -4229,39 +4229,39 @@ html[data-theme="dark"] canvas { background: transparent; }
 
 /* 표 */
 html[data-theme="dark"] table,
-html[data-theme="dark"] .table { color: var(--espresso); border-color: #3A322A; }
+html[data-theme="dark"] .table { color: var(--espresso); border-color: #384357; }
 html[data-theme="dark"] th { color: var(--brown); }
-html[data-theme="dark"] td, html[data-theme="dark"] th { border-color: #3A322A; }
+html[data-theme="dark"] td, html[data-theme="dark"] th { border-color: #384357; }
 
 /* 스크롤바·선택 */
-html[data-theme="dark"] ::selection { background: #43341F; color: #FFF6E8; }
+html[data-theme="dark"] ::selection { background: #2F496A; color: #BCD7FB; }
 
 /* ── fx.css(공용)의 다크 팔레트도 따뜻한 톤으로 갈아 끼운다 ─────────
    이 페이지는 fx.css 를 함께 쓰므로, 그쪽 변수(--card·--line·--ink…)가
    남색이면 버튼·업적 배지 상자가 다시 차갑게 뜬다. 여기서 한 번에 맞춘다. */
 html[data-theme="dark"] {
-  --bg: #141210;
-  --bg-2: #100E0C;
-  --card: #221C17;
-  --card-soft: #2A231C;
-  --text: #F4E9DA;
-  --ink: #F4E9DA;
-  --ink-2: #C9B8A5;
-  --ink-3: #A08C79;
-  --line: #3A322A;
-  --line-2: #473C31;
-  --border: #3A322A;
-  --border-strong: #4A3E33;
-  --blue: #D6A273;
-  --blue-d: #E7BE95;
-  --blue-l: #2E241B;
-  --blue-l2: #43331F;
+  --bg: #212833;
+  --bg-2: #1E242F;
+  --card: #28313F;
+  --card-soft: #2D3646;
+  --text: #C7D9F0;
+  --ink: #C7D9F0;
+  --ink-2: #A4B4CA;
+  --ink-3: #8595B1;
+  --line: #384357;
+  --line-2: #3F4C62;
+  --border: #384357;
+  --border-strong: #414E65;
+  --blue: #719ED8;
+  --blue-d: #93B8E9;
+  --blue-l: #384A61;
+  --blue-l2: #2F496A;
 }
 
 /* 업적 배지의 범위 상자 — 남색이던 것 */
 html[data-theme="dark"] .badge-scope__box {
-  background: #231D17 !important;
-  border-color: #3A322A !important;
+  background: #293140 !important;
+  border-color: #384357 !important;
 }
 html[data-theme="dark"] .badge-scope__box--month {
   background: #1E2A33 !important;
@@ -4269,7 +4269,7 @@ html[data-theme="dark"] .badge-scope__box--month {
 }
 html[data-theme="dark"] .badge-scope__box--month .badge-scope__tag { color: #9CC3E4 !important; }
 html[data-theme="dark"] .badge-scope__box--month .badge-scope__value { color: #D6E8F7 !important; }
-html[data-theme="dark"] .badge-scope__sub { color: #A08C79 !important; }
+html[data-theme="dark"] .badge-scope__sub { color: #8595B1 !important; }
 
 /* 사이트 자동 누적 상자 — 남색을 한 톤 죽인다 */
 html[data-theme="dark"] .dd-card--auto {
@@ -4280,89 +4280,375 @@ html[data-theme="dark"] .dd-card--auto .dd-card__v { color: #BBD6EE; }
 
 /* 버튼 — 남색 대신 따뜻한 흑갈색, 강조 버튼은 원래 색 유지 */
 html[data-theme="dark"] .btn {
-  background: #2A231C !important;
-  border-color: #43382C !important;
-  color: #E4CFB8 !important;
-  box-shadow: 0 2px 0 #1B1512 !important;
+  background: #2D3646 !important;
+  border-color: #3C485D !important;
+  color: #B7CBE5 !important;
+  box-shadow: 0 2px 0 #242B38 !important;
 }
-html[data-theme="dark"] .btn--start { background: linear-gradient(170deg, #7FA46B 0%, #5F8450 100%) !important; color: #101A0C !important; border-color: #4E6F41 !important; }
-html[data-theme="dark"] .btn--save { background: linear-gradient(170deg, #E08363 0%, #C15C43 100%) !important; color: #1B0F0A !important; border-color: #A9503A !important; }
-html[data-theme="dark"] .btn--pause { background: linear-gradient(170deg, #E3B25E 0%, #C08A2E 100%) !important; color: #2A1D08 !important; border-color: #A97B2A !important; }
-html[data-theme="dark"] .btn--primary { background: linear-gradient(170deg, #D6A273 0%, #B0794B 100%) !important; color: #1B120A !important; border-color: #96653C !important; }
+html[data-theme="dark"] .btn--start { background: linear-gradient(170deg, #6CA389 0%, #51836C 100%) !important; color: #32674E !important; border-color: #426E59 !important; }
+html[data-theme="dark"] .btn--save { background: linear-gradient(170deg, #6099E3 0%, #4079C4 100%) !important; color: #284871 !important; border-color: #376AAC !important; }
+html[data-theme="dark"] .btn--pause { background: linear-gradient(170deg, #5B97E6 0%, #2A6DC4 100%) !important; color: #164583 !important; border-color: #2761AC !important; }
+html[data-theme="dark"] .btn--primary { background: linear-gradient(170deg, #719ED8 0%, #4876B3 100%) !important; color: #284871 !important; border-color: #3A6398 !important; }
 
 /* 달력 범례 — l2·l4 스와치도 다크 톤으로 */
-html[data-theme="dark"] .legend__swatch--l2 { background: linear-gradient(170deg, #5A3A25, #4C301E); border-color: #6E4A2E; }
-html[data-theme="dark"] .legend__swatch--l4 { background: linear-gradient(165deg, #CE6C4E, #AE4F36); border-color: #D9754F; }
+html[data-theme="dark"] .legend__swatch--l2 { background: linear-gradient(170deg, #2B486E, #2A486F); border-color: #2C4A70; }
+html[data-theme="dark"] .legend__swatch--l4 { background: linear-gradient(165deg, #4B85D1, #336AB1); border-color: #4C8ADC; }
 
 /* 남아 있는 밝은 카드(브리핑·업적 낱개·기록) */
 html[data-theme="dark"] .badge-card,
 html[data-theme="dark"] .achievement,
 html[data-theme="dark"] .record-row,
 html[data-theme="dark"] .log-item {
-  background: #221C17;
-  border-color: #3A322A;
+  background: #28313F;
+  border-color: #384357;
   color: var(--espresso);
 }
 
 /* 업적 배지·그래프 글자·인사이트 상자 — 남은 아이보리/어두운 갈색 글자 */
 html[data-theme="dark"] .badge {
-  background: linear-gradient(170deg, #241E18 0%, #1D1813 100%);
-  border-color: #3A322A;
+  background: linear-gradient(170deg, #293241 0%, #252D3A 100%);
+  border-color: #384357;
   box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255, 255, 255, .04);
 }
-html[data-theme="dark"] .badge__name { color: #F0E1CE; }
-html[data-theme="dark"] .badge__desc { color: #A08C79; }
-html[data-theme="dark"] .badge__value { color: #C9B8A5; }
+html[data-theme="dark"] .badge__name { color: #C7D9EF; }
+html[data-theme="dark"] .badge__desc { color: #8595B1; }
+html[data-theme="dark"] .badge__value { color: #A4B4CA; }
 html[data-theme="dark"] .badge.is-earned .badge__name,
 html[data-theme="dark"] .badge.is-earned .badge__value { color: var(--tone-deep); }
-html[data-theme="dark"] .badge__track { background: #322A22; }
+html[data-theme="dark"] .badge__track { background: #323C4E; }
 
-html[data-theme="dark"] .chart .axis-label { fill: #B7A491; }
-html[data-theme="dark"] .chart .bar-value { fill: #EBC79F; }
-html[data-theme="dark"] .chart .today-label { fill: #A7C28E; }
+html[data-theme="dark"] .chart .axis-label { fill: #9FACC2; }
+html[data-theme="dark"] .chart .bar-value { fill: #9DC0ED; }
+html[data-theme="dark"] .chart .today-label { fill: #C3AF8D; }
 html[data-theme="dark"] .chart .grid-line,
-html[data-theme="dark"] .chart line { stroke: #3A322A; }
+html[data-theme="dark"] .chart line { stroke: #384357; }
 
 html[data-theme="dark"] .insight {
-  background: #1F241A;
-  border-color: #34402C;
-  color: #DFE9D6;
+  background: #2A3342;
+  border-color: #3B475C;
+  color: #E9E2D6;
 }
-html[data-theme="dark"] .insight strong { color: #C6E0B4; }
+html[data-theme="dark"] .insight strong { color: #B5DFCB; }
 
 /* 목표·계획 상자 — 연보라/연두 아이보리 상자가 어둠에 떠 보이던 것 */
 html[data-theme="dark"] .goal-plan__item {
-  background: linear-gradient(170deg, #262130 0%, #201B28 100%);
-  border-color: #3A3346;
+  background: linear-gradient(170deg, #313B4D 0%, #2C3545 100%);
+  border-color: #3F4C63;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04);
 }
-html[data-theme="dark"] .goal-plan__label { color: #B7A491; }
+html[data-theme="dark"] .goal-plan__label { color: #9FACC2; }
 html[data-theme="dark"] .goal-plan__value { color: var(--espresso); }
-html[data-theme="dark"] .goal-plan__value--up { color: #F0A184; }
-html[data-theme="dark"] .goal-why { color: #C9B8A5; }
+html[data-theme="dark"] .goal-plan__value--up { color: #81B2F3; }
+html[data-theme="dark"] .goal-why { color: #A4B4CA; }
 html[data-theme="dark"] .goal-next {
-  background: linear-gradient(170deg, #241F30 0%, #1E1A28 100%);
-  border-color: #3A3346;
+  background: linear-gradient(170deg, #303A4B 0%, #2C3544 100%);
+  border-color: #3F4C63;
   color: #CDBFE4;
 }
 html[data-theme="dark"] .streak-record {
-  background: linear-gradient(170deg, #1E2419 0%, #1A2016 100%);
-  border-color: #33402B;
-  color: #BBD3AC;
+  background: linear-gradient(170deg, #2A3241 0%, #272F3D 100%);
+  border-color: #3A465B;
+  color: #ADD2C1;
 }
 
 /* 상단 고정 탭 띠 — 남색 대신 페이지와 같은 따뜻한 톤 */
 html[data-theme="dark"] .pagenav.fx-navbar {
-  background: rgba(20, 18, 16, .94) !important;
-  border-bottom-color: #3A322A !important;
+  background: rgba(15, 23, 42, .94) !important;
+  border-bottom-color: #384357 !important;
 }
 html[data-theme="dark"] .goal-stats > div {
-  background: linear-gradient(170deg, #241E18 0%, #1E1914 100%);
-  border-color: #3A322A;
+  background: linear-gradient(170deg, #293241 0%, #262E3B 100%);
+  border-color: #384357;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04);
 }
-html[data-theme="dark"] .goal-stats dt { color: #A08C79; }
+html[data-theme="dark"] .goal-stats dt { color: #8595B1; }
 html[data-theme="dark"] .goal-stats dd { color: var(--espresso); }
+
+  </style>
+  <!-- 소방패스(fire-quiz)와 같은 톤 — 머리말·탭·카드·다크 모드 (2026-12-11) -->
+  <style>
+/* ============================================================
+   공부시간 트래커 — 소방패스(fire-quiz)와 한 앱처럼 보이게 (unify.css) · 2026-12-11
+   ------------------------------------------------------------
+   윤인수 님 지시:
+     · "공부시간 페이지도 소방기술사 페이지랑 뭔가 통일성을 줘야될듯"
+     · "여기도 해설탭 잘리네"
+     · "공부시간에는 가가가 사운드 빼도 돼"
+   → 머리말을 fire-quiz 와 같은 구조·톤으로 맞춘다.
+       [방패 불꽃 로고 · 제목+날짜 · 동기화 칩 · 🌙]  +  탭 줄(해설까지 다 보이게)
+     · 글자 크기(가가가)·사운드 단추는 넣지 않는다(지시대로).
+     · 아이보리/코랄 팔레트 → 소방패스의 화이트·블루/네이비 팔레트로 변수만 갈아 끼운다.
+       (styles.css·dark.css 의 부품 규칙은 그대로 두고 색만 바뀌게 — 기능 손상 없음)
+     · 불러오는 순서: styles.css → fx.css → dark.css → unify.css (맨 마지막)
+   ============================================================ */
+
+/* ── 1. 밝은 팔레트 — fire-quiz 토큰에 맞춤 ─────────────────── */
+:root {
+  --ivory: #F4F6FA;
+  --ivory-2: #F8FAFD;
+  --paper: #FFFFFF;
+  --cream: #EAEFF7;
+  --sand: #DDE4EE;
+  --line: #E7EBF2;
+  --line-soft: #EEF2F8;
+  --brown: #1D4ED8;
+  --brown-deep: #1E3A8A;
+  --espresso: #0F172A;
+  --caramel: #2563EB;
+  --caramel-soft: #60A5FA;
+  --muted: #64748B;
+  --gold: #B45309;
+  --green: #0FA958;
+  --green-soft: #E7F8EF;
+  --rose: #EF4444;
+  --blue: #2563EB;
+
+  --coral: #2563EB;
+  --coral-deep: #1D4ED8;
+  --coral-soft: #DBE6FF;
+  --terracotta: #1D4ED8;
+  --sage: #0FA958;
+  --sage-deep: #04794A;
+  --sage-soft: #E7F8EF;
+  --sky: #3B82F6;
+  --sky-deep: #2563EB;
+  --sky-soft: #EFF4FF;
+  --amber: #F5B60A;
+  --amber-deep: #B45309;
+  --amber-soft: #FFF8E5;
+  --lavender: #6366F1;
+  --lavender-deep: #4F46E5;
+  --lavender-soft: #EEF0FF;
+
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, .05);
+  --shadow: 0 10px 24px -18px rgba(37, 99, 235, .45), 0 2px 6px -4px rgba(15, 23, 42, .14);
+  --shadow-lg: 0 18px 40px -26px rgba(37, 99, 235, .5), 0 2px 8px -4px rgba(15, 23, 42, .18);
+  --ring: 0 0 0 3px rgba(37, 99, 235, .18);
+}
+
+body {
+  background:
+    radial-gradient(62% 44% at 6% 0%, rgba(37, 99, 235, .07) 0%, rgba(37, 99, 235, 0) 62%),
+    radial-gradient(54% 38% at 96% 1%, rgba(15, 169, 88, .06) 0%, rgba(15, 169, 88, 0) 60%),
+    var(--ivory);
+  color: var(--espresso);
+}
+
+/* ── 2. 머리말 = 소방패스 머리말 ─────────────────────────────── */
+.hero {
+  background: rgba(255, 255, 255, .9);
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 10px 24px -22px rgba(15, 23, 42, .55);
+  padding: 11px 14px 10px;
+}
+.hero::before {
+  content: "";
+  position: absolute; left: 0; right: 0; top: 0; height: 3px;
+  background: linear-gradient(90deg, #60A5FA 0%, #2563EB 45%, #0FA958 100%);
+  z-index: 2;
+}
+.hero__glow { display: none; }
+.hero__inner { max-width: 900px; }
+
+/* 로고 · 제목 · 날짜 · 동기화 칩 · 🌙 — fire-quiz 의 .hub-top 과 같은 배치 */
+.hero .hub-top { display: flex; align-items: center; gap: 7px; }
+.hero .hub-logo {
+  flex: 0 0 34px; width: 34px; height: 34px; border-radius: 11px; overflow: hidden;
+  background: #0F1E36;
+  box-shadow: 0 6px 12px -6px rgba(15, 30, 54, .9), inset 0 1px 0 rgba(255, 255, 255, .35);
+}
+.hero .hub-logo img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.hero .hub-brand { flex: 1 1 auto; min-width: 110px; display: flex; flex-direction: column; gap: 1px; }
+.hero .hub-brand b {
+  display: block; font-size: 16px; font-weight: 800; letter-spacing: -.6px; line-height: 1.25;
+  color: var(--ink, var(--espresso)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font-family: inherit;
+}
+.hero .hub-brand em {
+  display: block; font-style: normal; font-size: 9.5px; font-weight: 700; letter-spacing: -.15px;
+  color: var(--ink-3, #94A3B8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* 동기화 칩 — 소방패스와 같은 초록 테두리 알약 */
+.hero .sync-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 24px; padding: 0 9px; border-radius: 999px;
+  font-size: 10px; font-weight: 800; letter-spacing: -.2px;
+  background: var(--card-soft, #F8FAFD); color: var(--ink-3, #94A3B8);
+  border: 1px solid var(--line, #E7EBF2);
+  white-space: nowrap; flex: 0 0 auto;
+}
+.hero .sync-badge--ok {
+  background: #E7F8EF; color: #04794A; border-color: #8FE3B8;
+}
+.hero .sync-badge--syncing { background: #FFF8E5; color: #B45309; border-color: #F2D69A; animation: none; }
+.hero .sync-badge--error { background: #FEF0F0; color: #B91C1C; border-color: #FCA5A5; }
+.hero .sync-badge--off { background: #F8FAFD; color: #64748B; border-color: #DDE4EE; }
+html[data-theme="dark"] .hero .sync-badge { background: #243450; color: #8FA0B8; border-color: #2F4059; }
+html[data-theme="dark"] .hero .sync-badge--ok { background: #12301F; color: #86EFAC; border-color: #1D6B42; }
+html[data-theme="dark"] .hero .sync-badge--syncing { background: #2E2708; color: #FACC15; border-color: #7C4A1A; }
+html[data-theme="dark"] .hero .sync-badge--error { background: #2A1A13; color: #FCA5A5; border-color: #7A4128; }
+html[data-theme="dark"] .hero .sync-badge--off { background: #243450; color: #8FA0B8; border-color: #2F4059; }
+
+/* D-Day · 달 이동 — 머리말 아래 한 줄 */
+.hero__tools { margin: 10px 0 0; justify-content: space-between; align-items: center; }
+.hero__dday {
+  border: 1.5px solid #93C5FD;
+  background: linear-gradient(180deg, #EFF4FF, #DBE6FF);
+  color: #1D4ED8;
+  box-shadow: 0 2px 0 #BFD6FF;
+  min-height: 32px; border-radius: 12px;
+}
+.hero__dday-cap, .hero__dday-date { color: #3B6FD4; }
+.hero__dday-value { color: #1D4ED8; }
+.hero__dday.is-empty { border-color: #DBE6FF; background: #F8FAFD; color: #94A3B8; }
+.hero__dday.is-empty .hero__dday-value { color: #64748B; }
+.hero__dday.is-past { border-color: #FCA5A5; background: #FEF0F0; color: #B91C1C; }
+html[data-theme="dark"] .hero__dday { border-color: #2C4A7A; background: linear-gradient(180deg, #1B2E4D, #16263F); color: #BFDBFE; box-shadow: none; }
+html[data-theme="dark"] .hero__dday-cap, html[data-theme="dark"] .hero__dday-date { color: #93B4E8; }
+html[data-theme="dark"] .hero__dday-value { color: #BFDBFE; }
+
+.hero .month-nav { background: #FFFFFF; border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(15, 23, 42, .05); }
+html[data-theme="dark"] .hero .month-nav { background: #1E293B; border-color: #2F4059; }
+.month-nav__label { color: var(--espresso); font-weight: 800; }
+.month-nav__btn { color: var(--espresso); }
+.month-nav__btn:hover { background: var(--sky-soft); color: #1D4ED8; }
+
+/* ── 3. 탭 줄 — 폰에서는 접지 않고 두 줄로 펼쳐 '해설'까지 다 보이게 ───────── */
+.hero .pagenav {
+  margin: 10px 0 0 !important;
+  padding: 2px 0 4px !important;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+@media (max-width: 560px) {
+  .hero .pagenav {
+    flex-wrap: wrap !important;
+    overflow: visible !important;
+    gap: 5px !important;
+  }
+  .hero .pagenav .nav-badge {
+    font-size: 10px !important;
+    padding: 5px 7px !important;
+    border-radius: 9px !important;
+    letter-spacing: -.3px !important;
+  }
+  .hero .pagenav .nav-sep { display: none; }
+  .hero .pagenav .nav-badge--tool { background: #F8FAFD !important; }
+  html[data-theme="dark"] .hero .pagenav .nav-badge--tool { background: #243450 !important; }
+
+  /* 폰에서는 동기화 칩을 ☁️ 아이콘만(소방패스와 같은 규칙) — 제목·날짜 자리를 비켜 준다 */
+  .hero .sync-badge {
+    width: 30px !important; min-width: 30px !important;
+    height: 30px !important; padding: 0 !important;
+    font-size: 0 !important; line-height: 0 !important; letter-spacing: 0 !important;
+    overflow: hidden;
+  }
+  .hero .sync-badge::before { content: "☁️"; font-size: 14px; line-height: 14px; }
+  .hero .sync-badge--error::before { content: "⚠️"; }
+}
+
+/* ── 4. 본문 카드도 같은 톤 — 흰 카드 + 옅은 블루 테두리 ─────────────── */
+.card, .metric, .day-detail, .briefing {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+}
+.section__title::before { background: linear-gradient(90deg, #2563EB, rgba(37, 99, 235, .22)); }
+.card, .metric { border-radius: 18px; }
+.hero__value, .metric__value { color: #0F172A; }
+.hero__goal { background: #F8FAFD; border: 1px solid var(--line); }
+html[data-theme="dark"] .hero__goal { background: #1E293B; border-color: #2F4059; }
+.progress { background: #EAEFF7; }
+html[data-theme="dark"] .progress { background: #243450; }
+.progress__fill { background: linear-gradient(90deg, #60A5FA, #2563EB); }
+
+/* ── 5. 다크 모드 — 따뜻한 흑갈색(dark.css) 대신 소방패스의 네이비 ───────── */
+html[data-theme="dark"] {
+  --ivory: #0F172A;
+  --ivory-2: #0B1220;
+  --paper: #1E293B;
+  --cream: #243450;
+  --sand: #2F4059;
+  --line: #2F4059;
+  --line-soft: #26354B;
+  --brown: #93C5FD;
+  --brown-deep: #BFDBFE;
+  --espresso: #E8EEF7;
+  --caramel: #3B82F6;
+  --caramel-soft: #60A5FA;
+  --muted: #96A6BD;
+  --gold: #FACC15;
+  --green: #34D399;
+  --green-soft: #12301F;
+  --rose: #F87171;
+  --blue: #60A5FA;
+
+  --coral: #3B82F6;
+  --coral-deep: #60A5FA;
+  --coral-soft: #1B2E4D;
+  --terracotta: #60A5FA;
+  --sage: #34D399;
+  --sage-deep: #6EE7B7;
+  --sage-soft: #12301F;
+  --sky: #60A5FA;
+  --sky-deep: #93C5FD;
+  --sky-soft: #1B2E4D;
+  --amber: #FBBF24;
+  --amber-deep: #FCD34D;
+  --amber-soft: #2E2708;
+  --lavender: #A5B4FC;
+  --lavender-deep: #C7D2FE;
+  --lavender-soft: #1E1B4B;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .5);
+  --shadow: 0 12px 26px -18px rgba(0, 0, 0, .95), 0 2px 6px -4px rgba(0, 0, 0, .8);
+  --shadow-lg: 0 20px 44px -26px rgba(0, 0, 0, 1);
+  --ring: 0 0 0 3px rgba(96, 165, 250, .22);
+
+  background: var(--ivory);
+}
+/* dark.css 가 !important 로 잡은 따뜻한 바탕을 이긴다 */
+html[data-theme="dark"] body {
+  background-color: #0F172A !important;
+  background-image:
+    radial-gradient(620px 340px at 92% -8%, rgba(59, 130, 246, .16) 0%, transparent 66%),
+    radial-gradient(520px 320px at 2% 2%, rgba(16, 185, 129, .10) 0%, transparent 62%) !important;
+}
+html[data-theme="dark"] .hero {
+  background: rgba(15, 23, 42, .92);
+  border-bottom-color: #2F4059;
+  box-shadow: 0 10px 26px -20px rgba(0, 0, 0, .9);
+}
+html[data-theme="dark"] .hero__value,
+html[data-theme="dark"] .metric__value { color: #E8EEF7; }
+html[data-theme="dark"] .hero__value { text-shadow: none; }
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .metric,
+html[data-theme="dark"] .day-detail,
+html[data-theme="dark"] .briefing { background: #1E293B; border-color: #2F4059; }
+html[data-theme="dark"] .nav-badge { background: #1E293B !important; border-color: #2F4059 !important; color: #C9D6E8 !important; }
+html[data-theme="dark"] .nav-badge.on {
+  background: linear-gradient(180deg, #3B82F6, #2563EB) !important; border-color: #1D4ED8 !important; color: #fff !important;
+}
+html[data-theme="dark"] .nav-badge--study {
+  background: linear-gradient(180deg, #FDE68A, #FBBF24) !important; color: #1C1917 !important; border-color: #FCD34D !important;
+}
+
+/* 스톱워치 숫자 — 남는 베이지 그라데이션을 파랑 한 줄기로 */
+html[data-theme="dark"] .stopwatch__time {
+  background: linear-gradient(112deg, #93C5FD 0%, #60A5FA 44%, #34D399 100%);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
+}
+.stopwatch__time {
+  background: linear-gradient(112deg, #2563EB 0%, #3B82F6 46%, #0FA958 100%);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
+}
+
+/* 스크롤 고정 탭바(fx.js 복제)도 같은 톤 */
+html[data-theme="dark"] .pagenav.fx-navbar { background: rgba(15, 23, 42, .95); border-bottom-color: #2F4059; }
 
   </style>
   <script>try{var t=localStorage.getItem("fx_theme");if(t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
@@ -4374,58 +4660,50 @@ html[data-theme="dark"] .goal-stats dd { color: var(--espresso); }
     <div class="hero__glow" aria-hidden="true"></div>
 
     <div class="hero__inner">
-      <div class="hero__top">
-        <div class="brand">
-          <span class="brand__mark" aria-hidden="true">
-            <svg viewBox="0 0 32 32" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M9 8V5.5M13.5 8V6M18.5 8V6M23 8V5.5" />
-              <path d="M6 10h20v13a5 5 0 0 1-5 5H11a5 5 0 0 1-5-5V10Z" />
-              <path d="M26 13h2a3 3 0 0 1 0 6h-2" />
-              <path d="M11 15.5v3M25 15.5v3" />
-            </svg>
-          </span>
-          <div>
-            <p class="brand__eyebrow">FIRE FIGHTING ENGINEER · STUDY LOG</p>
-            <h1 class="brand__title">공부시간 트래커</h1>
-          </div>
+      <!-- 2026-12-11 — 소방패스(fire-quiz) 머리말과 같은 구조로 통일:
+           [방패 불꽃 로고 · 제목+날짜 · 동기화 칩 · 🌙] 한 줄, 그 아래 탭 줄.
+           (윤인수 님: "공부시간 페이지도 소방기술사 페이지랑 통일성 / 해설탭 잘리네"
+            → 글자 크기·사운드 단추는 지시대로 넣지 않는다.) -->
+      <div class="hub-top">
+        <span class="hub-logo" aria-hidden="true"><img src="data:image/png;base64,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" alt="" /></span>
+        <div class="hub-brand">
+          <b>공부시간</b>
+          <em id="heroToday">—</em>
         </div>
-
-        <div class="hero__tools">
-          <button type="button" class="theme-toggle" data-theme-toggle aria-label="다크 모드로 바꾸기" aria-pressed="false">🌙</button>
-          <button type="button" class="hero__dday is-empty" id="heroDday" title="시험 D-Day — 공부 도구에서 시험일을 정할 수 있어요">
-            <span class="hero__dday-cap">🎯 시험</span>
-            <strong class="hero__dday-value" id="heroDdayValue">D-?</strong>
-            <span class="hero__dday-date" id="heroDdayDate">시험일 미설정</span>
-          </button>
-          <span class="sync-badge sync-badge--idle" id="syncStatus" title="폰·태블릿 동기화 상태">☁️ 동기화 준비</span>
-          <div class="month-nav" role="group" aria-label="조회할 달 선택">
-            <button type="button" class="month-nav__btn" id="prevMonth" aria-label="이전 달">
-              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
-            </button>
-            <p class="month-nav__label" id="monthLabel">—</p>
-            <button type="button" class="month-nav__btn" id="nextMonth" aria-label="다음 달">
-              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-            </button>
-          </div>
-        </div>
+        <span class="sync-badge sync-badge--idle" id="syncStatus" title="폰·태블릿 동기화 상태" aria-live="polite">☁️ 동기화 준비</span>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="다크 모드로 바꾸기" aria-pressed="false">🌙</button>
       </div>
 
-      <!-- 상단 이동 바 — fire-quiz(home.html) 의 .pagenav 와 같은 순서·같은 라벨·같은 모양.
-           두 사이트를 오갈 때 탭 위치가 흔들리지 않도록 마크업 순서를 그대로 맞춘다.
-           [🏠 홈 → ⏱️ 공부시간(현재) → 학습 6탭] | 보조 도구 [🧮 계산기 · 💡 해설] -->
       <nav class="pagenav" aria-label="학습 페이지 이동" data-fx-no-timer>
         <a class="nav-badge nav-badge--home" href="https://insuyun0731.github.io/fire-quiz/home.html?v=27" title="소방기술사 홈으로 이동">🏠 홈</a>
         <a class="nav-badge nav-badge--study on" href="https://insuyun0731.github.io/study-tracker/?v=27" aria-current="page" title="지금 보고 있는 공부시간 트래커">⏱️ 공부시간</a>
-        <a class="nav-badge" href="https://insuyun0731.github.io/fire-quiz/?v=27" title="화재안전기준 30문제로 이동">🔥 화안기 30문제</a>
-        <a class="nav-badge" href="https://insuyun0731.github.io/fire-quiz/pe.html?v=27" title="소방기술사 30문제 페이지로 이동">📝 기술사 30문제</a>
+        <a class="nav-badge" href="https://insuyun0731.github.io/fire-quiz/study.html?v=27" title="오늘의 공부(교안)로 이동">📚 오늘의 공부</a>
+        <a class="nav-badge" href="https://insuyun0731.github.io/fire-quiz/radio.html?v=27" title="라디오 MP3 페이지로 이동">🎧 라디오</a>
+        <a class="nav-badge" href="https://insuyun0731.github.io/fire-quiz/?v=27" title="화재안전기준 30문제로 이동">🔥 화안기</a>
+        <a class="nav-badge" href="https://insuyun0731.github.io/fire-quiz/pe.html?v=27" title="소방기술사 30문제 페이지로 이동">📝 기술사</a>
         <a class="nav-badge" href="https://insuyun0731.github.io/fire-quiz/essay.html?v=27" title="서술형 페이지로 이동">✍️ 서술형</a>
-        <a class="nav-badge" href="https://insuyun0731.github.io/fire-quiz/study.html?v=27" title="오늘의 공부 페이지로 이동">📚 오늘의 공부</a>
-        <a class="nav-badge" href="https://insuyun0731.github.io/fire-quiz/radio.html?v=27" title="라디오 MP3 페이지로 이동">🎧 라디오 MP3</a>
-        <a class="nav-badge" href="https://insuyun0731.github.io/fire-quiz/preview.html?v=29" title="예습 웹툰 페이지로 이동">🎨 예습 웹툰</a>
+        <a class="nav-badge" href="https://insuyun0731.github.io/fire-quiz/preview-private.html?v=27" title="예습 웹툰 페이지로 이동">🎨 예습 웹툰</a>
         <span class="nav-sep" aria-hidden="true"></span>
         <button type="button" class="nav-badge nav-badge--tool" data-fx-calc-open aria-label="계산기 열기" aria-haspopup="dialog" aria-expanded="false" aria-controls="fxCalc" title="계산기 (사칙·괄호·√·x²·log·ln)"><span aria-hidden="true">🧮</span> 계산기</button>
         <button type="button" class="nav-badge nav-badge--tool" data-fx-aihub-open aria-label="AI 해설 모음 열기" aria-haspopup="dialog" title="AI 해설 모음 — 요청·완료된 심화 해설을 한눈에"><span aria-hidden="true">💡</span> 해설</button>
       </nav>
+
+      <div class="hero__tools">
+        <button type="button" class="hero__dday is-empty" id="heroDday" title="시험 D-Day — 공부 도구에서 시험일을 정할 수 있어요">
+          <span class="hero__dday-cap">🎯 시험</span>
+          <strong class="hero__dday-value" id="heroDdayValue">D-?</strong>
+          <span class="hero__dday-date" id="heroDdayDate">시험일 미설정</span>
+        </button>
+        <div class="month-nav" role="group" aria-label="조회할 달 선택">
+          <button type="button" class="month-nav__btn" id="prevMonth" aria-label="이전 달">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+          </button>
+          <p class="month-nav__label" id="monthLabel">—</p>
+          <button type="button" class="month-nav__btn" id="nextMonth" aria-label="다음 달">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
 
       <div class="hero__summary">
         <div class="hero__total">
@@ -11139,6 +11417,25 @@ window.STUDY_LOG_FALLBACK = {
   window.fxSyncProgress = syncProgress;
 })();
 
+  </script>
+  <!-- 머리말 날짜 — 소방패스 홈과 같은 표기 (2026-12-11) -->
+  <script>
+    (function () {
+      var el = document.getElementById("heroToday");
+      if (!el) return;
+      var W = "일월화수목금토";
+      function paint() {
+        var d = new Date();
+        var h = d.getHours();
+        var ap = h < 12 ? "오전" : "오후";
+        var hh = h % 12; if (hh === 0) hh = 12;
+        function p(n) { return (n < 10 ? "0" : "") + n; }
+        el.textContent = d.getFullYear() + "년 " + (d.getMonth() + 1) + "월 " + d.getDate() + "일 (" +
+          W.charAt(d.getDay()) + ") · " + ap + " " + hh + ":" + p(d.getMinutes());
+      }
+      paint();
+      setInterval(paint, 30000);
+    })();
   </script>
 </body>
 </html>

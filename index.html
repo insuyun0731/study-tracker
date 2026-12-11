@@ -13,6 +13,8 @@
   <link rel="stylesheet" href="assets/fx.css?v=30" />
   <!-- 다크 모드 한 벌 — 히어로·지표·달력·스톱워치까지 같은 톤 (2026-12-11) -->
   <link rel="stylesheet" href="assets/dark.css?v=1" />
+  <!-- 소방패스(fire-quiz)와 같은 톤 — 머리말·탭·카드·다크 모드 (2026-12-11) -->
+  <link rel="stylesheet" href="assets/unify.css?v=1" />
   <script>try{var t=localStorage.getItem("fx_theme");if(t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
 </head>
 <body>
@@ -22,58 +24,50 @@
     <div class="hero__glow" aria-hidden="true"></div>
 
     <div class="hero__inner">
-      <div class="hero__top">
-        <div class="brand">
-          <span class="brand__mark" aria-hidden="true">
-            <svg viewBox="0 0 32 32" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M9 8V5.5M13.5 8V6M18.5 8V6M23 8V5.5" />
-              <path d="M6 10h20v13a5 5 0 0 1-5 5H11a5 5 0 0 1-5-5V10Z" />
-              <path d="M26 13h2a3 3 0 0 1 0 6h-2" />
-              <path d="M11 15.5v3M25 15.5v3" />
-            </svg>
-          </span>
-          <div>
-            <p class="brand__eyebrow">FIRE FIGHTING ENGINEER · STUDY LOG</p>
-            <h1 class="brand__title">공부시간 트래커</h1>
-          </div>
+      <!-- 2026-12-11 — 소방패스(fire-quiz) 머리말과 같은 구조로 통일:
+           [방패 불꽃 로고 · 제목+날짜 · 동기화 칩 · 🌙] 한 줄, 그 아래 탭 줄.
+           (윤인수 님: "공부시간 페이지도 소방기술사 페이지랑 통일성 / 해설탭 잘리네"
+            → 글자 크기·사운드 단추는 지시대로 넣지 않는다.) -->
+      <div class="hub-top">
+        <span class="hub-logo" aria-hidden="true"><img src="assets/icon-192.png" alt="" /></span>
+        <div class="hub-brand">
+          <b>공부시간</b>
+          <em id="heroToday">—</em>
         </div>
-
-        <div class="hero__tools">
-          <button type="button" class="theme-toggle" data-theme-toggle aria-label="다크 모드로 바꾸기" aria-pressed="false">🌙</button>
-          <button type="button" class="hero__dday is-empty" id="heroDday" title="시험 D-Day — 공부 도구에서 시험일을 정할 수 있어요">
-            <span class="hero__dday-cap">🎯 시험</span>
-            <strong class="hero__dday-value" id="heroDdayValue">D-?</strong>
-            <span class="hero__dday-date" id="heroDdayDate">시험일 미설정</span>
-          </button>
-          <span class="sync-badge sync-badge--idle" id="syncStatus" title="폰·태블릿 동기화 상태">☁️ 동기화 준비</span>
-          <div class="month-nav" role="group" aria-label="조회할 달 선택">
-            <button type="button" class="month-nav__btn" id="prevMonth" aria-label="이전 달">
-              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
-            </button>
-            <p class="month-nav__label" id="monthLabel">—</p>
-            <button type="button" class="month-nav__btn" id="nextMonth" aria-label="다음 달">
-              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-            </button>
-          </div>
-        </div>
+        <span class="sync-badge sync-badge--idle" id="syncStatus" title="폰·태블릿 동기화 상태" aria-live="polite">☁️ 동기화 준비</span>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="다크 모드로 바꾸기" aria-pressed="false">🌙</button>
       </div>
 
-      <!-- 상단 이동 바 — fire-quiz(home.html) 의 .pagenav 와 같은 순서·같은 라벨·같은 모양.
-           두 사이트를 오갈 때 탭 위치가 흔들리지 않도록 마크업 순서를 그대로 맞춘다.
-           [🏠 홈 → ⏱️ 공부시간(현재) → 학습 6탭] | 보조 도구 [🧮 계산기 · 💡 해설] -->
       <nav class="pagenav" aria-label="학습 페이지 이동" data-fx-no-timer>
         <a class="nav-badge nav-badge--home" href="https://insuyun0731.github.io/fire-quiz/home.html?v=27" title="소방기술사 홈으로 이동">🏠 홈</a>
         <a class="nav-badge nav-badge--study on" href="https://insuyun0731.github.io/study-tracker/?v=27" aria-current="page" title="지금 보고 있는 공부시간 트래커">⏱️ 공부시간</a>
-        <a class="nav-badge" href="https://insuyun0731.github.io/fire-quiz/?v=27" title="화재안전기준 30문제로 이동">🔥 화안기 30문제</a>
-        <a class="nav-badge" href="https://insuyun0731.github.io/fire-quiz/pe.html?v=27" title="소방기술사 30문제 페이지로 이동">📝 기술사 30문제</a>
+        <a class="nav-badge" href="https://insuyun0731.github.io/fire-quiz/study.html?v=27" title="오늘의 공부(교안)로 이동">📚 오늘의 공부</a>
+        <a class="nav-badge" href="https://insuyun0731.github.io/fire-quiz/radio.html?v=27" title="라디오 MP3 페이지로 이동">🎧 라디오</a>
+        <a class="nav-badge" href="https://insuyun0731.github.io/fire-quiz/?v=27" title="화재안전기준 30문제로 이동">🔥 화안기</a>
+        <a class="nav-badge" href="https://insuyun0731.github.io/fire-quiz/pe.html?v=27" title="소방기술사 30문제 페이지로 이동">📝 기술사</a>
         <a class="nav-badge" href="https://insuyun0731.github.io/fire-quiz/essay.html?v=27" title="서술형 페이지로 이동">✍️ 서술형</a>
-        <a class="nav-badge" href="https://insuyun0731.github.io/fire-quiz/study.html?v=27" title="오늘의 공부 페이지로 이동">📚 오늘의 공부</a>
-        <a class="nav-badge" href="https://insuyun0731.github.io/fire-quiz/radio.html?v=27" title="라디오 MP3 페이지로 이동">🎧 라디오 MP3</a>
-        <a class="nav-badge" href="https://insuyun0731.github.io/fire-quiz/preview.html?v=29" title="예습 웹툰 페이지로 이동">🎨 예습 웹툰</a>
+        <a class="nav-badge" href="https://insuyun0731.github.io/fire-quiz/preview-private.html?v=27" title="예습 웹툰 페이지로 이동">🎨 예습 웹툰</a>
         <span class="nav-sep" aria-hidden="true"></span>
         <button type="button" class="nav-badge nav-badge--tool" data-fx-calc-open aria-label="계산기 열기" aria-haspopup="dialog" aria-expanded="false" aria-controls="fxCalc" title="계산기 (사칙·괄호·√·x²·log·ln)"><span aria-hidden="true">🧮</span> 계산기</button>
         <button type="button" class="nav-badge nav-badge--tool" data-fx-aihub-open aria-label="AI 해설 모음 열기" aria-haspopup="dialog" title="AI 해설 모음 — 요청·완료된 심화 해설을 한눈에"><span aria-hidden="true">💡</span> 해설</button>
       </nav>
+
+      <div class="hero__tools">
+        <button type="button" class="hero__dday is-empty" id="heroDday" title="시험 D-Day — 공부 도구에서 시험일을 정할 수 있어요">
+          <span class="hero__dday-cap">🎯 시험</span>
+          <strong class="hero__dday-value" id="heroDdayValue">D-?</strong>
+          <span class="hero__dday-date" id="heroDdayDate">시험일 미설정</span>
+        </button>
+        <div class="month-nav" role="group" aria-label="조회할 달 선택">
+          <button type="button" class="month-nav__btn" id="prevMonth" aria-label="이전 달">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+          </button>
+          <p class="month-nav__label" id="monthLabel">—</p>
+          <button type="button" class="month-nav__btn" id="nextMonth" aria-label="다음 달">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
 
       <div class="hero__summary">
         <div class="hero__total">
@@ -357,5 +351,24 @@
   <script src="js/study-sync.js?v=27"></script>
   <script src="js/study-app.js?v=32"></script>
   <script src="js/fx.js?v=30"></script>
+  <!-- 머리말 날짜 — 소방패스 홈과 같은 표기 (2026-12-11) -->
+  <script>
+    (function () {
+      var el = document.getElementById("heroToday");
+      if (!el) return;
+      var W = "일월화수목금토";
+      function paint() {
+        var d = new Date();
+        var h = d.getHours();
+        var ap = h < 12 ? "오전" : "오후";
+        var hh = h % 12; if (hh === 0) hh = 12;
+        function p(n) { return (n < 10 ? "0" : "") + n; }
+        el.textContent = d.getFullYear() + "년 " + (d.getMonth() + 1) + "월 " + d.getDate() + "일 (" +
+          W.charAt(d.getDay()) + ") · " + ap + " " + hh + ":" + p(d.getMinutes());
+      }
+      paint();
+      setInterval(paint, 30000);
+    })();
+  </script>
 </body>
 </html>

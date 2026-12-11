@@ -7,6 +7,7 @@
 오프라인(비행기 모드)에서도 기본 폰트로 동작합니다.
 참조 주소에 캐시 방지용 ?v=9 같은 꼬리표가 붙어 있어도 그대로 인라인합니다.
 """
+import base64
 import pathlib
 import re
 import sys
@@ -42,6 +43,14 @@ def build() -> str:
     html = inline_css(html, "assets/styles.css", CSS.read_text(encoding="utf-8"))
     html = inline_css(html, "assets/fx.css", (ROOT / "assets" / "fx.css").read_text(encoding="utf-8"))
     html = inline_css(html, "assets/dark.css", (ROOT / "assets" / "dark.css").read_text(encoding="utf-8"))
+    # 2026-12-11 — 소방패스 머리말과 같은 톤(unify.css). dark.css 뒤에 와야 한다.
+    html = inline_css(html, "assets/unify.css", (ROOT / "assets" / "unify.css").read_text(encoding="utf-8"))
+
+    # 머리말 방패 불꽃 로고 — 단일 파일에서도 보이게 data URI 로 심는다
+    icon = ROOT / "assets" / "icon-192.png"
+    if icon.exists() and 'src="assets/icon-192.png"' in html:
+        b64 = base64.b64encode(icon.read_bytes()).decode("ascii")
+        html = html.replace('src="assets/icon-192.png"', 'src="data:image/png;base64,' + b64 + '"')
 
     for rel in SCRIPTS:
         html = inline_script(html, rel, (ROOT / rel).read_text(encoding="utf-8"))

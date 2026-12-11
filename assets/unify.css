@@ -1,0 +1,282 @@
+/* ============================================================
+   공부시간 트래커 — 소방패스(fire-quiz)와 한 앱처럼 보이게 (unify.css) · 2026-12-11
+   ------------------------------------------------------------
+   윤인수 님 지시:
+     · "공부시간 페이지도 소방기술사 페이지랑 뭔가 통일성을 줘야될듯"
+     · "여기도 해설탭 잘리네"
+     · "공부시간에는 가가가 사운드 빼도 돼"
+   → 머리말을 fire-quiz 와 같은 구조·톤으로 맞춘다.
+       [방패 불꽃 로고 · 제목+날짜 · 동기화 칩 · 🌙]  +  탭 줄(해설까지 다 보이게)
+     · 글자 크기(가가가)·사운드 단추는 넣지 않는다(지시대로).
+     · 아이보리/코랄 팔레트 → 소방패스의 화이트·블루/네이비 팔레트로 변수만 갈아 끼운다.
+       (styles.css·dark.css 의 부품 규칙은 그대로 두고 색만 바뀌게 — 기능 손상 없음)
+     · 불러오는 순서: styles.css → fx.css → dark.css → unify.css (맨 마지막)
+   ============================================================ */
+
+/* ── 1. 밝은 팔레트 — fire-quiz 토큰에 맞춤 ─────────────────── */
+:root {
+  --ivory: #F4F6FA;
+  --ivory-2: #F8FAFD;
+  --paper: #FFFFFF;
+  --cream: #EAEFF7;
+  --sand: #DDE4EE;
+  --line: #E7EBF2;
+  --line-soft: #EEF2F8;
+  --brown: #1D4ED8;
+  --brown-deep: #1E3A8A;
+  --espresso: #0F172A;
+  --caramel: #2563EB;
+  --caramel-soft: #60A5FA;
+  --muted: #64748B;
+  --gold: #B45309;
+  --green: #0FA958;
+  --green-soft: #E7F8EF;
+  --rose: #EF4444;
+  --blue: #2563EB;
+
+  --coral: #2563EB;
+  --coral-deep: #1D4ED8;
+  --coral-soft: #DBE6FF;
+  --terracotta: #1D4ED8;
+  --sage: #0FA958;
+  --sage-deep: #04794A;
+  --sage-soft: #E7F8EF;
+  --sky: #3B82F6;
+  --sky-deep: #2563EB;
+  --sky-soft: #EFF4FF;
+  --amber: #F5B60A;
+  --amber-deep: #B45309;
+  --amber-soft: #FFF8E5;
+  --lavender: #6366F1;
+  --lavender-deep: #4F46E5;
+  --lavender-soft: #EEF0FF;
+
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, .05);
+  --shadow: 0 10px 24px -18px rgba(37, 99, 235, .45), 0 2px 6px -4px rgba(15, 23, 42, .14);
+  --shadow-lg: 0 18px 40px -26px rgba(37, 99, 235, .5), 0 2px 8px -4px rgba(15, 23, 42, .18);
+  --ring: 0 0 0 3px rgba(37, 99, 235, .18);
+}
+
+body {
+  background:
+    radial-gradient(62% 44% at 6% 0%, rgba(37, 99, 235, .07) 0%, rgba(37, 99, 235, 0) 62%),
+    radial-gradient(54% 38% at 96% 1%, rgba(15, 169, 88, .06) 0%, rgba(15, 169, 88, 0) 60%),
+    var(--ivory);
+  color: var(--espresso);
+}
+
+/* ── 2. 머리말 = 소방패스 머리말 ─────────────────────────────── */
+.hero {
+  background: rgba(255, 255, 255, .9);
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 10px 24px -22px rgba(15, 23, 42, .55);
+  padding: 11px 14px 10px;
+}
+.hero::before {
+  content: "";
+  position: absolute; left: 0; right: 0; top: 0; height: 3px;
+  background: linear-gradient(90deg, #60A5FA 0%, #2563EB 45%, #0FA958 100%);
+  z-index: 2;
+}
+.hero__glow { display: none; }
+.hero__inner { max-width: 900px; }
+
+/* 로고 · 제목 · 날짜 · 동기화 칩 · 🌙 — fire-quiz 의 .hub-top 과 같은 배치 */
+.hero .hub-top { display: flex; align-items: center; gap: 7px; }
+.hero .hub-logo {
+  flex: 0 0 34px; width: 34px; height: 34px; border-radius: 11px; overflow: hidden;
+  background: #0F1E36;
+  box-shadow: 0 6px 12px -6px rgba(15, 30, 54, .9), inset 0 1px 0 rgba(255, 255, 255, .35);
+}
+.hero .hub-logo img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.hero .hub-brand { flex: 1 1 auto; min-width: 110px; display: flex; flex-direction: column; gap: 1px; }
+.hero .hub-brand b {
+  display: block; font-size: 16px; font-weight: 800; letter-spacing: -.6px; line-height: 1.25;
+  color: var(--ink, var(--espresso)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font-family: inherit;
+}
+.hero .hub-brand em {
+  display: block; font-style: normal; font-size: 9.5px; font-weight: 700; letter-spacing: -.15px;
+  color: var(--ink-3, #94A3B8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* 동기화 칩 — 소방패스와 같은 초록 테두리 알약 */
+.hero .sync-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 24px; padding: 0 9px; border-radius: 999px;
+  font-size: 10px; font-weight: 800; letter-spacing: -.2px;
+  background: var(--card-soft, #F8FAFD); color: var(--ink-3, #94A3B8);
+  border: 1px solid var(--line, #E7EBF2);
+  white-space: nowrap; flex: 0 0 auto;
+}
+.hero .sync-badge--ok {
+  background: #E7F8EF; color: #04794A; border-color: #8FE3B8;
+}
+.hero .sync-badge--syncing { background: #FFF8E5; color: #B45309; border-color: #F2D69A; animation: none; }
+.hero .sync-badge--error { background: #FEF0F0; color: #B91C1C; border-color: #FCA5A5; }
+.hero .sync-badge--off { background: #F8FAFD; color: #64748B; border-color: #DDE4EE; }
+html[data-theme="dark"] .hero .sync-badge { background: #243450; color: #8FA0B8; border-color: #2F4059; }
+html[data-theme="dark"] .hero .sync-badge--ok { background: #12301F; color: #86EFAC; border-color: #1D6B42; }
+html[data-theme="dark"] .hero .sync-badge--syncing { background: #2E2708; color: #FACC15; border-color: #7C4A1A; }
+html[data-theme="dark"] .hero .sync-badge--error { background: #2A1A13; color: #FCA5A5; border-color: #7A4128; }
+html[data-theme="dark"] .hero .sync-badge--off { background: #243450; color: #8FA0B8; border-color: #2F4059; }
+
+/* D-Day · 달 이동 — 머리말 아래 한 줄 */
+.hero__tools { margin: 10px 0 0; justify-content: space-between; align-items: center; }
+.hero__dday {
+  border: 1.5px solid #93C5FD;
+  background: linear-gradient(180deg, #EFF4FF, #DBE6FF);
+  color: #1D4ED8;
+  box-shadow: 0 2px 0 #BFD6FF;
+  min-height: 32px; border-radius: 12px;
+}
+.hero__dday-cap, .hero__dday-date { color: #3B6FD4; }
+.hero__dday-value { color: #1D4ED8; }
+.hero__dday.is-empty { border-color: #DBE6FF; background: #F8FAFD; color: #94A3B8; }
+.hero__dday.is-empty .hero__dday-value { color: #64748B; }
+.hero__dday.is-past { border-color: #FCA5A5; background: #FEF0F0; color: #B91C1C; }
+html[data-theme="dark"] .hero__dday { border-color: #2C4A7A; background: linear-gradient(180deg, #1B2E4D, #16263F); color: #BFDBFE; box-shadow: none; }
+html[data-theme="dark"] .hero__dday-cap, html[data-theme="dark"] .hero__dday-date { color: #93B4E8; }
+html[data-theme="dark"] .hero__dday-value { color: #BFDBFE; }
+
+.hero .month-nav { background: #FFFFFF; border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(15, 23, 42, .05); }
+html[data-theme="dark"] .hero .month-nav { background: #1E293B; border-color: #2F4059; }
+.month-nav__label { color: var(--espresso); font-weight: 800; }
+.month-nav__btn { color: var(--espresso); }
+.month-nav__btn:hover { background: var(--sky-soft); color: #1D4ED8; }
+
+/* ── 3. 탭 줄 — 폰에서는 접지 않고 두 줄로 펼쳐 '해설'까지 다 보이게 ───────── */
+.hero .pagenav {
+  margin: 10px 0 0 !important;
+  padding: 2px 0 4px !important;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+@media (max-width: 560px) {
+  .hero .pagenav {
+    flex-wrap: wrap !important;
+    overflow: visible !important;
+    gap: 5px !important;
+  }
+  .hero .pagenav .nav-badge {
+    font-size: 10px !important;
+    padding: 5px 7px !important;
+    border-radius: 9px !important;
+    letter-spacing: -.3px !important;
+  }
+  .hero .pagenav .nav-sep { display: none; }
+  .hero .pagenav .nav-badge--tool { background: #F8FAFD !important; }
+  html[data-theme="dark"] .hero .pagenav .nav-badge--tool { background: #243450 !important; }
+
+  /* 폰에서는 동기화 칩을 ☁️ 아이콘만(소방패스와 같은 규칙) — 제목·날짜 자리를 비켜 준다 */
+  .hero .sync-badge {
+    width: 30px !important; min-width: 30px !important;
+    height: 30px !important; padding: 0 !important;
+    font-size: 0 !important; line-height: 0 !important; letter-spacing: 0 !important;
+    overflow: hidden;
+  }
+  .hero .sync-badge::before { content: "☁️"; font-size: 14px; line-height: 14px; }
+  .hero .sync-badge--error::before { content: "⚠️"; }
+}
+
+/* ── 4. 본문 카드도 같은 톤 — 흰 카드 + 옅은 블루 테두리 ─────────────── */
+.card, .metric, .day-detail, .briefing {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+}
+.section__title::before { background: linear-gradient(90deg, #2563EB, rgba(37, 99, 235, .22)); }
+.card, .metric { border-radius: 18px; }
+.hero__value, .metric__value { color: #0F172A; }
+.hero__goal { background: #F8FAFD; border: 1px solid var(--line); }
+html[data-theme="dark"] .hero__goal { background: #1E293B; border-color: #2F4059; }
+.progress { background: #EAEFF7; }
+html[data-theme="dark"] .progress { background: #243450; }
+.progress__fill { background: linear-gradient(90deg, #60A5FA, #2563EB); }
+
+/* ── 5. 다크 모드 — 따뜻한 흑갈색(dark.css) 대신 소방패스의 네이비 ───────── */
+html[data-theme="dark"] {
+  --ivory: #0F172A;
+  --ivory-2: #0B1220;
+  --paper: #1E293B;
+  --cream: #243450;
+  --sand: #2F4059;
+  --line: #2F4059;
+  --line-soft: #26354B;
+  --brown: #93C5FD;
+  --brown-deep: #BFDBFE;
+  --espresso: #E8EEF7;
+  --caramel: #3B82F6;
+  --caramel-soft: #60A5FA;
+  --muted: #96A6BD;
+  --gold: #FACC15;
+  --green: #34D399;
+  --green-soft: #12301F;
+  --rose: #F87171;
+  --blue: #60A5FA;
+
+  --coral: #3B82F6;
+  --coral-deep: #60A5FA;
+  --coral-soft: #1B2E4D;
+  --terracotta: #60A5FA;
+  --sage: #34D399;
+  --sage-deep: #6EE7B7;
+  --sage-soft: #12301F;
+  --sky: #60A5FA;
+  --sky-deep: #93C5FD;
+  --sky-soft: #1B2E4D;
+  --amber: #FBBF24;
+  --amber-deep: #FCD34D;
+  --amber-soft: #2E2708;
+  --lavender: #A5B4FC;
+  --lavender-deep: #C7D2FE;
+  --lavender-soft: #1E1B4B;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .5);
+  --shadow: 0 12px 26px -18px rgba(0, 0, 0, .95), 0 2px 6px -4px rgba(0, 0, 0, .8);
+  --shadow-lg: 0 20px 44px -26px rgba(0, 0, 0, 1);
+  --ring: 0 0 0 3px rgba(96, 165, 250, .22);
+
+  background: var(--ivory);
+}
+/* dark.css 가 !important 로 잡은 따뜻한 바탕을 이긴다 */
+html[data-theme="dark"] body {
+  background-color: #0F172A !important;
+  background-image:
+    radial-gradient(620px 340px at 92% -8%, rgba(59, 130, 246, .16) 0%, transparent 66%),
+    radial-gradient(520px 320px at 2% 2%, rgba(16, 185, 129, .10) 0%, transparent 62%) !important;
+}
+html[data-theme="dark"] .hero {
+  background: rgba(15, 23, 42, .92);
+  border-bottom-color: #2F4059;
+  box-shadow: 0 10px 26px -20px rgba(0, 0, 0, .9);
+}
+html[data-theme="dark"] .hero__value,
+html[data-theme="dark"] .metric__value { color: #E8EEF7; }
+html[data-theme="dark"] .hero__value { text-shadow: none; }
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .metric,
+html[data-theme="dark"] .day-detail,
+html[data-theme="dark"] .briefing { background: #1E293B; border-color: #2F4059; }
+html[data-theme="dark"] .nav-badge { background: #1E293B !important; border-color: #2F4059 !important; color: #C9D6E8 !important; }
+html[data-theme="dark"] .nav-badge.on {
+  background: linear-gradient(180deg, #3B82F6, #2563EB) !important; border-color: #1D4ED8 !important; color: #fff !important;
+}
+html[data-theme="dark"] .nav-badge--study {
+  background: linear-gradient(180deg, #FDE68A, #FBBF24) !important; color: #1C1917 !important; border-color: #FCD34D !important;
+}
+
+/* 스톱워치 숫자 — 남는 베이지 그라데이션을 파랑 한 줄기로 */
+html[data-theme="dark"] .stopwatch__time {
+  background: linear-gradient(112deg, #93C5FD 0%, #60A5FA 44%, #34D399 100%);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
+}
+.stopwatch__time {
+  background: linear-gradient(112deg, #2563EB 0%, #3B82F6 46%, #0FA958 100%);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
+}
+
+/* 스크롤 고정 탭바(fx.js 복제)도 같은 톤 */
+html[data-theme="dark"] .pagenav.fx-navbar { background: rgba(15, 23, 42, .95); border-bottom-color: #2F4059; }
