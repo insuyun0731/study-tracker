@@ -41,6 +41,7 @@ def build() -> str:
 
     html = inline_css(html, "assets/styles.css", CSS.read_text(encoding="utf-8"))
     html = inline_css(html, "assets/fx.css", (ROOT / "assets" / "fx.css").read_text(encoding="utf-8"))
+    html = inline_css(html, "assets/dark.css", (ROOT / "assets" / "dark.css").read_text(encoding="utf-8"))
 
     for rel in SCRIPTS:
         html = inline_script(html, rel, (ROOT / rel).read_text(encoding="utf-8"))

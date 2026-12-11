@@ -3967,6 +3967,404 @@ html[data-theme="dark"] .hm-item-state.is-miss { color: #FACC15; border-color: #
 }
 
   </style>
+  <!-- 다크 모드 한 벌 — 히어로·지표·달력·스톱워치까지 같은 톤 (2026-12-11) -->
+  <style>
+/* ============================================================
+   공부시간 트래커 — 다크 모드 한 벌 (dark.css) · 2026-12-11
+   ------------------------------------------------------------
+   윤인수 님 지시: "공부시간 다크모드 들뜸"
+
+   원인: 이 페이지는 styles.css(아이보리)와 fx.css(다크 네이비)를 함께 쓰는데,
+   다크 모드에서 fx.css 가 body·카드만 어둡게 바꾸고 나머지(히어로·지표 카드·
+   달력 칸·스톱워치·탭)는 아이보리 그대로 남아, 밝은 카드만 어둠 위에
+   떠 보였다(들뜸). 여기서 트래커 화면 전체를 **한 톤(따뜻한 흑갈색)** 으로
+   맞춘다. fx.css 뒤에 불러오고, fx.css 가 !important 로 잡은 곳은
+   같은 !important 로 덮는다.
+
+   · 바탕 #141210 · 카드 #211B16 · 선 #3A322A · 글 #F4E9DA · 보조 #B7A491
+   · 달력 열농도는 밝기 대신 채도로 구분한다(l1→l4 로 점점 진한 코랄).
+   ============================================================ */
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* 트래커 팔레트 — styles.css 의 변수를 다크용으로 갈아 끼운다 */
+  --ivory: #141210;
+  --ivory-2: #1C1713;
+  --paper: #211B16;
+  --cream: #2A231C;
+  --sand: #3A2F25;
+  --line: #3A322A;
+  --line-soft: #2F2822;
+  --brown: #E4CFB8;
+  --brown-deep: #F0DDC7;
+  --espresso: #F4E9DA;
+  --caramel: #D6A273;
+  --caramel-soft: #A97C55;
+  --muted: #B7A491;
+  --gold: #E2B466;
+  --green: #8FB482;
+  --green-soft: #24301F;
+  --rose: #D18D7F;
+  --blue: #93AAC9;
+
+  --coral: #E08363;
+  --coral-deep: #F0A184;
+  --coral-soft: #432A20;
+  --terracotta: #D07A56;
+  --sage: #8CA878;
+  --sage-deep: #A7C28E;
+  --sage-soft: #23301D;
+  --sky: #8BB4D2;
+  --sky-deep: #A8C8DF;
+  --sky-soft: #1B2A38;
+  --amber: #E3B25E;
+  --amber-deep: #EFC474;
+  --amber-soft: #33280F;
+  --lavender: #AE9BD3;
+  --lavender-deep: #C1B2DF;
+  --lavender-soft: #251F35;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .55), 0 6px 16px -10px rgba(0, 0, 0, .9);
+  --shadow: 0 1px 2px rgba(0, 0, 0, .55), 0 14px 34px -20px rgba(0, 0, 0, .95);
+  --shadow-lg: 0 2px 4px rgba(0, 0, 0, .6), 0 22px 44px -26px rgba(0, 0, 0, 1);
+  --ring: 0 0 0 3px rgba(214, 162, 115, .22);
+}
+
+/* ── 바탕 ─────────────────────────────────────────────── */
+html[data-theme="dark"] body {
+  background-color: #141210 !important;
+  background-image:
+    radial-gradient(620px 340px at 92% -8%, rgba(224, 131, 99, .16) 0%, transparent 66%),
+    radial-gradient(520px 320px at 2% 2%, rgba(107, 163, 201, .12) 0%, transparent 62%),
+    radial-gradient(90% 60% at 50% -10%, rgba(60, 46, 34, .55) 0%, transparent 60%) !important;
+  color: var(--espresso);
+}
+
+/* ── 히어로 ───────────────────────────────────────────── */
+html[data-theme="dark"] .hero {
+  background:
+    radial-gradient(70% 90% at 100% 0%, rgba(224, 131, 99, .18) 0%, rgba(224, 131, 99, 0) 58%),
+    radial-gradient(66% 80% at 0% 6%, rgba(140, 168, 120, .14) 0%, rgba(140, 168, 120, 0) 56%),
+    radial-gradient(60% 70% at 76% 100%, rgba(139, 180, 210, .16) 0%, rgba(139, 180, 210, 0) 60%),
+    linear-gradient(178deg, #1F1913 0%, #191410 60%, #141210 100%);
+  border-bottom-color: #2E2620;
+}
+html[data-theme="dark"] .hero__glow { opacity: .5; }
+html[data-theme="dark"] .hero__art { color: rgba(228, 207, 184, .18); }
+
+html[data-theme="dark"] .brand__mark {
+  background: linear-gradient(160deg, #2A231C 0%, #1E1814 100%);
+  border-color: #3A2F25;
+  color: var(--brown);
+  box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255, 255, 255, .05);
+}
+html[data-theme="dark"] .brand__eyebrow { color: #A08C79; }
+html[data-theme="dark"] .brand__title { color: var(--espresso); }
+
+html[data-theme="dark"] .hero__goal {
+  background: linear-gradient(160deg, rgba(36, 29, 23, .96) 0%, rgba(28, 23, 19, .94) 100%);
+  border-color: #3A2F25;
+  box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255, 255, 255, .05);
+}
+html[data-theme="dark"] .goal-head strong { color: var(--espresso); }
+html[data-theme="dark"] .hero__value { color: var(--espresso); }
+
+/* 동기화 배지 — 아이보리 알약이 어둠에 떠 보이던 것 */
+html[data-theme="dark"] .sync-badge {
+  background: #221C17;
+  border-color: #3A322A;
+  color: #C9B8A5;
+  box-shadow: none;
+}
+html[data-theme="dark"] .sync-badge--idle { border-color: #3A322A; color: #B7A491; }
+html[data-theme="dark"] .sync-badge--syncing { border-color: #5A4419; color: #EFC474; background: #2A2113; }
+html[data-theme="dark"] .sync-badge--ok { border-color: #2A4426; color: #9FD08F; background: #17251A; }
+html[data-theme="dark"] .sync-badge--error { border-color: #5A2A24; color: #F0958A; background: #2A1715; }
+html[data-theme="dark"] .sync-badge--off { border-color: #3A322A; color: #A08C79; background: #221C17; }
+
+/* 진행 막대 — 밝은 트랙 */
+html[data-theme="dark"] .progress { background: #322920; box-shadow: inset 0 1px 2px rgba(0, 0, 0, .6); }
+
+/* ── 한눈에 보기 (지표 카드) ───────────────────────────── */
+html[data-theme="dark"] .metric {
+  background: linear-gradient(170deg, #241E18 0%, #1D1813 100%);
+  border-color: #3A322A;
+  box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255, 255, 255, .04);
+}
+html[data-theme="dark"] .metric::after { opacity: .45; }
+html[data-theme="dark"] .metric--primary { background: linear-gradient(165deg, #2B211A 0%, #231A14 100%); border-color: #4A3226; }
+html[data-theme="dark"] .metric--accent { background: linear-gradient(165deg, #21261B 0%, #1B2016 100%); border-color: #34402C; }
+html[data-theme="dark"] .metric__value { color: var(--espresso); }
+html[data-theme="dark"] .metric__label,
+html[data-theme="dark"] .metric__sub { color: var(--muted); }
+html[data-theme="dark"] .metric__icon { background: rgba(255, 255, 255, .06); }
+
+/* 섹션 머리 */
+html[data-theme="dark"] .section__hint,
+html[data-theme="dark"] .data-note { color: #A08C79; }
+
+/* ── 카드(공부 도구·달력·브리핑·기록) ───────────────────── */
+html[data-theme="dark"] .card {
+  background: linear-gradient(175deg, #221C17 0%, #1C1713 100%) !important;
+  border-color: #3A322A !important;
+  box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, .04) !important;
+}
+html[data-theme="dark"] .card__hint,
+html[data-theme="dark"] .card__head p { color: #A08C79; }
+
+/* ── 공부 도구 탭 ──────────────────────────────────────── */
+html[data-theme="dark"] .tabs {
+  background: #271F19;
+  border-color: #3A322A;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, .5);
+}
+html[data-theme="dark"] .tab { color: #C9B8A5; }
+html[data-theme="dark"] .tab.is-active { color: #FFF8F2; }
+
+/* 스톱워치 · D-Day 판 */
+html[data-theme="dark"] .stopwatch,
+html[data-theme="dark"] .exam {
+  border-color: #3A322A;
+  background:
+    radial-gradient(85% 90% at 50% 0%, rgba(224, 131, 99, .12) 0%, rgba(224, 131, 99, 0) 70%),
+    linear-gradient(170deg, #221C17 0%, #1B1612 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04);
+}
+html[data-theme="dark"] .stopwatch__time {
+  background: linear-gradient(112deg, #F0A184 0%, #EFC474 38%, #E2B466 62%, #A7C28E 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+html[data-theme="dark"] .stopwatch__today { color: var(--brown); }
+
+/* ── 달력 ─────────────────────────────────────────────── */
+html[data-theme="dark"] .month-nav {
+  background: #221C17;
+  border-color: #3A322A;
+  box-shadow: var(--shadow-sm);
+}
+html[data-theme="dark"] .month-nav__btn { color: var(--brown); }
+html[data-theme="dark"] .month-nav__btn:hover { background: #2A231C; }
+html[data-theme="dark"] .month-nav__btn:active { background: #3A2F25; }
+html[data-theme="dark"] .month-nav__label { color: var(--espresso); }
+
+html[data-theme="dark"] .calendar__dow { color: #A08C79; }
+html[data-theme="dark"] .calendar__dow--sun { color: #D18D7F; }
+html[data-theme="dark"] .calendar__dow--sat { color: #93AAC9; }
+
+html[data-theme="dark"] .day { color: var(--espresso); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04); }
+html[data-theme="dark"] .day:hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04), 0 4px 12px -8px rgba(0, 0, 0, .9); }
+html[data-theme="dark"] .day--none {
+  background: #1E1915;
+  border-color: #2E2620;
+}
+html[data-theme="dark"] .day--none .day__num { color: #B7A491; }
+html[data-theme="dark"] .day--none .day__time { color: #8B7663; }
+html[data-theme="dark"] .day--none:hover { background: #26201A; }
+html[data-theme="dark"] .day--l1 { background: linear-gradient(170deg, #3A2C1E 0%, #33261A 100%); border-color: #4A3826; }
+html[data-theme="dark"] .day--l1 .day__num { color: #F3DFC2; }
+html[data-theme="dark"] .day--l1 .day__time { color: #D8BE9C; }
+html[data-theme="dark"] .day--l2 { background: linear-gradient(170deg, #5A3A25 0%, #4C301E 100%); border-color: #6E4A2E; }
+html[data-theme="dark"] .day--l2 .day__num { color: #FFE9D6; }
+html[data-theme="dark"] .day--l2 .day__time { color: #EFCBB0; }
+html[data-theme="dark"] .day--l3 { background: linear-gradient(170deg, #A8552F 0%, #8C4324 100%); border-color: #B96439; color: #FFF6F0; }
+html[data-theme="dark"] .day--l4 { background: linear-gradient(165deg, #CE6C4E 0%, #AE4F36 100%); border-color: #D9754F; color: #FFF7F1; }
+html[data-theme="dark"] .day--sun .day__num { color: #E2A396; }
+html[data-theme="dark"] .day--sat .day__num { color: #A8C0DA; }
+html[data-theme="dark"] .day--selected {
+  box-shadow: inset 0 0 0 2px #141210, 0 0 0 2px var(--coral), 0 8px 18px -12px rgba(224, 131, 99, .8);
+}
+html[data-theme="dark"] .day--today { box-shadow: inset 0 0 0 2px rgba(167, 194, 142, .8), inset 0 1px 0 rgba(255, 255, 255, .06); }
+
+html[data-theme="dark"] .legend { color: var(--muted); }
+html[data-theme="dark"] .legend__swatch { border-color: #4A3826; background: #1E1915; }
+html[data-theme="dark"] .legend__swatch--l1 { background: linear-gradient(170deg, #3A2C1E, #33261A); border-color: #4A3826; }
+html[data-theme="dark"] .legend__swatch--l3 { background: linear-gradient(170deg, #A8552F, #8C4324); }
+
+/* 날짜 상세 */
+html[data-theme="dark"] .day-detail {
+  background: linear-gradient(170deg, #221C17 0%, #1B1612 100%);
+  border-color: #3A322A;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04);
+}
+html[data-theme="dark"] .day-detail__value { color: var(--espresso); }
+html[data-theme="dark"] .day-detail__date,
+html[data-theme="dark"] .day-detail__clock,
+html[data-theme="dark"] .day-detail__compare,
+html[data-theme="dark"] .day-detail__memo { color: var(--muted); }
+
+/* ── 입력칸·버튼 ──────────────────────────────────────── */
+html[data-theme="dark"] .field__input,
+html[data-theme="dark"] input[type="date"],
+html[data-theme="dark"] input[type="text"],
+html[data-theme="dark"] input[type="number"],
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+  background: #1B1612 !important;
+  border-color: #3A322A !important;
+  color: var(--espresso) !important;
+}
+html[data-theme="dark"] .btn--ghost {
+  background: #26201A;
+  border-color: #3A322A;
+  color: var(--brown);
+}
+
+/* 브리핑·그래프·기록 — 남아 있는 흰 바탕 */
+html[data-theme="dark"] .briefing__file,
+html[data-theme="dark"] .briefing__body,
+html[data-theme="dark"] .notes-item,
+html[data-theme="dark"] .note-item,
+html[data-theme="dark"] .history-item {
+  background: #221C17;
+  border-color: #3A322A;
+  color: var(--espresso);
+}
+html[data-theme="dark"] .chart-card,
+html[data-theme="dark"] .chart-wrap,
+html[data-theme="dark"] canvas { background: transparent; }
+
+/* 표 */
+html[data-theme="dark"] table,
+html[data-theme="dark"] .table { color: var(--espresso); border-color: #3A322A; }
+html[data-theme="dark"] th { color: var(--brown); }
+html[data-theme="dark"] td, html[data-theme="dark"] th { border-color: #3A322A; }
+
+/* 스크롤바·선택 */
+html[data-theme="dark"] ::selection { background: #43341F; color: #FFF6E8; }
+
+/* ── fx.css(공용)의 다크 팔레트도 따뜻한 톤으로 갈아 끼운다 ─────────
+   이 페이지는 fx.css 를 함께 쓰므로, 그쪽 변수(--card·--line·--ink…)가
+   남색이면 버튼·업적 배지 상자가 다시 차갑게 뜬다. 여기서 한 번에 맞춘다. */
+html[data-theme="dark"] {
+  --bg: #141210;
+  --bg-2: #100E0C;
+  --card: #221C17;
+  --card-soft: #2A231C;
+  --text: #F4E9DA;
+  --ink: #F4E9DA;
+  --ink-2: #C9B8A5;
+  --ink-3: #A08C79;
+  --line: #3A322A;
+  --line-2: #473C31;
+  --border: #3A322A;
+  --border-strong: #4A3E33;
+  --blue: #D6A273;
+  --blue-d: #E7BE95;
+  --blue-l: #2E241B;
+  --blue-l2: #43331F;
+}
+
+/* 업적 배지의 범위 상자 — 남색이던 것 */
+html[data-theme="dark"] .badge-scope__box {
+  background: #231D17 !important;
+  border-color: #3A322A !important;
+}
+html[data-theme="dark"] .badge-scope__box--month {
+  background: #1E2A33 !important;
+  border-color: #2E4459 !important;
+}
+html[data-theme="dark"] .badge-scope__box--month .badge-scope__tag { color: #9CC3E4 !important; }
+html[data-theme="dark"] .badge-scope__box--month .badge-scope__value { color: #D6E8F7 !important; }
+html[data-theme="dark"] .badge-scope__sub { color: #A08C79 !important; }
+
+/* 사이트 자동 누적 상자 — 남색을 한 톤 죽인다 */
+html[data-theme="dark"] .dd-card--auto {
+  background: #1B2530;
+  border-color: #2C4258;
+}
+html[data-theme="dark"] .dd-card--auto .dd-card__v { color: #BBD6EE; }
+
+/* 버튼 — 남색 대신 따뜻한 흑갈색, 강조 버튼은 원래 색 유지 */
+html[data-theme="dark"] .btn {
+  background: #2A231C !important;
+  border-color: #43382C !important;
+  color: #E4CFB8 !important;
+  box-shadow: 0 2px 0 #1B1512 !important;
+}
+html[data-theme="dark"] .btn--start { background: linear-gradient(170deg, #7FA46B 0%, #5F8450 100%) !important; color: #101A0C !important; border-color: #4E6F41 !important; }
+html[data-theme="dark"] .btn--save { background: linear-gradient(170deg, #E08363 0%, #C15C43 100%) !important; color: #1B0F0A !important; border-color: #A9503A !important; }
+html[data-theme="dark"] .btn--pause { background: linear-gradient(170deg, #E3B25E 0%, #C08A2E 100%) !important; color: #2A1D08 !important; border-color: #A97B2A !important; }
+html[data-theme="dark"] .btn--primary { background: linear-gradient(170deg, #D6A273 0%, #B0794B 100%) !important; color: #1B120A !important; border-color: #96653C !important; }
+
+/* 달력 범례 — l2·l4 스와치도 다크 톤으로 */
+html[data-theme="dark"] .legend__swatch--l2 { background: linear-gradient(170deg, #5A3A25, #4C301E); border-color: #6E4A2E; }
+html[data-theme="dark"] .legend__swatch--l4 { background: linear-gradient(165deg, #CE6C4E, #AE4F36); border-color: #D9754F; }
+
+/* 남아 있는 밝은 카드(브리핑·업적 낱개·기록) */
+html[data-theme="dark"] .badge-card,
+html[data-theme="dark"] .achievement,
+html[data-theme="dark"] .record-row,
+html[data-theme="dark"] .log-item {
+  background: #221C17;
+  border-color: #3A322A;
+  color: var(--espresso);
+}
+
+/* 업적 배지·그래프 글자·인사이트 상자 — 남은 아이보리/어두운 갈색 글자 */
+html[data-theme="dark"] .badge {
+  background: linear-gradient(170deg, #241E18 0%, #1D1813 100%);
+  border-color: #3A322A;
+  box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255, 255, 255, .04);
+}
+html[data-theme="dark"] .badge__name { color: #F0E1CE; }
+html[data-theme="dark"] .badge__desc { color: #A08C79; }
+html[data-theme="dark"] .badge__value { color: #C9B8A5; }
+html[data-theme="dark"] .badge.is-earned .badge__name,
+html[data-theme="dark"] .badge.is-earned .badge__value { color: var(--tone-deep); }
+html[data-theme="dark"] .badge__track { background: #322A22; }
+
+html[data-theme="dark"] .chart .axis-label { fill: #B7A491; }
+html[data-theme="dark"] .chart .bar-value { fill: #EBC79F; }
+html[data-theme="dark"] .chart .today-label { fill: #A7C28E; }
+html[data-theme="dark"] .chart .grid-line,
+html[data-theme="dark"] .chart line { stroke: #3A322A; }
+
+html[data-theme="dark"] .insight {
+  background: #1F241A;
+  border-color: #34402C;
+  color: #DFE9D6;
+}
+html[data-theme="dark"] .insight strong { color: #C6E0B4; }
+
+/* 목표·계획 상자 — 연보라/연두 아이보리 상자가 어둠에 떠 보이던 것 */
+html[data-theme="dark"] .goal-plan__item {
+  background: linear-gradient(170deg, #262130 0%, #201B28 100%);
+  border-color: #3A3346;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04);
+}
+html[data-theme="dark"] .goal-plan__label { color: #B7A491; }
+html[data-theme="dark"] .goal-plan__value { color: var(--espresso); }
+html[data-theme="dark"] .goal-plan__value--up { color: #F0A184; }
+html[data-theme="dark"] .goal-why { color: #C9B8A5; }
+html[data-theme="dark"] .goal-next {
+  background: linear-gradient(170deg, #241F30 0%, #1E1A28 100%);
+  border-color: #3A3346;
+  color: #CDBFE4;
+}
+html[data-theme="dark"] .streak-record {
+  background: linear-gradient(170deg, #1E2419 0%, #1A2016 100%);
+  border-color: #33402B;
+  color: #BBD3AC;
+}
+
+/* 상단 고정 탭 띠 — 남색 대신 페이지와 같은 따뜻한 톤 */
+html[data-theme="dark"] .pagenav.fx-navbar {
+  background: rgba(20, 18, 16, .94) !important;
+  border-bottom-color: #3A322A !important;
+}
+html[data-theme="dark"] .goal-stats > div {
+  background: linear-gradient(170deg, #241E18 0%, #1E1914 100%);
+  border-color: #3A322A;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04);
+}
+html[data-theme="dark"] .goal-stats dt { color: #A08C79; }
+html[data-theme="dark"] .goal-stats dd { color: var(--espresso); }
+
+  </style>
   <script>try{var t=localStorage.getItem("fx_theme");if(t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
 </head>
 <body>
