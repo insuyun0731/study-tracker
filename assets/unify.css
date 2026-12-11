@@ -13,30 +13,36 @@
      · 불러오는 순서: styles.css → fx.css → dark.css → unify.css (맨 마지막)
    ============================================================ */
 
-/* ── 1. 밝은 팔레트 — fire-quiz 토큰에 맞춤 ─────────────────── */
+/* ── 1. 밝은 팔레트 — 소방패스와 같은 '은은한 웜 아이보리' 바탕 ─────────
+   2026-12-11 (윤인수 님: "다크모드 껐을 때 너무 백색보다 애초 공부시간 화면처럼
+   은은했던 색으로 모두 통일") — 순백 대신 아이보리 종이 톤, 강조색은 그대로.
+   글자색은 아이보리 위에서도 대비 4.5:1 이상이 되게 한 단계 진하게 잡았다. */
 :root {
-  --ivory: #F4F6FA;
-  --ivory-2: #F8FAFD;
-  --paper: #FFFFFF;
-  --cream: #EAEFF7;
-  --sand: #DDE4EE;
-  --line: #E7EBF2;
-  --line-soft: #EEF2F8;
+  --ivory: #FAF5EC;
+  --ivory-2: #FDF9F1;
+  --paper: #FFFDF9;
+  --cream: #F3E8D8;
+  --sand: #E8D9C4;
+  --line: #EBDFCC;
+  --line-soft: #F3EADE;
   --brown: #1D4ED8;
   --brown-deep: #1E3A8A;
-  --espresso: #0F172A;
+  --espresso: #17202F;
+  --ink: #17202F;
+  --ink-2: #4A5468;
+  --ink-3: #626B7A;      /* 아이보리·종이 위 4.5:1 이상 (날짜·보조 글자) */
   --caramel: #2563EB;
   --caramel-soft: #60A5FA;
-  --muted: #64748B;
-  --gold: #B45309;
+  --muted: #6B6255;
+  --gold: #A15C0E;
   --green: #0FA958;
   --green-soft: #E7F8EF;
-  --rose: #EF4444;
+  --rose: #C0392B;
   --blue: #2563EB;
 
   --coral: #2563EB;
   --coral-deep: #1D4ED8;
-  --coral-soft: #DBE6FF;
+  --coral-soft: #E8EFFD;
   --terracotta: #1D4ED8;
   --sage: #0FA958;
   --sage-deep: #04794A;
@@ -44,30 +50,31 @@
   --sky: #3B82F6;
   --sky-deep: #2563EB;
   --sky-soft: #EFF4FF;
-  --amber: #F5B60A;
-  --amber-deep: #B45309;
-  --amber-soft: #FFF8E5;
+  --amber: #E7A90B;
+  --amber-deep: #9A5B00;
+  --amber-soft: #FFF6DF;
   --lavender: #6366F1;
   --lavender-deep: #4F46E5;
   --lavender-soft: #EEF0FF;
 
-  --shadow-sm: 0 1px 2px rgba(15, 23, 42, .05);
-  --shadow: 0 10px 24px -18px rgba(37, 99, 235, .45), 0 2px 6px -4px rgba(15, 23, 42, .14);
-  --shadow-lg: 0 18px 40px -26px rgba(37, 99, 235, .5), 0 2px 8px -4px rgba(15, 23, 42, .18);
+  --shadow-sm: 0 1px 2px rgba(60, 46, 30, .06);
+  --shadow: 0 10px 24px -18px rgba(60, 46, 30, .35), 0 2px 6px -4px rgba(60, 46, 30, .12);
+  --shadow-lg: 0 18px 40px -26px rgba(60, 46, 30, .38), 0 2px 8px -4px rgba(60, 46, 30, .14);
   --ring: 0 0 0 3px rgba(37, 99, 235, .18);
 }
 
 body {
   background:
-    radial-gradient(62% 44% at 6% 0%, rgba(37, 99, 235, .07) 0%, rgba(37, 99, 235, 0) 62%),
-    radial-gradient(54% 38% at 96% 1%, rgba(15, 169, 88, .06) 0%, rgba(15, 169, 88, 0) 60%),
+    radial-gradient(62% 44% at 6% 0%, rgba(37, 99, 235, .05) 0%, rgba(37, 99, 235, 0) 62%),
+    radial-gradient(54% 38% at 96% 1%, rgba(15, 169, 88, .045) 0%, rgba(15, 169, 88, 0) 60%),
+    radial-gradient(80% 50% at 50% -8%, rgba(255, 236, 205, .55) 0%, rgba(255, 236, 205, 0) 62%),
     var(--ivory);
   color: var(--espresso);
 }
 
 /* ── 2. 머리말 = 소방패스 머리말 ─────────────────────────────── */
 .hero {
-  background: rgba(255, 255, 255, .9);
+  background: rgba(255, 253, 248, .93);
   border-bottom: 1px solid var(--line);
   box-shadow: 0 10px 24px -22px rgba(15, 23, 42, .55);
   padding: 11px 14px 10px;
@@ -139,7 +146,7 @@ html[data-theme="dark"] .hero__dday { border-color: #2C4A7A; background: linear-
 html[data-theme="dark"] .hero__dday-cap, html[data-theme="dark"] .hero__dday-date { color: #93B4E8; }
 html[data-theme="dark"] .hero__dday-value { color: #BFDBFE; }
 
-.hero .month-nav { background: #FFFFFF; border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(15, 23, 42, .05); }
+.hero .month-nav { background: #FFFDF9; border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(15, 23, 42, .05); }
 html[data-theme="dark"] .hero .month-nav { background: #1E293B; border-color: #2F4059; }
 .month-nav__label { color: var(--espresso); font-weight: 800; }
 .month-nav__btn { color: var(--espresso); }
@@ -188,9 +195,9 @@ html[data-theme="dark"] .hero .month-nav { background: #1E293B; border-color: #2
 .section__title::before { background: linear-gradient(90deg, #2563EB, rgba(37, 99, 235, .22)); }
 .card, .metric { border-radius: 18px; }
 .hero__value, .metric__value { color: #0F172A; }
-.hero__goal { background: #F8FAFD; border: 1px solid var(--line); }
+.hero__goal { background: #FBF6EC; border: 1px solid var(--line); }
 html[data-theme="dark"] .hero__goal { background: #1E293B; border-color: #2F4059; }
-.progress { background: #EAEFF7; }
+.progress { background: #EFE6D6; }
 html[data-theme="dark"] .progress { background: #243450; }
 .progress__fill { background: linear-gradient(90deg, #60A5FA, #2563EB); }
 
