@@ -2256,6 +2256,11 @@ html[data-theme="dark"] .hm-item-state.is-miss { color: #FACC15; border-color: #
   /* 항목은 절대 줄어들지 않는다 — 잘림·찌그러짐 대신 ⋯ 로 옮긴다 */
   .pagenav > .nav-badge,
   .pagenav > .fx-st { flex: 0 0 auto !important; }
+  /* lead·strip 상자는 흐름에서 풀어 한 줄로 — 빈 상자가 폭을 먹지 않게 (fx.js nmMirror) */
+  .pagenav.fx-navbar .fx-nav-lead,
+  .pagenav.fx-navbar .fx-nav-scroll { display: contents !important; }
+  /* 고정 탭바 좌우 여백 — fx.js 가 머리말 탭 줄 폭에 맞춰 다시 계산한다 */
+  .pagenav.fx-navbar { padding-left: 14px !important; padding-right: 14px !important; }
 }
 
 /* ⋯ 단추 — 데스크톱에서는 숨기고, 접을 탭이 있을 때만 한 줄 끝에 선다 */

@@ -488,23 +488,44 @@
       if (!n) used = 0;
     }
 
-    /* ② 핵심 학습 탭(오늘의 공부·화안기·기술사·서술형) → ③ 보조(라디오·웹툰·계산기·해설)
-       같은 티어 안에서는 페이지 탭 순서를 지킨다 */
-    var cand = [];
+    /* ② 핵심 학습 탭(오늘의 공부·화안기·기술사·서술형) — 폭이 되는 만큼, 페이지 순서대로
+       ③ 보조(라디오·웹툰·계산기·해설) — 앞에서부터 차례로, 하나가 안 들어가면 거기서 멈춘다
+          (보이는 탭이 늘 '왼쪽부터 차례'가 되게 — 중간만 빠지는 모양을 만들지 않는다) */
+    var core = [], rest = [];
     for (i = 0; i < items.length; i++) {
       if (keep.indexOf(i) >= 0) continue;
       var t = nmTier(items[i]);
-      if (t === 2 || t === 3) cand.push({ i: i, t: t });
+      if (t === 2) core.push(i);
+      else if (t === 3) rest.push(i);
     }
-    cand.sort(function (a, b) { return a.t - b.t || a.i - b.i; });
-    for (i = 0; i < cand.length; i++) {
-      var k = cand[i].i;
+    for (i = 0; i < core.length; i++) {
+      var k = core[i];
       if (used + (used ? gap : 0) + widths[k] > limit) continue;
       used += (used ? gap : 0) + widths[k];
       keep.push(k);
     }
+    for (i = 0; i < rest.length; i++) {
+      var k2 = rest[i];
+      if (used + (used ? gap : 0) + widths[k2] > limit) break;
+      used += (used ? gap : 0) + widths[k2];
+      keep.push(k2);
+    }
     keep.sort(function (a, b) { return a - b; });
     return keep;
+  }
+
+  /** 고정 탭바의 폭·간격을 머리말 탭 줄과 똑같이 맞춘다 — 스크롤해도 보이는 탭이 달라지지 않게 */
+  function nmMirror(nav) {
+    if (!nav.classList.contains("fx-navbar")) return;
+    var src = document.querySelector(".pagenav:not(.fx-navbar)");
+    if (!src || !src.clientWidth) return;
+    var cs = window.getComputedStyle(src);
+    var content = src.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+    if (content <= 0) return;
+    var pad = Math.max(6, Math.round((window.innerWidth - content) / 2));
+    nav.style.setProperty("padding-left", pad + "px", "important");
+    nav.style.setProperty("padding-right", pad + "px", "important");
+    nav.style.setProperty("column-gap", cs.columnGap || cs.gap || "0px", "important");
   }
 
   /** 핵심 탭과 보조 도구 사이의 구분선을 제자리(첫 보조 도구 앞)로 되돌린다 */
@@ -573,14 +594,24 @@
         return;
       }
 
+      nmMirror(nav);
       var cs = window.getComputedStyle(nav);
       var gap = parseFloat(cs.columnGap || cs.gap || "0") || 0;
       var avail = nav.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
       var moreW = Math.ceil(st.btn.getBoundingClientRect().width) + 2;
       if (!moreW || moreW < 20) moreW = 30;
 
-      /* ① 폭을 잰다 */
+      /* ① 폭을 잰다 — 고정 탭바는 머리말 탭 줄의 실측 폭을 함께 써서 같은 탭이 접히게 */
       var widths = nmWidths(nav, items, fresh);
+      if (nav.classList.contains("fx-navbar")) {
+        var srcNav = document.querySelector(".pagenav:not(.fx-navbar)");
+        var so = srcNav && srcNav.__fxMore ? srcNav.__fxMore.order : null;
+        if (so && so.length === items.length) {
+          for (i = 0; i < items.length; i++) {
+            if (so[i] && so[i].__nmW && so[i].__nmW > widths[i]) widths[i] = so[i].__nmW;
+          }
+        }
+      }
 
       /* ② 남길 탭 결정 → 같은 판정이면 손대지 않는다 */
       var keep = nmDecide(items, widths, gap, avail, moreW);
