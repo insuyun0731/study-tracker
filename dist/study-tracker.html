@@ -4071,6 +4071,13 @@ html[data-theme="dark"] .fx-nav-more .nav-badge.active {
   background: #1E3355 !important; border-color: #2C4A7A !important; color: #BFDBFE !important;
 }
 
+/* 인쇄(교안 PDF) — ⋯ 패널·고정 탭바는 종이에 나오지 않게 */
+@media print {
+  .fx-nav-more,
+  .fx-nav-more-btn,
+  .pagenav.fx-navbar { display: none !important; }
+}
+
   </style>
   <!-- 다크 모드 한 벌 — 히어로·지표·달력·스톱워치까지 같은 톤 (2026-12-11) -->
   <style>
