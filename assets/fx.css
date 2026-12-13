@@ -2230,3 +2230,103 @@ html[data-theme="dark"] .hm-item-state.is-miss { color: #FACC15; border-color: #
 @media (max-width: 430px) {
   .hm-body { overflow-x: hidden; }
 }
+
+/* ══ 2026-12-13 · 폰 상단 탭은 **한 줄** + 끝의 ⋯ 더보기 ══════════════════════
+   윤인수 님: "폰에서 상단 메뉴가 두 줄로 펼쳐져 답답하고 이상하다"
+   → 좁은 화면에서도 탭 줄은 한 줄로 고정하고, 폭에 안 들어가는 탭은 ⋯ 로 접는다.
+   fx.js 의 initNavMore() 가 실제 폭을 재어 남길 탭을 정하고 나머지를 패널로 옮긴다.
+   (데스크톱 ≥1024px 는 지금처럼 전 탭을 그대로 — ⋯ 단추는 숨김)                */
+
+@media (max-width: 1023px) {
+  /* 한 줄 고정 — 줄바꿈·가로 스크롤·페이드 없음 */
+  .pagenav.fx-navbar,
+  .pagenav:not(.fx-navbar) {
+    flex-wrap: nowrap !important;
+    row-gap: 0 !important;
+    overflow-x: hidden !important;
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+  }
+  /* 순서는 DOM 그대로(예전 '두 줄 배치'용 order 규칙을 무력화한다) */
+  .pagenav .nav-badge,
+  .pagenav .fx-st,
+  .pagenav .fx-calc-btn,
+  .pagenav .fx-aihub-btn { order: 0 !important; }
+  .pagenav .nav-sep { display: none !important; }
+  /* 항목은 절대 줄어들지 않는다 — 잘림·찌그러짐 대신 ⋯ 로 옮긴다 */
+  .pagenav > .nav-badge,
+  .pagenav > .fx-st { flex: 0 0 auto !important; }
+}
+
+/* ⋯ 단추 — 데스크톱에서는 숨기고, 접을 탭이 있을 때만 한 줄 끝에 선다 */
+.fx-nav-more-btn {
+  display: none !important;
+  flex: 0 0 auto !important;
+  align-items: center; justify-content: center;
+  position: relative; min-width: 30px; height: 24px; padding: 0 7px !important;
+  margin-left: auto; align-self: center;
+  font-size: 15px !important; font-weight: 900 !important; line-height: 1 !important;
+  letter-spacing: 0 !important; cursor: pointer;
+}
+.pagenav.has-more > .fx-nav-more-btn { display: inline-flex !important; }
+.fx-nav-more-btn .nm-dot {
+  display: none; position: absolute; top: 1px; right: 2px;
+  width: 5px; height: 5px; border-radius: 50%;
+  background: #2563EB; box-shadow: 0 0 0 1.5px var(--card);
+}
+.fx-nav-more-btn.is-act .nm-dot { display: block; }
+.fx-nav-more-btn[aria-expanded="true"] {
+  color: #fff !important;
+  background: linear-gradient(180deg, #3B82F6, #2563EB) !important;
+  border-color: var(--blue-d) !important;
+  box-shadow: 0 2px 0 var(--blue-d) !important;
+}
+html[data-theme="dark"] .fx-nav-more-btn[aria-expanded="true"] {
+  color: #0B1220 !important;
+  background: linear-gradient(180deg, #93C5FD, #60A5FA) !important;
+  border-color: #3B82F6 !important;
+  box-shadow: 0 2px 0 #1D4ED8 !important;
+}
+html[data-theme="dark"] .fx-nav-more-btn.is-act .nm-dot { background: #93C5FD; box-shadow: 0 0 0 1.5px var(--card); }
+
+/* ⋯ 패널 — body 에 붙는다(.fx-navbar 의 backdrop-filter 안에서 fixed 가 잘리지 않게) */
+.fx-nav-more {
+  position: fixed; z-index: 96;
+  display: none; flex-direction: column; gap: 2px;
+  min-width: 178px; max-width: min(300px, calc(100vw - 20px));
+  max-height: min(72vh, 460px); overflow-y: auto; -webkit-overflow-scrolling: touch;
+  padding: 7px; border-radius: 15px;
+  background: var(--card); border: 1px solid var(--line);
+  box-shadow: 0 20px 44px -20px rgba(15, 23, 42, .5), 0 2px 0 var(--line);
+}
+.fx-nav-more.is-open { display: flex; }
+.fx-nav-more-h {
+  padding: 3px 8px 5px; font-size: 10px; font-weight: 900;
+  letter-spacing: .3px; color: var(--ink-3);
+}
+.fx-nav-more .nav-badge {
+  display: flex !important; width: 100% !important; max-width: 100% !important;
+  box-sizing: border-box !important;
+  justify-content: flex-start !important;
+  padding: 9px 11px !important; font-size: 12.5px !important; letter-spacing: -.2px !important;
+  border: 1px solid transparent !important; border-radius: 10px !important;
+  background: transparent !important; box-shadow: none !important;
+  color: var(--ink) !important; text-align: left;
+}
+.fx-nav-more .nav-badge:hover,
+.fx-nav-more .nav-badge:active {
+  background: var(--blue-l) !important; border-color: var(--blue-l2) !important;
+  color: var(--blue-d) !important;
+}
+.fx-nav-more .nav-badge.on,
+.fx-nav-more .nav-badge.active {
+  background: var(--blue-l) !important; border-color: var(--blue-l2) !important;
+  color: var(--blue-d) !important; box-shadow: none !important;
+}
+html[data-theme="dark"] .fx-nav-more .nav-badge { color: #E2E8F0 !important; }
+html[data-theme="dark"] .fx-nav-more .nav-badge:hover,
+html[data-theme="dark"] .fx-nav-more .nav-badge:active,
+html[data-theme="dark"] .fx-nav-more .nav-badge.on,
+html[data-theme="dark"] .fx-nav-more .nav-badge.active {
+  background: #1E3355 !important; border-color: #2C4A7A !important; color: #BFDBFE !important;
+}

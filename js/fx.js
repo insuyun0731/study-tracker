@@ -351,6 +351,382 @@
   }
 
 
+  /* ══ 상단 탭 한 줄 + ⋯ 더보기 (모바일) — 2026-12-13 ═══════════════════════
+     윤인수 님: "폰에서 상단 메뉴가 두 줄로 펼쳐져 답답하고 이상하다"
+     → 모바일(≤1023px)은 **한 줄 유지**. 폭에 들어가는 핵심 탭만 세우고
+       나머지(라디오·예습 웹툰·계산기·해설)는 맨 끝 ⋯ 안으로 접는다.
+     · 데스크톱(≥1024px)은 지금처럼 전 탭을 한 줄로 그대로 보여 준다.
+     · ⋯ 는 바깥을 누르거나 Esc·스크롤·항목 선택에서 닫힌다.
+     · 지금 보고 있는 탭은 언제나 한 줄에 남는다. (폭이 아주 좁아 세우지
+       못하면 ⋯ 단추에 파란 점을 찍어 '지금 탭이 안에 있다'를 보인다.)
+     · 항목 폭은 실제 측정값을 쓴다 — 타이머(저장·되돌리기)나 글꼴이
+       커져도 다시 재서 한 줄을 유지한다. */
+  var NM_MAX = 1023;
+  var nmUi = { bound: false, open: null, queued: false };
+
+  function nmMobile() {
+    try { return window.innerWidth <= NM_MAX; } catch (e) { return false; }
+  }
+
+  /** 탭 줄에 서는 항목인가 — 구분선·⋯ 단추는 항목이 아니다 */
+  function nmSkip(el) {
+    if (!el || !el.classList) return true;
+    if (el.classList.contains("nav-sep")) return true;
+    if (el.hasAttribute("data-fx-more")) return true;
+    return false;
+  }
+
+  /** 1 = 늘 보이는 핵심(홈·공부시간·타이머·지금 탭) · 2 = 핵심 학습 · 3 = 보조 */
+  function nmTier(el) {
+    if (!el || !el.classList) return 3;
+    if (el.classList.contains("nav-badge--home")) return 1;
+    if (el.classList.contains("nav-badge--study")) return 1;
+    if (el.hasAttribute("data-fx-st")) return 1;
+    if (el.classList.contains("on") || el.classList.contains("active") ||
+        el.getAttribute("aria-current") === "page") return 1;
+    if (el.classList.contains("nav-badge--tool") ||
+        el.classList.contains("fx-calc-btn") ||
+        el.classList.contains("fx-aihub-btn") ||
+        el.classList.contains("fx-net-chip")) return 3;
+    var href = String(el.getAttribute("href") || "");
+    if (/radio\.html|preview|private/.test(href)) return 3;
+    return 2;
+  }
+
+  /** nav 안 한 줄에 서는 항목(lead·strip 상자 안쪽까지) — 지금 줄에 있는 것만 */
+  function nmRow(nav) {
+    var out = [], i, j, c;
+    for (i = 0; i < nav.children.length; i++) {
+      c = nav.children[i];
+      if (c.classList && (c.classList.contains("fx-nav-lead") || c.classList.contains("fx-nav-scroll"))) {
+        for (j = 0; j < c.children.length; j++) if (!nmSkip(c.children[j])) out.push(c.children[j]);
+      } else if (!nmSkip(c)) out.push(c);
+    }
+    return out;
+  }
+
+  /** 캐논 순서 — ⋯ 로 나갔다 돌아와도 탭 순서가 흔들리지 않게 기억해 둔 순서를 쓴다 */
+  function nmCanon(nav) {
+    var st = nav.__fxMore, row = nmRow(nav), out = [], i, el;
+    for (i = 0; i < st.order.length; i++) {
+      el = st.order[i];
+      if (!el || !el.parentNode) continue;
+      if (el.parentNode === st.panel || el.parentNode === nav ||
+          (el.parentNode.parentNode === nav)) out.push(el);
+    }
+    for (i = 0; i < row.length; i++) if (out.indexOf(row[i]) < 0) out.push(row[i]);
+    st.order = out;
+    return out;
+  }
+
+  /** ⋯ 안으로 넣기 직전의 자리를 기억한다(데스크톱에서 그대로 돌려놓기 위해) */
+  function nmRemember(el) {
+    if (el.__nmHome) return;
+    el.__nmHome = { parent: el.parentNode, next: el.nextSibling || null };
+  }
+
+  function nmRestore(el) {
+    var h = el.__nmHome;
+    if (!h || !h.parent) return;
+    el.__nmHome = null;
+    if (h.next && h.next.parentNode === h.parent) h.parent.insertBefore(el, h.next);
+    else h.parent.appendChild(el);
+  }
+
+  function nmClose(nav) {
+    var st = nav && nav.__fxMore;
+    if (!st) return;
+    st.panel.hidden = true;
+    st.panel.classList.remove("is-open");
+    st.btn.setAttribute("aria-expanded", "false");
+    if (nmUi.open === nav) nmUi.open = null;
+  }
+
+  function nmOpen(nav) {
+    var st = nav.__fxMore;
+    if (!st || !st.panel.firstChild) return;
+    if (nmUi.open && nmUi.open !== nav) nmClose(nmUi.open);
+    var b = st.btn.getBoundingClientRect();
+    var p = st.panel, pad = 8;
+    p.hidden = false;
+    p.classList.add("is-open");
+    var w = p.offsetWidth, h = p.offsetHeight;
+    var left = Math.max(pad, Math.min(window.innerWidth - pad - w, b.right - w));
+    var top = b.bottom + 6;
+    if (top + h > window.innerHeight - pad) {
+      var up = b.top - h - 6;
+      top = up >= pad ? up : Math.max(pad, window.innerHeight - pad - h);
+    }
+    p.style.left = Math.round(left) + "px";
+    p.style.top = Math.round(top) + "px";
+    p.style.right = "auto";
+    st.btn.setAttribute("aria-expanded", "true");
+    nmUi.open = nav;
+  }
+
+  /** 폭을 보고 '한 줄에 남길 탭'을 정한다. 반환 = 남길 항목의 인덱스 배열 */
+  function nmDecide(items, widths, gap, avail, moreW) {
+    var keep = [], used = 0, n = 0, i;
+    function add(k) { used += widths[k] + (n ? gap : 0); n++; keep.push(k); }
+
+    /* ① 핵심(홈·공부시간·타이머·지금 탭)은 먼저 — 다만 자리가 모자라면
+       '지금 탭'을 남기고 뒤에서부터 접는다 */
+    var must = [];
+    for (i = 0; i < items.length; i++) if (nmTier(items[i]) === 1) must.push(i);
+    for (i = 0; i < must.length; i++) add(must[i]);
+    var limit = avail - moreW - (n ? gap : 0);
+    while (used > limit && keep.length > 1) {
+      var drop = -1;
+      for (i = keep.length - 1; i >= 0; i--) {
+        if (keep[i] !== -1 && items[keep[i]] && nmTier(items[keep[i]]) === 1 &&
+            !items[keep[i]].classList.contains("nav-badge--home")) { drop = i; break; }
+      }
+      if (drop < 0) break;
+      var removed = keep.splice(drop, 1)[0];
+      used -= widths[removed] + (keep.length ? gap : 0);
+      n = keep.length;
+      if (!n) used = 0;
+    }
+
+    /* ② 핵심 학습 탭(오늘의 공부·화안기·기술사·서술형) → ③ 보조(라디오·웹툰·계산기·해설)
+       같은 티어 안에서는 페이지 탭 순서를 지킨다 */
+    var cand = [];
+    for (i = 0; i < items.length; i++) {
+      if (keep.indexOf(i) >= 0) continue;
+      var t = nmTier(items[i]);
+      if (t === 2 || t === 3) cand.push({ i: i, t: t });
+    }
+    cand.sort(function (a, b) { return a.t - b.t || a.i - b.i; });
+    for (i = 0; i < cand.length; i++) {
+      var k = cand[i].i;
+      if (used + (used ? gap : 0) + widths[k] > limit) continue;
+      used += (used ? gap : 0) + widths[k];
+      keep.push(k);
+    }
+    keep.sort(function (a, b) { return a - b; });
+    return keep;
+  }
+
+  /** 핵심 탭과 보조 도구 사이의 구분선을 제자리(첫 보조 도구 앞)로 되돌린다 */
+  function nmFixSep(nav, items) {
+    var sep = nav.querySelector(".nav-sep"), i, firstTool = null, lastCore = null;
+    if (!sep) return;
+    for (i = 0; i < items.length; i++) {
+      var el = items[i];
+      if (!el.classList) continue;
+      var isTool = el.classList.contains("nav-badge--tool") ||
+                   el.classList.contains("fx-calc-btn") || el.classList.contains("fx-aihub-btn");
+      if (isTool && !firstTool) firstTool = el;
+      if (!isTool) lastCore = el;
+    }
+    var host = firstTool ? firstTool.parentNode : (lastCore ? lastCore.parentNode : null);
+    if (!host) return;
+    if (firstTool) host.insertBefore(sep, firstTool);
+    else host.insertBefore(sep, lastCore.nextSibling);
+  }
+
+  /** 항목 폭 — 줄에 있는 것은 실측, ⋯ 안에 있는 것은 지난 실측값(없거나 화면 폭이 바뀌었으면 잠깐 줄로 불러 잰다) */
+  function nmWidths(nav, items, fresh) {
+    var st = nav.__fxMore, out = [], i, el, inRow;
+    for (i = 0; i < items.length; i++) {
+      el = items[i];
+      inRow = el.parentNode === nav || (el.parentNode && el.parentNode.parentNode === nav);
+      if (inRow) {
+        el.__nmW = Math.ceil(el.getBoundingClientRect().width);
+        out.push(el.__nmW);
+      } else if (!fresh && el.__nmW) {
+        out.push(el.__nmW);
+      } else {
+        nav.insertBefore(el, st.btn);
+        el.__nmW = Math.ceil(el.getBoundingClientRect().width);
+        out.push(el.__nmW);
+        st.panel.appendChild(el);
+      }
+    }
+    return out;
+  }
+
+  function nmLayout(nav) {
+    var st = nav && nav.__fxMore;
+    if (!st || st.busy) return;
+    st.busy = true;
+    try {
+      var items = nmCanon(nav), i, el, inRow;
+      var fresh = !!st.dirty;
+      st.dirty = false;
+
+      if (!nmMobile()) {
+        nmClose(nav);
+        /* 데스크톱 — 처음 자리(lead·strip 또는 탭 줄)로 캐논 순서대로 돌려놓는다 */
+        for (i = 0; i < items.length; i++) {
+          el = items[i];
+          var h = el.__nmHome;
+          var to = (h && h.parent && h.parent.parentNode === nav) ? h.parent : nav;
+          if (to === nav) nav.insertBefore(el, st.btn);
+          else to.appendChild(el);
+          el.__nmHome = null;
+        }
+        nmFixSep(nav, items);
+        nav.classList.remove("has-more");
+        st.btn.classList.remove("is-act");
+        st.sig = "";
+        return;
+      }
+
+      var cs = window.getComputedStyle(nav);
+      var gap = parseFloat(cs.columnGap || cs.gap || "0") || 0;
+      var avail = nav.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+      var moreW = Math.ceil(st.btn.getBoundingClientRect().width) + 2;
+      if (!moreW || moreW < 20) moreW = 30;
+
+      /* ① 폭을 잰다 */
+      var widths = nmWidths(nav, items, fresh);
+
+      /* ② 남길 탭 결정 → 같은 판정이면 손대지 않는다 */
+      var keep = nmDecide(items, widths, gap, avail, moreW);
+      var sig = keep.join(",") + "|" + avail;
+      if (sig === st.sig) return;
+      st.sig = sig;
+
+      /* ③ 남길 탭만 줄에 캐논 순서대로 세우고, 나머지는 ⋯ 로 */
+      for (i = 0; i < items.length; i++) if (keep.indexOf(i) >= 0) nav.insertBefore(items[i], st.btn);
+      for (i = 0; i < items.length; i++) {
+        el = items[i];
+        if (keep.indexOf(i) >= 0) continue;
+        inRow = el.parentNode === nav || (el.parentNode && el.parentNode.parentNode === nav);
+        if (!inRow) continue;
+        nmRemember(el);
+        st.panel.appendChild(el);
+      }
+      var moved = st.panel.querySelectorAll(".nav-badge, .fx-st").length;
+      nav.classList.toggle("has-more", moved > 0);
+      if (!moved) nmClose(nav);
+
+      /* ④ 지금 탭이 ⋯ 안에 있으면 단추에 파란 점으로 알린다 */
+      var inPanel = st.panel.querySelector('.nav-badge.on, .nav-badge.active, .nav-badge[aria-current="page"]');
+      st.btn.classList.toggle("is-act", !!inPanel);
+      st.btn.title = inPanel ? "더보기 — 지금 보는 탭이 안에 있습니다" : "더보기 — 나머지 탭";
+      if (nmUi.open === nav) nmClose(nav);
+    } finally {
+      st.busy = false;
+    }
+  }
+
+  function nmInit(nav) {
+    if (!nav || !nav.children || nav.__fxMore) return;
+    var st = { panel: null, btn: null, order: nmRow(nav), busy: false, sig: "" };
+    for (var q = 0; q < st.order.length; q++) {
+      var o = st.order[q];
+      o.__nmHome = { parent: o.parentNode, next: o.nextSibling || null };
+    }
+
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "nav-badge fx-nav-more-btn";
+    btn.setAttribute("data-fx-more", "");
+    btn.setAttribute("aria-haspopup", "menu");
+    btn.setAttribute("aria-expanded", "false");
+    btn.setAttribute("aria-label", "더보기 — 나머지 탭");
+    btn.title = "더보기 — 나머지 탭";
+    btn.innerHTML = '<span aria-hidden="true">⋯</span><span class="nm-dot" aria-hidden="true"></span>';
+
+    var panel = document.createElement("div");
+    panel.className = "fx-nav-more";
+    panel.setAttribute("data-fx-more-panel", "");
+    panel.id = "fxNavMore-" + (nav.classList.contains("fx-navbar") ? "fixed" : "top");
+    btn.setAttribute("aria-controls", panel.id);
+    panel.setAttribute("role", "menu");
+    panel.setAttribute("aria-label", "나머지 탭");
+    panel.hidden = true;
+    var head = document.createElement("div");
+    head.className = "fx-nav-more-h";
+    head.textContent = "다른 탭";
+    panel.appendChild(head);
+
+    nav.appendChild(btn);
+    document.body.appendChild(panel);
+    st.btn = btn;
+    st.panel = panel;
+    nav.__fxMore = st;
+
+    btn.addEventListener("click", function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (st.panel.hidden) nmOpen(nav);
+      else nmClose(nav);
+    });
+    panel.addEventListener("click", function (ev) {
+      var t = ev.target;
+      if (t && t.closest && t.closest(".nav-badge")) nmClose(nav);
+    });
+  }
+
+  function initNavMore() {
+    var navs = document.querySelectorAll(".pagenav");
+    for (var i = 0; i < navs.length; i++) {
+      nmInit(navs[i]);
+      nmLayout(navs[i]);
+    }
+    if (nmUi.bound) return;
+    nmUi.bound = true;
+
+    function again(dirty) {
+      if (dirty) { dirtyAll(); }
+      if (nmUi.queued) return;
+      nmUi.queued = true;
+      (window.requestAnimationFrame || function (f) { window.setTimeout(f, 40); })(function () {
+        nmUi.queued = false;
+        var list = document.querySelectorAll(".pagenav");
+        for (var j = 0; j < list.length; j++) if (list[j].__fxMore) nmLayout(list[j]);
+      });
+    }
+
+    /* 화면 폭·글꼴이 바뀌면 ⋯ 안 탭 폭도 다시 재야 한다 */
+    function dirtyAll() {
+      var list = document.querySelectorAll(".pagenav");
+      for (var j = 0; j < list.length; j++) {
+        if (!list[j].__fxMore) continue;
+        list[j].__fxMore.dirty = true;
+        list[j].__fxMore.sig = "";
+      }
+    }
+
+    window.addEventListener("resize", function () { again(true); }, { passive: true });
+    window.addEventListener("orientationchange", function () { window.setTimeout(function () { again(true); }, 150); });
+
+    /* 바깥 누르면 닫기 */
+    document.addEventListener("pointerdown", function (ev) {
+      var nav = nmUi.open;
+      if (!nav) return;
+      var st = nav.__fxMore, t = ev.target;
+      if (t && ((st.panel && st.panel.contains(t)) || (st.btn && st.btn.contains(t)))) return;
+      nmClose(nav);
+    }, true);
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key !== "Escape" || !nmUi.open) return;
+      var nav = nmUi.open;
+      nmClose(nav);
+      if (nav && nav.__fxMore) { try { nav.__fxMore.btn.focus(); } catch (e) {} }
+    });
+    /* 스크롤하면 접는다(패널은 fixed 라 자리가 어긋난다) */
+    window.addEventListener("scroll", function () {
+      if (nmUi.open) nmClose(nmUi.open);
+    }, { passive: true, capture: true });
+
+    /* 타이머가 커지거나(저장·되돌리기) 글꼴이 바뀌면 다시 맞춘다 */
+    if (window.ResizeObserver) {
+      try {
+        var ro = new ResizeObserver(function () { again(); });
+        var list = document.querySelectorAll(".pagenav");
+        for (var k = 0; k < list.length; k++) {
+          ro.observe(list[k]);
+          var kids = list[k].querySelectorAll(".nav-badge, .fx-st");
+          for (var m = 0; m < kids.length; m++) ro.observe(kids[m]);
+        }
+      } catch (e) {}
+    }
+  }
+
   /* ── ⏱ 초소형 공부 타이머 (상단 탭바 · ⏱️ 공부시간 바로 옆) ──────
      2026-12-02 · ?v=14
      · 상태: localStorage["fx_study_timer_v1"] = { running, startedAt, accumulatedMs }
@@ -2830,6 +3206,7 @@
     initAIExplain();    // 💡 추가 AI 해설 요청·📖 AI 답변 보기 (문제가 그려진 뒤 MutationObserver 가 채운다)
     initStickyNav();
     initRadio();
+    initNavMore();      // 폰 상단 탭 1줄 + ⋯ 더보기 — 탭 주입이 끝난 뒤(2026-12-13)
     // 폰트·이미지 로드 후 한 번 더(진행 바 초기값)
     window.setTimeout(function () { syncProgress(); syncCountLabels(); }, 300);
   }
