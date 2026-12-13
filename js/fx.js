@@ -478,8 +478,14 @@
     while (used > limit && keep.length > 1) {
       var drop = -1;
       for (i = keep.length - 1; i >= 0; i--) {
-        if (keep[i] !== -1 && items[keep[i]] && nmTier(items[keep[i]]) === 1 &&
-            !items[keep[i]].classList.contains("nav-badge--home")) { drop = i; break; }
+        if (keep[i] === -1 || !items[keep[i]]) continue;
+        var cand = items[keep[i]];
+        if (nmTier(cand) !== 1) continue;
+        if (cand.classList.contains("nav-badge--home")) continue;
+        /* 2026-12-13 — 타이머(▶·저장·↺)는 탭이 아니라 '지금 하는 일'이라
+           폰에서도 절대 접지 않는다. 자리가 모자라면 공부시간·지금 탭을 먼저 접는다. */
+        if (cand.hasAttribute("data-fx-st")) continue;
+        drop = i; break;
       }
       if (drop < 0) break;
       var removed = keep.splice(drop, 1)[0];
@@ -632,6 +638,12 @@
       var moved = st.panel.querySelectorAll(".nav-badge, .fx-st").length;
       nav.classList.toggle("has-more", moved > 0);
       if (!moved) nmClose(nav);
+
+      /* ③-2 ⋯ 안의 탭도 페이지 순서대로 — 뒤늦게 접힌 탭이 맨 끝에 붙어
+         순서가 뒤섞이던 것을 바로잡는다(2026-12-13). */
+      for (i = 0; i < items.length; i++) {
+        if (items[i].parentNode === st.panel) st.panel.appendChild(items[i]);
+      }
 
       /* ④ 지금 탭이 ⋯ 안에 있으면 단추에 파란 점으로 알린다 */
       var inPanel = st.panel.querySelector('.nav-badge.on, .nav-badge.active, .nav-badge[aria-current="page"]');
