@@ -325,6 +325,7 @@ html[data-theme="dark"] .nav-badge--tool[aria-expanded="true"] {
 }
 
 /* 핵심 학습 탭 | 보조 도구 사이의 얇은 세로 구분선 */
+.nav-sep { display: none !important; }   /* 2026-12-14 — 여섯 개 고정에서 구분선은 쓰지 않는다 */
 .nav-sep {
   flex: 0 0 auto; align-self: center; width: 1px; height: 18px;
   margin: 0 1px; background: var(--line-2, var(--line)); border-radius: 1px;
@@ -2297,11 +2298,11 @@ html[data-theme="dark"] .hm-item-state.is-miss { color: #FACC15; border-color: #
 
 /* ⋯ 단추 — 데스크톱에서는 숨기고, 접을 탭이 있을 때만 한 줄 끝에 선다 */
 .fx-nav-more-btn {
-  display: none !important;
+  display: inline-flex !important;   /* 2026-12-14 — 여섯 개 고정: ⋯ 는 늘 선다 */
   flex: 0 0 auto !important;
   align-items: center; justify-content: center;
   position: relative; min-width: 30px; height: 24px; padding: 0 7px !important;
-  margin-left: auto; align-self: center;
+  margin-left: 0; align-self: center;
   font-size: 15px !important; font-weight: 900 !important; line-height: 1 !important;
   letter-spacing: 0 !important; cursor: pointer;
 }
@@ -2387,7 +2388,7 @@ html[data-theme="dark"] .fx-nav-more .nav-badge.active {
    이 파일 위쪽의 12-13 한 줄 규칙보다 뒤에 두어, 같은 선택자·같은 !important 에서 이긴다. */
 @media (max-width: 480px) {
   .pagenav.fx-navbar {
-    flex-wrap: nowrap !important; row-gap: 0 !important; column-gap: 6px !important;
+    flex-wrap: nowrap !important; row-gap: 0 !important; column-gap: 3px !important;
     padding: calc(7px + env(safe-area-inset-top, 0px)) 10px 8px !important;
   }
   .pagenav.fx-navbar .fx-nav-lead,
@@ -2401,20 +2402,21 @@ html[data-theme="dark"] .fx-nav-more .nav-badge.active {
   .pagenav .fx-st .fx-st-reset {
     box-sizing: border-box !important;
     min-height: 40px !important; height: 40px !important;
-    padding: 0 11px !important; font-size: 11.5px !important; letter-spacing: -.4px !important;
+    padding: 0 7px !important; font-size: 11px !important; letter-spacing: -.45px !important;
     border-radius: 12px !important;
     display: inline-flex !important; align-items: center !important; justify-content: center !important;
     line-height: 1 !important;
   }
   .pagenav.fx-navbar .nav-badge--home,
-  .pagenav:not(.fx-navbar) .nav-badge--home { padding: 0 10px !important; }
+  .pagenav:not(.fx-navbar) .nav-badge--home { padding: 0 7px !important; }
   .pagenav.fx-navbar .nav-badge--study,
-  .pagenav:not(.fx-navbar) .nav-badge--study { padding: 0 11px !important; }
+  .pagenav:not(.fx-navbar) .nav-badge--study { padding: 0 7px !important; }
+  .pagenav .nav-badge { gap: 2px !important; }
 
   /* 타이머 — 시계 · 저장 · 초기화를 같은 높이로 나란히 */
   .pagenav .fx-st { gap: 5px !important; align-items: center !important; }
-  .pagenav .fx-st .fx-st-toggle { min-width: 78px !important; padding: 0 8px !important; font-size: 12px !important; }
-  .pagenav .fx-st .fx-st-clock { font-size: 12px !important; font-weight: 900 !important; }
+  .pagenav .fx-st .fx-st-toggle { min-width: 58px !important; padding: 0 5px !important; font-size: 11.5px !important; }
+  .pagenav .fx-st .fx-st-clock { font-size: 11.5px !important; font-weight: 900 !important; }
   .pagenav .fx-st .fx-st-save { padding: 0 11px !important; font-size: 11px !important; }
   .pagenav .fx-st .fx-st-reset { min-width: 32px !important; width: 32px !important; padding: 0 !important; font-size: 14px !important; }
   .pagenav .fx-st .fx-st-undo {
@@ -2427,9 +2429,9 @@ html[data-theme="dark"] .fx-nav-more .nav-badge.active {
   .pagenav .fx-st .fx-st-undo[hidden] { display: none !important; }
 
   /* ⋯ 더보기 — 오른쪽 끝 고정, 같은 높이 */
-  .pagenav.fx-navbar .fx-nav-more-btn {
-    min-width: 40px !important; height: 40px !important; padding: 0 9px !important;
-    font-size: 17px !important; border-radius: 12px !important;
+  .pagenav.fx-navbar .fx-nav-more-btn, .pagenav .fx-nav-more-btn {
+    min-width: 32px !important; height: 40px !important; padding: 0 5px !important;
+    font-size: 16px !important; border-radius: 12px !important; margin-left: 0 !important;
   }
 
   /* ⋯ 패널 — 폰에서는 여기가 탭 목록이므로 행 높이도 엄지 크기로 */
@@ -2442,4 +2444,26 @@ html[data-theme="dark"] .fx-nav-more .nav-badge.active {
     text-align: left;
   }
   .fx-nav-more-h { font-size: 11px !important; padding: 2px 4px 4px !important; }
+}
+
+/* ── 아주 좁은 폰(≤380px) — 여섯 개 고정 상단바를 그래도 한 줄에 ──────────
+   2026-12-14 · 소방패스(fx.css)와 같은 값. */
+@media (max-width: 380px) {
+  .pagenav.fx-navbar .nav-badge,
+  .pagenav:not(.fx-navbar) .nav-badge,
+  .pagenav .fx-st .fx-st-toggle,
+  .pagenav .fx-st .fx-st-save {
+    padding: 0 5px !important; font-size: 10px !important; letter-spacing: -.6px !important;
+  }
+  .pagenav.fx-navbar .nav-badge--home,
+  .pagenav.fx-navbar .nav-badge--study,
+  .pagenav:not(.fx-navbar) .nav-badge--home,
+  .pagenav:not(.fx-navbar) .nav-badge--study { padding: 0 5px !important; }
+  .pagenav.fx-navbar, .pagenav:not(.fx-navbar) { gap: 3px !important; }
+  .pagenav.fx-navbar { column-gap: 3px !important; padding-left: 7px !important; padding-right: 7px !important; }
+  .pagenav .fx-st .fx-st-toggle { min-width: 56px !important; }
+  .pagenav .fx-st .fx-st-clock { font-size: 10.5px !important; }
+  .pagenav .fx-nav-more-btn, .pagenav.fx-navbar .fx-nav-more-btn {
+    min-width: 30px !important; padding: 0 4px !important; font-size: 15px !important;
+  }
 }

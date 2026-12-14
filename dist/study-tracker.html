@@ -2060,6 +2060,7 @@ html[data-theme="dark"] .nav-badge--tool[aria-expanded="true"] {
 }
 
 /* 핵심 학습 탭 | 보조 도구 사이의 얇은 세로 구분선 */
+.nav-sep { display: none !important; }   /* 2026-12-14 — 여섯 개 고정에서 구분선은 쓰지 않는다 */
 .nav-sep {
   flex: 0 0 auto; align-self: center; width: 1px; height: 18px;
   margin: 0 1px; background: var(--line-2, var(--line)); border-radius: 1px;
@@ -4032,11 +4033,11 @@ html[data-theme="dark"] .hm-item-state.is-miss { color: #FACC15; border-color: #
 
 /* ⋯ 단추 — 데스크톱에서는 숨기고, 접을 탭이 있을 때만 한 줄 끝에 선다 */
 .fx-nav-more-btn {
-  display: none !important;
+  display: inline-flex !important;   /* 2026-12-14 — 여섯 개 고정: ⋯ 는 늘 선다 */
   flex: 0 0 auto !important;
   align-items: center; justify-content: center;
   position: relative; min-width: 30px; height: 24px; padding: 0 7px !important;
-  margin-left: auto; align-self: center;
+  margin-left: 0; align-self: center;
   font-size: 15px !important; font-weight: 900 !important; line-height: 1 !important;
   letter-spacing: 0 !important; cursor: pointer;
 }
@@ -4122,7 +4123,7 @@ html[data-theme="dark"] .fx-nav-more .nav-badge.active {
    이 파일 위쪽의 12-13 한 줄 규칙보다 뒤에 두어, 같은 선택자·같은 !important 에서 이긴다. */
 @media (max-width: 480px) {
   .pagenav.fx-navbar {
-    flex-wrap: nowrap !important; row-gap: 0 !important; column-gap: 6px !important;
+    flex-wrap: nowrap !important; row-gap: 0 !important; column-gap: 3px !important;
     padding: calc(7px + env(safe-area-inset-top, 0px)) 10px 8px !important;
   }
   .pagenav.fx-navbar .fx-nav-lead,
@@ -4136,20 +4137,21 @@ html[data-theme="dark"] .fx-nav-more .nav-badge.active {
   .pagenav .fx-st .fx-st-reset {
     box-sizing: border-box !important;
     min-height: 40px !important; height: 40px !important;
-    padding: 0 11px !important; font-size: 11.5px !important; letter-spacing: -.4px !important;
+    padding: 0 7px !important; font-size: 11px !important; letter-spacing: -.45px !important;
     border-radius: 12px !important;
     display: inline-flex !important; align-items: center !important; justify-content: center !important;
     line-height: 1 !important;
   }
   .pagenav.fx-navbar .nav-badge--home,
-  .pagenav:not(.fx-navbar) .nav-badge--home { padding: 0 10px !important; }
+  .pagenav:not(.fx-navbar) .nav-badge--home { padding: 0 7px !important; }
   .pagenav.fx-navbar .nav-badge--study,
-  .pagenav:not(.fx-navbar) .nav-badge--study { padding: 0 11px !important; }
+  .pagenav:not(.fx-navbar) .nav-badge--study { padding: 0 7px !important; }
+  .pagenav .nav-badge { gap: 2px !important; }
 
   /* 타이머 — 시계 · 저장 · 초기화를 같은 높이로 나란히 */
   .pagenav .fx-st { gap: 5px !important; align-items: center !important; }
-  .pagenav .fx-st .fx-st-toggle { min-width: 78px !important; padding: 0 8px !important; font-size: 12px !important; }
-  .pagenav .fx-st .fx-st-clock { font-size: 12px !important; font-weight: 900 !important; }
+  .pagenav .fx-st .fx-st-toggle { min-width: 58px !important; padding: 0 5px !important; font-size: 11.5px !important; }
+  .pagenav .fx-st .fx-st-clock { font-size: 11.5px !important; font-weight: 900 !important; }
   .pagenav .fx-st .fx-st-save { padding: 0 11px !important; font-size: 11px !important; }
   .pagenav .fx-st .fx-st-reset { min-width: 32px !important; width: 32px !important; padding: 0 !important; font-size: 14px !important; }
   .pagenav .fx-st .fx-st-undo {
@@ -4162,9 +4164,9 @@ html[data-theme="dark"] .fx-nav-more .nav-badge.active {
   .pagenav .fx-st .fx-st-undo[hidden] { display: none !important; }
 
   /* ⋯ 더보기 — 오른쪽 끝 고정, 같은 높이 */
-  .pagenav.fx-navbar .fx-nav-more-btn {
-    min-width: 40px !important; height: 40px !important; padding: 0 9px !important;
-    font-size: 17px !important; border-radius: 12px !important;
+  .pagenav.fx-navbar .fx-nav-more-btn, .pagenav .fx-nav-more-btn {
+    min-width: 32px !important; height: 40px !important; padding: 0 5px !important;
+    font-size: 16px !important; border-radius: 12px !important; margin-left: 0 !important;
   }
 
   /* ⋯ 패널 — 폰에서는 여기가 탭 목록이므로 행 높이도 엄지 크기로 */
@@ -4177,6 +4179,28 @@ html[data-theme="dark"] .fx-nav-more .nav-badge.active {
     text-align: left;
   }
   .fx-nav-more-h { font-size: 11px !important; padding: 2px 4px 4px !important; }
+}
+
+/* ── 아주 좁은 폰(≤380px) — 여섯 개 고정 상단바를 그래도 한 줄에 ──────────
+   2026-12-14 · 소방패스(fx.css)와 같은 값. */
+@media (max-width: 380px) {
+  .pagenav.fx-navbar .nav-badge,
+  .pagenav:not(.fx-navbar) .nav-badge,
+  .pagenav .fx-st .fx-st-toggle,
+  .pagenav .fx-st .fx-st-save {
+    padding: 0 5px !important; font-size: 10px !important; letter-spacing: -.6px !important;
+  }
+  .pagenav.fx-navbar .nav-badge--home,
+  .pagenav.fx-navbar .nav-badge--study,
+  .pagenav:not(.fx-navbar) .nav-badge--home,
+  .pagenav:not(.fx-navbar) .nav-badge--study { padding: 0 5px !important; }
+  .pagenav.fx-navbar, .pagenav:not(.fx-navbar) { gap: 3px !important; }
+  .pagenav.fx-navbar { column-gap: 3px !important; padding-left: 7px !important; padding-right: 7px !important; }
+  .pagenav .fx-st .fx-st-toggle { min-width: 56px !important; }
+  .pagenav .fx-st .fx-st-clock { font-size: 10.5px !important; }
+  .pagenav .fx-nav-more-btn, .pagenav.fx-navbar .fx-nav-more-btn {
+    min-width: 30px !important; padding: 0 4px !important; font-size: 15px !important;
+  }
 }
 
   </style>
@@ -9160,10 +9184,6 @@ window.STUDY_LOG_FALLBACK = {
   var NM_MAX = 1023;
   var nmUi = { bound: false, open: null, queued: false };
 
-  function nmMobile() {
-    try { return window.innerWidth <= NM_MAX; } catch (e) { return false; }
-  }
-
   /** 탭 줄에 서는 항목인가 — 구분선·⋯ 단추는 항목이 아니다 */
   function nmSkip(el) {
     if (!el || !el.classList) return true;
@@ -9172,21 +9192,23 @@ window.STUDY_LOG_FALLBACK = {
     return false;
   }
 
-  /** 1 = 늘 보이는 핵심(홈·공부시간·타이머·지금 탭) · 2 = 핵심 학습 · 3 = 보조 */
-  function nmTier(el) {
-    if (!el || !el.classList) return 3;
-    if (el.classList.contains("nav-badge--home")) return 1;
-    if (el.classList.contains("nav-badge--study")) return 1;
-    if (el.hasAttribute("data-fx-st")) return 1;
-    if (el.classList.contains("on") || el.classList.contains("active") ||
-        el.getAttribute("aria-current") === "page") return 1;
-    if (el.classList.contains("nav-badge--tool") ||
-        el.classList.contains("fx-calc-btn") ||
-        el.classList.contains("fx-aihub-btn") ||
-        el.classList.contains("fx-net-chip")) return 3;
+  /** 2026-12-14 — 상단바에 **늘 서는 다섯 탭**(페이지·폭과 무관).
+      윤인수 님: "전 페이지 상단바 100% 통일 — 홈 · 공부시간 · ▶00:00 ·
+      오늘의 공부 · 라디오 · ⋯". 나머지 탭은 전부 ⋯ 안으로.
+      (소방패스 fire-quiz/fx.js 와 같은 규칙 — 두 사이트 상단바가 같아야 한다) */
+  var NM_ORDER = ["home", "study", "timer", "today", "radio"];
+
+  function navKind(el) {
+    if (!el || !el.classList) return "";
+    if (el.hasAttribute("data-fx-more")) return "more";
+    if (el.hasAttribute("data-fx-st")) return "timer";
+    if (el.classList.contains("nav-sep")) return "sep";
+    if (el.classList.contains("nav-badge--home")) return "home";
+    if (el.classList.contains("nav-badge--study")) return "study";
     var href = String(el.getAttribute("href") || "");
-    if (/radio\.html|preview|private/.test(href)) return 3;
-    return 2;
+    if (/study\.html/.test(href)) return "today";
+    if (/radio\.html/.test(href)) return "radio";
+    return "other";
   }
 
   /** nav 안 한 줄에 서는 항목(lead·strip 상자 안쪽까지) — 지금 줄에 있는 것만 */
@@ -9221,14 +9243,6 @@ window.STUDY_LOG_FALLBACK = {
     el.__nmHome = { parent: el.parentNode, next: el.nextSibling || null };
   }
 
-  function nmRestore(el) {
-    var h = el.__nmHome;
-    if (!h || !h.parent) return;
-    el.__nmHome = null;
-    if (h.next && h.next.parentNode === h.parent) h.parent.insertBefore(el, h.next);
-    else h.parent.appendChild(el);
-  }
-
   function nmClose(nav) {
     var st = nav && nav.__fxMore;
     if (!st) return;
@@ -9260,188 +9274,51 @@ window.STUDY_LOG_FALLBACK = {
     nmUi.open = nav;
   }
 
-  /** 폭을 보고 '한 줄에 남길 탭'을 정한다. 반환 = 남길 항목의 인덱스 배열 */
-  function nmDecide(items, widths, gap, avail, moreW) {
-    var keep = [], used = 0, n = 0, i;
-    function add(k) { used += widths[k] + (n ? gap : 0); n++; keep.push(k); }
-
-    /* ① 핵심(홈·공부시간·타이머·지금 탭)은 먼저 — 다만 자리가 모자라면
-       '지금 탭'을 남기고 뒤에서부터 접는다 */
-    var must = [];
-    for (i = 0; i < items.length; i++) if (nmTier(items[i]) === 1) must.push(i);
-    for (i = 0; i < must.length; i++) add(must[i]);
-    var limit = avail - moreW - (n ? gap : 0);
-    while (used > limit && keep.length > 1) {
-      var drop = -1;
-      for (i = keep.length - 1; i >= 0; i--) {
-        if (keep[i] === -1 || !items[keep[i]]) continue;
-        var cand = items[keep[i]];
-        if (nmTier(cand) !== 1) continue;
-        if (cand.classList.contains("nav-badge--home")) continue;
-        /* 2026-12-13 — 타이머(▶·저장·↺)는 탭이 아니라 '지금 하는 일'이라
-           폰에서도 절대 접지 않는다. 자리가 모자라면 공부시간·지금 탭을 먼저 접는다. */
-        if (cand.hasAttribute("data-fx-st")) continue;
-        drop = i; break;
-      }
-      if (drop < 0) break;
-      var removed = keep.splice(drop, 1)[0];
-      used -= widths[removed] + (keep.length ? gap : 0);
-      n = keep.length;
-      if (!n) used = 0;
-    }
-
-    /* ② 핵심 학습 탭(오늘의 공부·화안기·기술사·서술형) — 폭이 되는 만큼, 페이지 순서대로
-       ③ 보조(라디오·웹툰·계산기·해설) — 앞에서부터 차례로, 하나가 안 들어가면 거기서 멈춘다
-          (보이는 탭이 늘 '왼쪽부터 차례'가 되게 — 중간만 빠지는 모양을 만들지 않는다) */
-    var core = [], rest = [];
-    for (i = 0; i < items.length; i++) {
-      if (keep.indexOf(i) >= 0) continue;
-      var t = nmTier(items[i]);
-      if (t === 2) core.push(i);
-      else if (t === 3) rest.push(i);
-    }
-    for (i = 0; i < core.length; i++) {
-      var k = core[i];
-      if (used + (used ? gap : 0) + widths[k] > limit) continue;
-      used += (used ? gap : 0) + widths[k];
-      keep.push(k);
-    }
-    for (i = 0; i < rest.length; i++) {
-      var k2 = rest[i];
-      if (used + (used ? gap : 0) + widths[k2] > limit) break;
-      used += (used ? gap : 0) + widths[k2];
-      keep.push(k2);
-    }
-    keep.sort(function (a, b) { return a - b; });
-    return keep;
-  }
-
-  /** 고정 탭바의 폭·간격을 머리말 탭 줄과 똑같이 맞춘다 — 스크롤해도 보이는 탭이 달라지지 않게 */
-  function nmMirror(nav) {
-    if (!nav.classList.contains("fx-navbar")) return;
-    var src = document.querySelector(".pagenav:not(.fx-navbar)");
-    if (!src || !src.clientWidth) return;
-    var cs = window.getComputedStyle(src);
-    var content = src.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
-    if (content <= 0) return;
-    var pad = Math.max(6, Math.round((window.innerWidth - content) / 2));
-    nav.style.setProperty("padding-left", pad + "px", "important");
-    nav.style.setProperty("padding-right", pad + "px", "important");
-    nav.style.setProperty("column-gap", cs.columnGap || cs.gap || "0px", "important");
-  }
-
-  /** 핵심 탭과 보조 도구 사이의 구분선을 제자리(첫 보조 도구 앞)로 되돌린다 */
-  function nmFixSep(nav, items) {
-    var sep = nav.querySelector(".nav-sep"), i, firstTool = null, lastCore = null;
-    if (!sep) return;
-    for (i = 0; i < items.length; i++) {
-      var el = items[i];
-      if (!el.classList) continue;
-      var isTool = el.classList.contains("nav-badge--tool") ||
-                   el.classList.contains("fx-calc-btn") || el.classList.contains("fx-aihub-btn");
-      if (isTool && !firstTool) firstTool = el;
-      if (!isTool) lastCore = el;
-    }
-    var host = firstTool ? firstTool.parentNode : (lastCore ? lastCore.parentNode : null);
-    if (!host) return;
-    if (firstTool) host.insertBefore(sep, firstTool);
-    else host.insertBefore(sep, lastCore.nextSibling);
-  }
-
-  /** 항목 폭 — 줄에 있는 것은 실측, ⋯ 안에 있는 것은 지난 실측값(없거나 화면 폭이 바뀌었으면 잠깐 줄로 불러 잰다) */
-  function nmWidths(nav, items, fresh) {
-    var st = nav.__fxMore, out = [], i, el, inRow;
-    for (i = 0; i < items.length; i++) {
-      el = items[i];
-      inRow = el.parentNode === nav || (el.parentNode && el.parentNode.parentNode === nav);
-      if (inRow) {
-        el.__nmW = Math.ceil(el.getBoundingClientRect().width);
-        out.push(el.__nmW);
-      } else if (!fresh && el.__nmW) {
-        out.push(el.__nmW);
-      } else {
-        nav.insertBefore(el, st.btn);
-        el.__nmW = Math.ceil(el.getBoundingClientRect().width);
-        out.push(el.__nmW);
-        st.panel.appendChild(el);
-      }
-    }
-    return out;
-  }
-
   function nmLayout(nav) {
     var st = nav && nav.__fxMore;
     if (!st || st.busy) return;
     st.busy = true;
     try {
-      var items = nmCanon(nav), i, el, inRow;
-      var fresh = !!st.dirty;
+      /* 2026-12-14 — 상단바를 여섯 개로 못박는다(소방패스와 같은 규칙).
+         홈 · 공부시간 · ▶00:00 · 오늘의 공부 · 라디오 · ⋯ — 나머지는 전부 ⋯ 로. */
+      var items = nmCanon(nav), i, el, keep = [], k;
       st.dirty = false;
 
-      if (!nmMobile()) {
-        nmClose(nav);
-        /* 데스크톱 — 처음 자리(lead·strip 또는 탭 줄)로 캐논 순서대로 돌려놓는다 */
+      for (k = 0; k < NM_ORDER.length; k++) {
         for (i = 0; i < items.length; i++) {
-          el = items[i];
-          var h = el.__nmHome;
-          var to = (h && h.parent && h.parent.parentNode === nav) ? h.parent : nav;
-          if (to === nav) nav.insertBefore(el, st.btn);
-          else to.appendChild(el);
-          el.__nmHome = null;
+          if (keep.indexOf(items[i]) >= 0) continue;
+          if (navKind(items[i]) === NM_ORDER[k]) { keep.push(items[i]); break; }
         }
-        nmFixSep(nav, items);
-        nav.classList.remove("has-more");
-        st.btn.classList.remove("is-act");
-        st.sig = "";
+      }
+
+      var sig = keep.map(navKind).join(",") + "|" + items.length;
+      if (sig === st.sig) {
+        var hit0 = st.panel.querySelector('.nav-badge.on, .nav-badge.active, .nav-badge[aria-current="page"]');
+        st.btn.classList.toggle("is-act", !!hit0);
+        st.btn.title = hit0 ? "더보기 — 지금 보는 탭이 안에 있습니다" : "더보기 — 나머지 탭";
         return;
       }
-
-      nmMirror(nav);
-      var cs = window.getComputedStyle(nav);
-      var gap = parseFloat(cs.columnGap || cs.gap || "0") || 0;
-      var avail = nav.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
-      var moreW = Math.ceil(st.btn.getBoundingClientRect().width) + 2;
-      if (!moreW || moreW < 20) moreW = 30;
-
-      /* ① 폭을 잰다 — 고정 탭바는 머리말 탭 줄의 실측 폭을 함께 써서 같은 탭이 접히게 */
-      var widths = nmWidths(nav, items, fresh);
-      if (nav.classList.contains("fx-navbar")) {
-        var srcNav = document.querySelector(".pagenav:not(.fx-navbar)");
-        var so = srcNav && srcNav.__fxMore ? srcNav.__fxMore.order : null;
-        if (so && so.length === items.length) {
-          for (i = 0; i < items.length; i++) {
-            if (so[i] && so[i].__nmW && so[i].__nmW > widths[i]) widths[i] = so[i].__nmW;
-          }
-        }
-      }
-
-      /* ② 남길 탭 결정 → 같은 판정이면 손대지 않는다 */
-      var keep = nmDecide(items, widths, gap, avail, moreW);
-      var sig = keep.join(",") + "|" + avail;
-      if (sig === st.sig) return;
       st.sig = sig;
 
-      /* ③ 남길 탭만 줄에 캐논 순서대로 세우고, 나머지는 ⋯ 로 */
-      for (i = 0; i < items.length; i++) if (keep.indexOf(i) >= 0) nav.insertBefore(items[i], st.btn);
+      var anchor = st.btn;
+      for (i = keep.length - 1; i >= 0; i--) {
+        nav.insertBefore(keep[i], anchor);
+        anchor = keep[i];
+      }
+
       for (i = 0; i < items.length; i++) {
         el = items[i];
-        if (keep.indexOf(i) >= 0) continue;
-        inRow = el.parentNode === nav || (el.parentNode && el.parentNode.parentNode === nav);
-        if (!inRow) continue;
+        if (keep.indexOf(el) >= 0) continue;
+        if (el === st.btn) continue;
+        if (el.classList.contains("nav-sep")) { st.panel.appendChild(el); continue; }
         nmRemember(el);
         st.panel.appendChild(el);
       }
-      var moved = st.panel.querySelectorAll(".nav-badge, .fx-st").length;
-      nav.classList.toggle("has-more", moved > 0);
-      if (!moved) nmClose(nav);
-
-      /* ③-2 ⋯ 안의 탭도 페이지 순서대로 — 뒤늦게 접힌 탭이 맨 끝에 붙어
-         순서가 뒤섞이던 것을 바로잡는다(2026-12-13). */
       for (i = 0; i < items.length; i++) {
         if (items[i].parentNode === st.panel) st.panel.appendChild(items[i]);
       }
 
-      /* ④ 지금 탭이 ⋯ 안에 있으면 단추에 파란 점으로 알린다 */
+      nav.classList.add("has-more");
       var inPanel = st.panel.querySelector('.nav-badge.on, .nav-badge.active, .nav-badge[aria-current="page"]');
       st.btn.classList.toggle("is-act", !!inPanel);
       st.btn.title = inPanel ? "더보기 — 지금 보는 탭이 안에 있습니다" : "더보기 — 나머지 탭";
