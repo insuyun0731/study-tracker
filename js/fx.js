@@ -727,7 +727,10 @@
       var save = w.querySelector("[data-fx-st-save]");
       var cls = "fx-st" + (s.running ? " is-run" : "") + (note ? " is-note" : "");
       if (w.className !== cls) w.className = cls;
-      if (ico) ico.textContent = note ? "✅" : (s.running ? "⏸" : "▶");
+      if (ico) {
+        var ic = note ? "checkCircle" : (s.running ? "pause" : "play");
+        ico.innerHTML = (window.FXIcon && FXIcon.has(ic)) ? FXIcon.html(ic) : (note ? "✅" : (s.running ? "⏸" : "▶"));
+      }
       if (clockEl && clockEl.textContent !== shown) clockEl.textContent = shown;
       if (toggle) {
         toggle.setAttribute("aria-pressed", s.running ? "true" : "false");

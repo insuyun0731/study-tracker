@@ -16,7 +16,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "index.html"
 DST = ROOT / "dist" / "study-tracker.html"
 CSS = ROOT / "assets" / "styles.css"
-SCRIPTS = ["data/study-log.embed.js", "js/study-core.js", "js/study-charts.js", "js/study-sync.js", "js/study-app.js", "js/fx.js"]
+SCRIPTS = ["assets/fx-icons.js", "data/study-log.embed.js", "js/study-core.js", "js/study-charts.js", "js/study-sync.js", "js/study-app.js", "js/fx.js"]
 
 
 def inline_css(html: str, rel: str, css: str) -> str:

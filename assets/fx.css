@@ -2467,3 +2467,166 @@ html[data-theme="dark"] .fx-nav-more .nav-badge.active {
     min-width: 30px !important; padding: 0 4px !important; font-size: 15px !important;
   }
 }
+/* ═══════════════════════════════════════════════════════════════════
+   2026-12-17 · 아이콘 · 단추 표면 격상 (fire-quiz 와 같은 부품감)
+   ───────────────────────────────────────────────────────────────────
+   · 아이콘: assets/fx-icons.js 가 심는 <svg class="fx-ico"> (currentColor)
+   · 색 정체성(크림·브라운·코랄)은 그대로 두고 **재질**만 바꾼다:
+     헤어라인 + 얕은 그라데이션 + 부드러운 그림자 + 안쪽 하이라이트.
+   ═══════════════════════════════════════════════════════════════════ */
+:root {
+  --fx-navy: #14243C;
+  --fx-gold: #E4A11B;
+  --fx-gold-2: #F7C956;
+  --fx-gold-line: #EBCB8A;
+  --fx-hair: rgba(23, 32, 47, .09);
+  --fx-hair-2: rgba(23, 32, 47, .14);
+  --fx-lift: 0 1px 1px rgba(23, 32, 47, .05), 0 8px 18px -14px rgba(23, 32, 47, .38);
+  --fx-inner: inset 0 1px 0 rgba(255, 255, 255, .85);
+}
+html[data-theme="dark"] {
+  --fx-gold: #F0B438;
+  --fx-gold-2: #FFD479;
+  --fx-gold-line: #6B4F1C;
+  --fx-hair: rgba(148, 190, 255, .12);
+  --fx-hair-2: rgba(148, 190, 255, .18);
+  --fx-lift: 0 1px 0 rgba(255, 255, 255, .03), 0 10px 22px -18px rgba(0, 0, 0, .95);
+  --fx-inner: inset 0 1px 0 rgba(255, 255, 255, .07);
+}
+
+.fx-ico {
+  display: inline-block; flex: 0 0 auto;
+  width: 1.06em; height: 1.06em; min-width: 1.06em;
+  fill: none; stroke: currentColor; stroke-width: 1.7;
+  stroke-linecap: round; stroke-linejoin: round;
+  vertical-align: -.17em; margin-inline-end: .34em;
+  overflow: visible; pointer-events: none;
+}
+.nav-badge > .fx-ico, .tab > .fx-ico, .btn > .fx-ico, .theme-toggle > .fx-ico,
+.hero__dday > .fx-ico, .month-nav__btn > .fx-ico, .tab-btn > .fx-ico,
+.fx-calc-btn > .fx-ico, .fx-aihub-btn > .fx-ico, .sync-badge > .fx-ico {
+  margin-inline-end: 0;
+}
+.fx-ico-sprite { position: absolute !important; width: 0 !important; height: 0 !important; overflow: hidden !important; }
+.fx-ico-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+/* 상단 이동 탭 — fire-quiz 와 같은 재질 */
+.nav-badge {
+  gap: 6px !important;
+  padding: 6px 11px 6px 9px !important;
+  border: 1px solid var(--fx-hair-2) !important;
+  border-radius: 12px !important;
+  background: linear-gradient(180deg, #FFFEFA 0%, #FBF6EC 100%) !important;
+  color: var(--ink-2) !important;
+  box-shadow: 0 1px 1px rgba(23, 32, 47, .05), 0 2px 0 0 rgba(23, 32, 47, .04) !important;
+  transition: transform .14s ease, box-shadow .14s ease, border-color .14s ease, color .14s ease, background .14s ease;
+}
+.nav-badge > .fx-ico { width: 1.3em; height: 1.3em; min-width: 1.3em; opacity: .78; transition: opacity .14s ease, color .14s ease; }
+.nav-badge:hover, .nav-badge:active {
+  color: var(--ink) !important;
+  border-color: var(--fx-gold-line) !important;
+  background: linear-gradient(180deg, #FFFFFF 0%, #FFF6E4 100%) !important;
+  box-shadow: 0 1px 1px rgba(23, 32, 47, .06), 0 6px 14px -10px rgba(228, 161, 27, .8) !important;
+  transform: translateY(-1px);
+}
+.nav-badge:hover > .fx-ico, .nav-badge:active > .fx-ico { opacity: 1; color: #B87C10; }
+.nav-badge.on, .nav-badge.active {
+  color: #FCE7B4 !important;
+  border-color: rgba(247, 201, 86, .55) !important;
+  background: linear-gradient(180deg, #24374F 0%, #13202F 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 10px 18px -12px rgba(12, 23, 40, .85) !important;
+}
+.nav-badge.on > .fx-ico, .nav-badge.active > .fx-ico { opacity: 1; color: var(--fx-gold-2); }
+html[data-theme="dark"] .nav-badge {
+  background: linear-gradient(180deg, #22314A 0%, #1B2739 100%) !important;
+  border-color: var(--fx-hair-2) !important; color: #B9C7DA !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04), 0 2px 0 0 rgba(0, 0, 0, .28) !important;
+}
+html[data-theme="dark"] .nav-badge:hover {
+  background: linear-gradient(180deg, #2A3B57 0%, #223049 100%) !important;
+  border-color: var(--fx-gold-line) !important; color: #F1E4C4 !important;
+}
+html[data-theme="dark"] .nav-badge.on, html[data-theme="dark"] .nav-badge.active {
+  color: #FCE7B4 !important;
+  background: linear-gradient(180deg, #33455E 0%, #1A2A42 100%) !important;
+  border-color: rgba(247, 201, 86, .5) !important;
+}
+.nav-badge--study {
+  color: #3F2700 !important;
+  background: linear-gradient(180deg, #FFE7A8 0%, #F6BE2E 100%) !important;
+  border: 1px solid #DFA112 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .65), 0 1px 1px rgba(120, 80, 0, .18), 0 6px 14px -10px rgba(228, 161, 27, .95) !important;
+}
+.nav-badge--study > .fx-ico { opacity: .9; color: #6B4300; }
+.nav-badge--study:hover, .nav-badge--study:active {
+  color: #332000 !important;
+  background: linear-gradient(180deg, #FFF1C8 0%, #FBCB4A 100%) !important;
+  border-color: #C98A08 !important;
+}
+html[data-theme="dark"] .nav-badge--study {
+  color: #2B1B00 !important;
+  background: linear-gradient(180deg, #FFE49B 0%, #F0B733 100%) !important;
+  border-color: #F7C956 !important;
+}
+html[data-theme="dark"] .nav-badge--study > .fx-ico { color: #5A3800; }
+
+/* 공부 도구 탭 (.tab) — 지금의 코랄·앰버 그라데이션은 그대로, 결만 다듬는다 */
+.tab {
+  display: inline-flex !important; align-items: center !important; justify-content: center !important;
+  gap: 6px !important;
+  border-radius: 999px !important;
+}
+.tab > .fx-ico { width: 1.15em; height: 1.15em; min-width: 1.15em; opacity: .9; }
+.tab.is-active, .tab[aria-selected="true"] {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 8px 18px -12px rgba(120, 70, 30, .85) !important;
+}
+
+/* 단추 — 색은 그대로, 표면만 정갈하게 */
+.btn {
+  border-radius: 12px !important;
+  transition: transform .12s ease, box-shadow .16s ease, filter .16s ease, background .16s ease;
+}
+.btn:not(.btn--chip):not(.btn--ghost) {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 1px 1px rgba(60, 40, 20, .18),
+              0 10px 20px -16px rgba(90, 60, 30, .9) !important;
+}
+.btn:not(.btn--chip):not(.btn--ghost):hover { transform: translateY(-1px); filter: brightness(1.03); }
+.btn:not(.btn--chip):not(.btn--ghost):active { transform: translateY(0); box-shadow: inset 0 2px 4px rgba(60, 40, 20, .3) !important; }
+.btn--ghost {
+  box-shadow: var(--fx-inner), 0 1px 1px rgba(23, 32, 47, .05) !important;
+  border: 1px solid var(--fx-hair-2) !important;
+}
+.btn--ghost:hover { border-color: var(--fx-gold-line) !important; transform: translateY(-1px); }
+.btn:focus-visible, .nav-badge:focus-visible, .tab:focus-visible, a:focus-visible {
+  outline: 2px solid var(--fx-gold); outline-offset: 2px;
+}
+.theme-toggle { border-radius: 12px !important; }
+.month-nav__btn { border-radius: 11px !important; }
+.month-nav__btn:hover { border-color: var(--fx-gold-line) !important; }
+
+/* 입력칸 — 종이 위에 얹은 느낌 */
+input[type="text"], input[type="number"], input[type="time"], textarea, select {
+  border: 1px solid var(--fx-hair-2) !important;
+  border-radius: 11px !important;
+  box-shadow: inset 0 1px 2px rgba(23, 32, 47, .05) !important;
+  transition: border-color .14s ease, box-shadow .14s ease;
+}
+input[type="text"]:focus, input[type="number"]:focus, input[type="time"]:focus,
+textarea:focus, select:focus {
+  border-color: var(--fx-gold) !important;
+  box-shadow: 0 0 0 3px rgba(228, 161, 27, .18) !important;
+  outline: none !important;
+}
+
+/* 업적 배지 그림(.badge__emoji)은 이모지 자체가 그림이라 그대로 둔다 */
+.badge__emoji { line-height: 1; }
+
+/* 아이콘만 있는 보조 단추(계산기) — 30×30 정사각에 아이콘 17px */
+.pagenav .fx-calc-btn {
+  width: 30px !important; min-width: 30px !important; height: 28px;
+  padding: 0 !important; justify-content: center !important;
+}
+.pagenav .fx-calc-btn .fx-ico { width: 17px; height: 17px; min-width: 17px; opacity: .9; }
+.pagenav .fx-calc-btn:hover .fx-ico { color: #B87C10; }
+.theme-toggle { border: 1px solid var(--fx-hair) !important; }
+
