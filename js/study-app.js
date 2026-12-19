@@ -939,27 +939,32 @@
     var note = $('analysisNote');
     if (btn) { btn.hidden = true; btn.disabled = true; }
     if (note) {
-      note.textContent = '공부 기록이 있는 날에만 한 줄 댓글이 표시됩니다.';
+      note.textContent = '공부 기록이 바뀌면 이 브리핑의 분석도 갱신됩니다.';
       note.hidden = false;
     }
   }
 
   // Build the comment from the same snapshot already shown in this card.
-  function studyGalleryComment(s) {
-    if (!s || !s.hasRecord || s.isFuture || s.date < '2026-12-19') { return ''; }
-    var total = Core.formatDuration(s.minutes);
-    var delta = Math.round(s.minutes - s.avgMinutesUntil);
-    if (s.recordedDaysUntil > 1 && delta >= 45) {
-      return total + '. 기록일 평균보다 ' + Core.formatDuration(delta) +
-        ' 더 했다. 근데 시험장에 타이머는 못 들고 감. 오늘 배운 거 자료 덮고 세 줄 설명되면 진짜 이긴 거다.';
+  function studyGalleryAnalysis(s) {
+    if (!s || s.date < '2026-12-19' || s.isFuture) { return null; }
+    var date = s.isToday ? '오늘' : s.dateShort;
+    if (!s.hasRecord) { return [date + ' 아직 공부 기록 없음. 안 적힌 걸 0분이라고 몰아가지 않음. 한 게 있으면 기록하고, 시작 전이면 오답 하나부터 열어라.']; }
+    var fmt = Core.formatDuration;
+    var avg = Math.round(s.avgMinutesUntil);
+    var diff = s.minutes - avg;
+    var first = date + ' ' + fmt(s.minutes) + ' 공부함.';
+    if (s.recordedDaysUntil > 1) {
+      first += ' 이번 달 기록일 평균 ' + fmt(avg) + ' 기준으로 ' + (diff === 0 ? '딱 평균이다.' : fmt(Math.abs(diff)) + (diff > 0 ? ' 더 했다.' : ' 덜 했다.'));
     }
-    if (s.minutes < 30) {
-      return total + '. 짧다고 버릴 기록은 아님. 대신 다음에 이어 볼 오답 하나는 찍어둬라. 매번 첫 장부터 보면 그게 진짜 시간 낭비다.';
-    }
-    if (s.recordedDaysUntil > 1 && delta <= -30) {
-      return total + '. 평균 못 채웠다고 빚진 거 아님. 밀린 분량 두 배로 잡지 말고, 틀린 개념 하나부터 끝내라.';
-    }
-    return total + '. 타이머 저장은 끝났고 이제 기억에 저장할 차례. 방금 본 공식이 언제 안 먹히는지 한 문장으로 말해봐라.';
+    var verdict = diff >= 45 && s.recordedDaysUntil > 1
+      ? '이 정도면 앉아 있긴 제대로 앉았다. 근데 타이머 숫자 크다고 실력이 자동으로 느는 건 아님.'
+      : s.minutes < 30 ? '짧아도 버릴 기록은 아닌데, 교안만 읽다 덮으면 내일 또 첫 페이지다.'
+      : diff <= -30 ? '평균보다 짧다고 다음에 두 배로 잡지 마라. 계획만 두 배고 진도는 그대로인 게 제일 손해다.'
+      : '타이머는 시간을 세지, 이해했는지는 안 세준다. 앉아 있던 시간만 챙기고 끝내면 아깝다.';
+    var next = diff >= 45 && s.recordedDaysUntil > 1
+      ? '다음 공부는 교안 덮고 핵심 원리 3줄부터 써봐라. 막힌 한 줄이 진짜 복습할 부분이다.'
+      : '다음에 앉으면 오답 하나 골라서 왜 틀렸는지, 어떤 조건이면 답이 바뀌는지까지 말해봐라.';
+    return [first, verdict, next];
   }
 
   function renderBriefing() {
@@ -967,13 +972,6 @@
     renderAnalysisRequest(dateKey);
     var b = Core.briefingFor(state.data, dateKey, state.today);
     var body = $('briefingBody');
-    var comment = $('galleryComment');
-    var commentText = $('galleryCommentText');
-    var line = studyGalleryComment(b && b.snapshot);
-    if (comment && commentText) {
-      if (commentText.textContent !== line) { commentText.textContent = line; }
-      comment.hidden = !line;
-    }
     if (!b) {
       $('briefingFile').textContent = '브리핑 없음';
       body.innerHTML = '<p>날짜를 확인할 수 없습니다.</p>';
@@ -983,20 +981,22 @@
     }
     var s = b.snapshot;
     $('briefingFile').textContent = b.title;
-    $('briefingMeta').textContent = s.dateLabel + ' · ' + (b.kind === 'stored' ? '저장된 브리핑' : '자동 계산 브리핑');
+    $('briefingMeta').textContent = s.dateLabel + ' · ' + (studyGalleryAnalysis(s) ? '공부갤 분석' : b.kind === 'stored' ? '저장된 브리핑' : '자동 계산 브리핑');
     $('briefingInfo').textContent = '이날 ' + (s.hasRecord ? Core.formatDuration(s.minutes) : '기록 없음') +
       ' · 이날까지 누적 ' + Core.formatDuration(s.totalUntil) +
       ' · 기록 ' + s.recordedDaysUntil + '일';
 
-    var html = '';
-    for (var i = 0; i < b.paragraphs.length; i++) {
-      html += '<p>' + esc(b.paragraphs[i]) + '</p>';
+    var analysis = studyGalleryAnalysis(s);
+    var rows = analysis || b.paragraphs;
+    var html = rows.map(function (line) { return '<p>' + esc(line) + '</p>'; }).join('');
+    if (analysis && b.kind === 'stored') {
+      html += '<details><summary>기존 저장 브리핑</summary>' + b.paragraphs.map(function (line) { return '<p>' + esc(line) + '</p>'; }).join('') + '</details>';
     }
-    body.innerHTML = html;
+    if (body.innerHTML !== html) { body.innerHTML = html; }
 
     var note = $('briefingNote');
     if (note) {
-      note.textContent = b.kind === 'stored'
+      note.textContent = analysis ? '※ 이 화면에 반영된 공부 기록으로 작성한 분석입니다.' : b.kind === 'stored'
         ? '※ 이 문장은 study-log.json의 briefingsByDate에 저장된 글입니다. 위 시간·누적 숫자는 같은 데이터에서 다시 계산합니다.'
         : '※ 이 날짜는 저장된 브리핑이 없어, 기록에서 계산한 숫자만으로 문장을 만들었습니다.';
     }
@@ -1341,7 +1341,7 @@
     state.data = mergeData();
     if (!Core.monthInfo(state.monthKey)) { state.monthKey = initialMonth(); }
     var stats = Core.computeStats(state.data, state.monthKey, state.today);
-    if (!state.selectedDate || Core.monthKeyOf(state.selectedDate) !== state.monthKey) {
+    if (!state.datePinned || !state.selectedDate || Core.monthKeyOf(state.selectedDate) !== state.monthKey) {
       state.selectedDate = pickDateInMonth(state.monthKey);
     }
     renderHero(stats);
@@ -1362,12 +1362,14 @@
     var next = Core.shiftMonth(state.monthKey, delta);
     if (!next || !Core.monthInfo(next)) { return; }
     state.monthKey = next;
+    state.datePinned = false;
     state.selectedDate = null;
     applyAll();
   }
 
   function selectDate(key) {
     if (!Core.parseKey(key)) { return; }
+    state.datePinned = true;
     state.selectedDate = key;
     if (Core.monthKeyOf(key) !== state.monthKey) { state.monthKey = Core.monthKeyOf(key); }
     var stats = Core.computeStats(state.data, state.monthKey, state.today);
