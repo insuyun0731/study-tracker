@@ -939,9 +939,27 @@
     var note = $('analysisNote');
     if (btn) { btn.hidden = true; btn.disabled = true; }
     if (note) {
-      note.textContent = '시간별 맞춤 분석은 ChatGPT의 Dot 대화에 남깁니다. 이 화면의 기존 기록과 브리핑은 그대로 보관합니다.';
+      note.textContent = '공부 기록이 있는 날에만 한 줄 댓글이 표시됩니다.';
       note.hidden = false;
     }
+  }
+
+  // Build the comment from the same snapshot already shown in this card.
+  function studyGalleryComment(s) {
+    if (!s || !s.hasRecord || s.isFuture || s.date < '2026-12-19') { return ''; }
+    var total = Core.formatDuration(s.minutes);
+    var delta = Math.round(s.minutes - s.avgMinutesUntil);
+    if (s.recordedDaysUntil > 1 && delta >= 45) {
+      return total + '. 기록일 평균보다 ' + Core.formatDuration(delta) +
+        ' 더 했다. 근데 시험장에 타이머는 못 들고 감. 오늘 배운 거 자료 덮고 세 줄 설명되면 진짜 이긴 거다.';
+    }
+    if (s.minutes < 30) {
+      return total + '. 짧다고 버릴 기록은 아님. 대신 다음에 이어 볼 오답 하나는 찍어둬라. 매번 첫 장부터 보면 그게 진짜 시간 낭비다.';
+    }
+    if (s.recordedDaysUntil > 1 && delta <= -30) {
+      return total + '. 평균 못 채웠다고 빚진 거 아님. 밀린 분량 두 배로 잡지 말고, 틀린 개념 하나부터 끝내라.';
+    }
+    return total + '. 타이머 저장은 끝났고 이제 기억에 저장할 차례. 방금 본 공식이 언제 안 먹히는지 한 문장으로 말해봐라.';
   }
 
   function renderBriefing() {
@@ -949,6 +967,13 @@
     renderAnalysisRequest(dateKey);
     var b = Core.briefingFor(state.data, dateKey, state.today);
     var body = $('briefingBody');
+    var comment = $('galleryComment');
+    var commentText = $('galleryCommentText');
+    var line = studyGalleryComment(b && b.snapshot);
+    if (comment && commentText) {
+      if (commentText.textContent !== line) { commentText.textContent = line; }
+      comment.hidden = !line;
+    }
     if (!b) {
       $('briefingFile').textContent = '브리핑 없음';
       body.innerHTML = '<p>날짜를 확인할 수 없습니다.</p>';

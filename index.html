@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#f4efe7" />
   <meta name="description" content="매일의 공부시간을 기록하고 통계·달력·그래프로 확인하는 공부시간 트래커" />
-  <title>공부시간 트래커 · 소방기술사 공부 기록</title>
+  <title>공부 로그 · 소방기술사 공부 기록</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;family=Noto+Serif+KR:wght@600;700&amp;display=swap" />
@@ -110,7 +110,7 @@ html:root .sp-record-nav.pagenav > .sp-record-link--explain{grid-column:7;grid-r
       <div class="hub-top">
         <span class="hub-logo" aria-hidden="true"><img src="/fire-quiz/icons/sobang-v8-192.png" alt="" /></span>
         <div class="hub-brand">
-          <b>공부시간</b>
+          <b>공부 로그</b>
           <em id="heroToday">—</em>
         </div>
         <span class="sync-badge sync-badge--idle" id="syncStatus" title="폰·태블릿 동기화 상태" aria-live="polite">☁️ 동기화 준비</span>
@@ -123,7 +123,7 @@ html:root .sp-record-nav.pagenav > .sp-record-link--explain{grid-column:7;grid-r
         <a class="nav-badge sp-record-link sp-record-link--lecture" href="/fire-quiz/study.html"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor"><path class="sp-glyph-frame" d="M12 5.8c-2.8-2-6.1-2.5-9-1.6v14c2.9-.8 6.2-.4 9 1.7 2.8-2.1 6.1-2.5 9-1.7v-14c-2.9-.9-6.2-.4-9 1.6z"/><path class="sp-glyph-detail" d="M12 5.8V20M6 8.5c1.3 0 2.4.3 3.5 1M6 12c1.3 0 2.4.3 3.5 1m5-3.5c1.1-.7 2.2-1 3.5-1"/><path class="sp-glyph-accent" d="M14.5 13c1.1-.7 2.2-1 3.5-1"/></svg><span>강의</span></a>
         <a class="nav-badge sp-record-link sp-record-link--quiz" href="/fire-quiz/index.html"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor"><path class="sp-glyph-frame" d="M8 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3"/><path class="sp-glyph-detail" d="M9 3h6v4H9zM8 17h8"/><path class="sp-glyph-accent" d="M8 12.7l2.1 2.1L16 9.5"/></svg><span>문제풀이</span></a>
         <a class="nav-badge sp-record-link sp-record-link--comic" href="/fire-quiz/preview-private.html"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor"><path class="comic-stack" d="M6.1 5.4 18.7 3c.8-.15 1.5.4 1.65 1.2l2.1 12.2c.1.8-.4 1.6-1.2 1.7l-1.95.35"/><path class="comic-paper" d="M4.1 5.5h12.8c1 0 1.9.85 1.9 1.9v11.55c0 1.05-.9 1.9-1.9 1.9H4.1c-1.05 0-1.9-.85-1.9-1.9V7.4c0-1.05.85-1.9 1.9-1.9Z"/><path class="comic-mint" d="M5 8.25h5.2v5.35H5Z"/><path class="comic-coral" d="M11.85 8.25h4.2v9.95h-4.2Z"/><path class="comic-spark" d="M7.6 9.15v3.5M5.85 10.9h3.5"/><path class="comic-ink" d="M5 15.75h5.2M5 18h3.4M13.1 13.35l1.65-1.2"/></svg><span>웹툰</span></a>
-        <a class="nav-badge sp-record-link sp-record-link--clock" href="./" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor"><path class="sp-glyph-frame" d="M5.9 5.9a8.65 8.65 0 1 1-.1.1z"/><path class="sp-glyph-detail" d="M12 7.4v5.2l3.2 1.75"/><path class="sp-glyph-accent" d="M10 2.2h4m4.2 2.6 1.7-1.45"/></svg><span>공부시간</span></a>
+        <a class="nav-badge sp-record-link sp-record-link--clock" href="./" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor"><path class="sp-glyph-frame" d="M5.9 5.9a8.65 8.65 0 1 1-.1.1z"/><path class="sp-glyph-detail" d="M12 7.4v5.2l3.2 1.75"/><path class="sp-glyph-accent" d="M10 2.2h4m4.2 2.6 1.7-1.45"/></svg><span>집중실</span></a>
         <button type="button" class="nav-badge sp-record-link sp-record-link--explain" data-fx-aihub-open aria-label="AI 해설 모음 열기" aria-haspopup="dialog" title="AI 해설 모음"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor"><path class="explain-bulb" d="M8 16.6c0-1.8-.65-2.45-1.6-3.35a6.2 6.2 0 1 1 9.2-1.05c-.85 1.05-1.6 2.2-1.6 4.4Z"/><path class="explain-core" d="M9 16.4v-4.7l2 1.05 2-1.05v4.7M8.9 19h4.2m-3.2 2h2.2"/><path class="explain-star" d="M19 2.2l.8 2.45L22.2 5.5l-2.4.8-.8 2.45-.85-2.45-2.35-.8 2.35-.85Z"/></svg></button>
       </nav>
 
@@ -278,11 +278,14 @@ html:root .sp-record-nav.pagenav > .sp-record-link--explain{grid-column:7;grid-r
         <p class="briefing__filename" id="briefingFile">[공부갤] 공부 실적 근황.txt</p>
         <p class="briefing__info" id="briefingInfo"></p>
         <div class="briefing__body" id="briefingBody"></div>
+        <div id="galleryComment" class="briefing__body" hidden>
+          <p><strong>공부갤 한 줄 댓글</strong><br><span id="galleryCommentText"></span></p>
+        </div>
         <p class="briefing__note" id="briefingNote">※ 브리핑 문장은 날짜별로 저장되고, 위 숫자는 프로그램이 같은 데이터에서 계산합니다.</p>
       </div>
       <div class="briefing__actions">
         <button type="button" class="btn briefing__request" id="requestAnalysis" hidden disabled>🤖 AI 분석 요청</button>
-        <p class="briefing__request-note" id="analysisNote">시간별 맞춤 분석은 ChatGPT의 Dot 대화에 남깁니다. 기존 브리핑은 그대로 보관합니다.</p>
+        <p class="briefing__request-note" id="analysisNote">공부 기록이 있는 날에만 한 줄 댓글이 표시됩니다.</p>
       </div>
     </section>
 
@@ -424,7 +427,7 @@ html:root .sp-record-nav.pagenav > .sp-record-link--explain{grid-column:7;grid-r
   <script src="js/study-core.js?v=31"></script>
   <script src="js/study-charts.js?v=27"></script>
   <script src="js/study-sync.js?v=27"></script>
-  <script src="js/study-app.js?v=33"></script>
+  <script src="js/study-app.js?v=35"></script>
   <script src="assets/fx-icons.js?v=1"></script>
   <script src="js/fx.js?v=34"></script>
   <!-- 머리말 날짜 — 소방패스 홈과 같은 표기 (2026-12-11) -->
