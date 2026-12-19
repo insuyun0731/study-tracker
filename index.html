@@ -17,6 +17,84 @@
   <link rel="stylesheet" href="assets/unify.css?v=5" />
   <link rel="icon" href="/fire-quiz/icons/sobang-v8-192.png" />
   <script>try{var t=localStorage.getItem("fx_theme");if(t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
+  <style>
+
+:root{--band-panel:#fffaf4;--band-tint:#f3ede8;--band-line:#dbd0c8;--band-ink:#2e2a3b}
+html[data-theme=dark]{--band-panel:#242639;--band-tint:#2c2d42;--band-line:#48455a;--band-ink:#f4ece8}
+.sp-record-nav.pagenav{
+ display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr)) minmax(30px,.7fr)!important;
+ align-items:stretch;gap:5px!important;padding:5px!important;margin:5px 0!important;
+ max-width:100%;box-sizing:border-box;border:1px solid var(--band-line);
+ background:var(--band-panel)!important;border-radius:14px;overflow:visible!important
+}
+.sp-record-nav.pagenav > .sp-record-link{
+ display:flex!important;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:49px!important;
+ color:var(--band-ink)!important;background:linear-gradient(158deg,var(--band-panel),var(--band-tint))!important;
+ border:1px solid var(--band-line)!important;border-radius:12px;padding:5px 3px!important;
+ box-shadow:0 1px 2px #150e1f13!important;font:750 12px/1.15 system-ui;white-space:nowrap;text-decoration:none;box-sizing:border-box
+}
+.sp-record-nav.pagenav > .sp-record-link:is(:hover,:focus-visible){border-color:#9e705f!important}
+.sp-record-nav.pagenav > .sp-record-link[aria-current]{background:linear-gradient(128deg,#34354b,#504154)!important;color:#fff6f0!important;border-color:#82728b!important;box-shadow:inset 0 -2px #d6a587!important}
+.sp-record-nav.pagenav .sp-record-link svg{width:27px;height:27px;box-sizing:border-box;border-radius:8px;padding:3px;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round}
+.sp-record-nav.pagenav .sp-record-link--comic svg{background:#63527b;color:#fff3ee}
+.sp-record-nav.pagenav .sp-record-link--explain svg{background:#f3dbb1;color:#825022}
+.sp-record-nav .comic-stack{fill:#a083c5;stroke:#e0c9fa}.sp-record-nav .comic-paper{fill:#fff3e7;stroke:#422755}
+.sp-record-nav .comic-mint{fill:#a8ded4;stroke:#335264}.sp-record-nav .comic-coral{fill:#f2a39a;stroke:#7b3d51}
+.sp-record-nav :is(.comic-spark,.comic-ink){fill:none;stroke:#4d365c}
+.sp-record-nav .explain-bulb{fill:#fff0bf;stroke:currentColor}.sp-record-nav .explain-core{fill:none;stroke:#985228}.sp-record-nav .explain-star{fill:#f1a660;stroke:#904323}
+@media(max-width:540px){
+ .sp-record-nav.pagenav{gap:3px!important}
+ .sp-record-nav.pagenav > .sp-record-link{flex-direction:column;padding-inline:1px!important;font-size:10.5px}
+}
+@media(max-width:365px){.sp-record-nav.pagenav > .sp-record-link{font-size:9.5px;letter-spacing:-.035em}}
+.sp-record-link--home{--nav-bg:#57417a;--nav-fill:#f0b19c;--nav-ink:#fff0da;--nav-accent:#ffc487}
+.sp-record-link--listen{--nav-bg:#285d64;--nav-fill:#70c6bc;--nav-ink:#e5fff0;--nav-accent:#ffd398}
+.sp-record-link--lecture{--nav-bg:#3b5376;--nav-fill:#94c1e6;--nav-ink:#f7fbff;--nav-accent:#f5bf99}
+.sp-record-link--quiz{--nav-bg:#425d4d;--nav-fill:#a3d5af;--nav-ink:#ecffef;--nav-accent:#fbc589}
+.sp-record-link--clock{--nav-bg:#73513d;--nav-fill:#ffd09e;--nav-ink:#fff4e2;--nav-accent:#ffe090}
+
+.sp-record-nav .sp-record-link:is(.sp-record-link--home,.sp-record-link--listen,.sp-record-link--lecture,.sp-record-link--quiz,.sp-record-link--clock) svg{
+ background:var(--nav-bg)!important;color:var(--nav-ink)!important;box-shadow:inset 0 0 0 1px var(--nav-fill)
+}
+.sp-record-nav .sp-glyph-frame{fill:var(--nav-fill);fill-opacity:.55;stroke:var(--nav-ink)}
+.sp-record-nav .sp-glyph-detail{fill:none;stroke:var(--nav-ink)}.sp-record-nav .sp-glyph-accent{fill:none;stroke:var(--nav-accent);stroke-width:1.8}
+  
+html:root .sp-record-nav.pagenav:not(.fx-navbar),html:root .sp-record-nav.pagenav.fx-navbar.is-on{
+ grid-template-columns:repeat(6,minmax(0,1fr)) minmax(30px,.7fr)!important;
+}
+html:root .sp-record-nav.pagenav > .sp-record-link{border:1px solid var(--band-line)!important;border-radius:12px!important;box-shadow:0 1px 2px #150e1f13!important}
+html:root .sp-record-nav.pagenav svg{stroke:currentColor}
+html:root .sp-record-nav .sp-record-link--comic svg{background:#63527b;color:#fff3ee}
+html:root .sp-record-nav .sp-record-link--explain svg{background:#f3dbb1;color:#825022}
+html:root .sp-record-nav .sp-record-link--explain svg path.explain-star{stroke:#904323}
+html:root .sp-record-nav .sp-record-link--comic svg path.comic-ink{stroke:#4d365c}
+html:root .hero__inner .hub-top .sync-badge.sync-badge--ok{
+ display:inline-flex!important;align-items:center;gap:5px;padding:5px 7px!important;
+ background:#263e47!important;border-color:#bed5ca57!important;color:#e0f1e8!important;
+ border-radius:999px;font:650 10px/1.1 system-ui!important;white-space:nowrap
+}
+html:root .hero__inner .hub-top .sync-badge.sync-badge--ok::before{
+ content:""!important;display:block;width:5px;height:5px;border-radius:50%;flex:0 0 5px;background:#a6d7c1;
+ mask:none!important;-webkit-mask:none!important
+}
+html:root #stopwatch{
+ position:relative;overflow:hidden;background:linear-gradient(115deg,var(--band-panel) 36%,var(--band-tint))!important;
+ border-color:var(--band-line)!important;
+}
+html:root #stopwatch::before{
+ content:"";display:block;position:absolute;inset:0;pointer-events:none;opacity:.23;
+ background:repeating-radial-gradient(ellipse at 98% 75%,transparent 0 13px,#aa8d9b65 14px 15px,transparent 16px 24px);
+ mask-image:linear-gradient(90deg,transparent 10%,#000)
+}
+html:root #stopwatch > *{position:relative}
+html:root #stopwatch:has(.btn--pause:not([hidden]))::before{animation:sp-track-breathe 4s ease-in-out infinite alternate}
+@keyframes sp-track-breathe{to{opacity:.48;transform:translateX(10px)}}
+@media(prefers-reduced-motion:reduce){html:root #stopwatch::before{animation:none!important}}
+
+html:root #requestAnalysis[hidden]{display:none!important}
+html:root .sp-record-nav.pagenav > .fx-calc-btn{display:none!important}
+html:root .sp-record-nav.pagenav > .sp-record-link--explain{grid-column:7;grid-row:1}
+  </style>
 </head>
 <body>
   <a class="skip-link" href="#dashboard">본문으로 바로가기</a>
@@ -40,17 +118,14 @@
       </div>
 
       <nav class="pagenav sp-record-nav" data-sp-nav data-fx-no-timer aria-label="학습 페이지 이동">
-        <a class="nav-badge sp-record-link nav-badge--home" href="/fire-quiz/home.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.9 20.6v-9.2L12 3.5l9.1 7.9v9.2H2.9z"/><path d="M9 20.5v-5.2a3 3 0 0 1 6 0v5.2"/><path d="M7 9.3 12 5l5 4.3"/></svg><span>홈</span></a>
-        <a class="nav-badge sp-record-link" href="/fire-quiz/study.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.8c-2.8-2-6.1-2.5-9-1.6v14c2.9-.8 6.2-.4 9 1.7 2.8-2.1 6.1-2.5 9-1.7v-14c-2.9-.9-6.2-.4-9 1.6z"/><path d="M12 5.8V20M6 8.5c1.3 0 2.4.3 3.5 1M6 12c1.3 0 2.4.3 3.5 1m5-3.5c1.1-.7 2.2-1 3.5-1"/><path d="M14.5 13c1.1-.7 2.2-1 3.5-1"/></svg><span>강의</span></a>
-        <a class="nav-badge sp-record-link" href="/fire-quiz/radio.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.2 13v-1a8.8 8.8 0 0 1 17.6 0v1m-17.6-.4h2.3a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-3.4a2 2 0 0 1 1.2-2zM20.8 12.6h-2.3a2 2 0 0 0-2 2V18a2 2 0 0 0 2 2H20a2 2 0 0 0 2-2v-3.4a2 2 0 0 0-1.2-2z"/><path d="M9.8 13.8v2.4m4.4-2.4v2.4"/><path d="M12 12.3v5.4"/></svg><span>듣기</span></a>
-        <a class="nav-badge sp-record-link" href="/fire-quiz/preview-private.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-9l-5 4v-4H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M6 9h6m-6 4h10"/><path d="M16.2 7.9v3.4m-1.7-1.7H18"/></svg><span>웹툰</span></a>
-        <a class="nav-badge sp-record-link" href="/fire-quiz/index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3"/><path d="M9 3h6v4H9zM8 17h8"/><path d="M8 12.7l2.1 2.1L16 9.5"/></svg><span>문제풀이</span></a>
-        <a class="nav-badge sp-record-link nav-badge--study on" href="./" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 4v15.4c0 .7.4 1.1 1.1 1.1H21"/><path d="M8 17v-4m5 4V9m5 8V6"/><path d="M7.2 9.5 12 6l3.2 1.6 4.5-4.2m-2.2-.3 2.5-.1-.1 2.5"/></svg><span>학습기록</span></a>
+        <a class="nav-badge sp-record-link sp-record-link--home" href="/fire-quiz/home.html"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor"><path class="sp-glyph-frame" d="M2.9 20.6v-9.2L12 3.5l9.1 7.9v9.2H2.9z"/><path class="sp-glyph-detail" d="M9 20.5v-5.2a3 3 0 0 1 6 0v5.2"/><path class="sp-glyph-accent" d="M7 9.3 12 5l5 4.3"/></svg><span>홈</span></a>
+        <a class="nav-badge sp-record-link sp-record-link--listen" href="/fire-quiz/radio.html"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor"><path class="sp-glyph-frame" d="M3.2 13v-1a8.8 8.8 0 0 1 17.6 0v1m-17.6-.4h2.3a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-3.4a2 2 0 0 1 1.2-2zM20.8 12.6h-2.3a2 2 0 0 0-2 2V18a2 2 0 0 0 2 2H20a2 2 0 0 0 2-2v-3.4a2 2 0 0 0-1.2-2z"/><path class="sp-glyph-detail" d="M9.8 13.8v2.4m4.4-2.4v2.4"/><path class="sp-glyph-accent" d="M12 12.3v5.4"/></svg><span>듣기</span></a>
+        <a class="nav-badge sp-record-link sp-record-link--lecture" href="/fire-quiz/study.html"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor"><path class="sp-glyph-frame" d="M12 5.8c-2.8-2-6.1-2.5-9-1.6v14c2.9-.8 6.2-.4 9 1.7 2.8-2.1 6.1-2.5 9-1.7v-14c-2.9-.9-6.2-.4-9 1.6z"/><path class="sp-glyph-detail" d="M12 5.8V20M6 8.5c1.3 0 2.4.3 3.5 1M6 12c1.3 0 2.4.3 3.5 1m5-3.5c1.1-.7 2.2-1 3.5-1"/><path class="sp-glyph-accent" d="M14.5 13c1.1-.7 2.2-1 3.5-1"/></svg><span>강의</span></a>
+        <a class="nav-badge sp-record-link sp-record-link--quiz" href="/fire-quiz/index.html"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor"><path class="sp-glyph-frame" d="M8 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3"/><path class="sp-glyph-detail" d="M9 3h6v4H9zM8 17h8"/><path class="sp-glyph-accent" d="M8 12.7l2.1 2.1L16 9.5"/></svg><span>문제풀이</span></a>
+        <a class="nav-badge sp-record-link sp-record-link--comic" href="/fire-quiz/preview-private.html"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor"><path class="comic-stack" d="M6.1 5.4 18.7 3c.8-.15 1.5.4 1.65 1.2l2.1 12.2c.1.8-.4 1.6-1.2 1.7l-1.95.35"/><path class="comic-paper" d="M4.1 5.5h12.8c1 0 1.9.85 1.9 1.9v11.55c0 1.05-.9 1.9-1.9 1.9H4.1c-1.05 0-1.9-.85-1.9-1.9V7.4c0-1.05.85-1.9 1.9-1.9Z"/><path class="comic-mint" d="M5 8.25h5.2v5.35H5Z"/><path class="comic-coral" d="M11.85 8.25h4.2v9.95h-4.2Z"/><path class="comic-spark" d="M7.6 9.15v3.5M5.85 10.9h3.5"/><path class="comic-ink" d="M5 15.75h5.2M5 18h3.4M13.1 13.35l1.65-1.2"/></svg><span>웹툰</span></a>
+        <a class="nav-badge sp-record-link sp-record-link--clock" href="./" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor"><path class="sp-glyph-frame" d="M5.9 5.9a8.65 8.65 0 1 1-.1.1z"/><path class="sp-glyph-detail" d="M12 7.4v5.2l3.2 1.75"/><path class="sp-glyph-accent" d="M10 2.2h4m4.2 2.6 1.7-1.45"/></svg><span>공부시간</span></a>
+        <button type="button" class="nav-badge sp-record-link sp-record-link--explain" data-fx-aihub-open aria-label="AI 해설 모음 열기" aria-haspopup="dialog" title="AI 해설 모음"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor"><path class="explain-bulb" d="M8 16.6c0-1.8-.65-2.45-1.6-3.35a6.2 6.2 0 1 1 9.2-1.05c-.85 1.05-1.6 2.2-1.6 4.4Z"/><path class="explain-core" d="M9 16.4v-4.7l2 1.05 2-1.05v4.7M8.9 19h4.2m-3.2 2h2.2"/><path class="explain-star" d="M19 2.2l.8 2.45L22.2 5.5l-2.4.8-.8 2.45-.85-2.45-2.35-.8 2.35-.85Z"/></svg></button>
       </nav>
-      <details class="sp-record-tools"><summary>학습 도구</summary><div><a href="/fire-quiz/pe.html">기술사 문제</a><a href="/fire-quiz/essay.html">서술형</a>
-        <button type="button" class="nav-badge nav-badge--tool" data-fx-calc-open aria-label="계산기 열기" aria-haspopup="dialog" aria-expanded="false" aria-controls="fxCalc" title="계산기 (사칙·괄호·√·x²·log·ln)"><span aria-hidden="true">🧮</span> 계산기</button>
-        <button type="button" class="nav-badge nav-badge--tool" data-fx-aihub-open aria-label="AI 해설 모음 열기" aria-haspopup="dialog" title="AI 해설 모음 — 요청·완료된 심화 해설을 한눈에"><span aria-hidden="true">💡</span> 해설</button>
-      </div></details>
 
       <div class="hero__tools">
         <button type="button" class="hero__dday is-empty" id="heroDday" title="시험 D-Day — 공부 도구에서 시험일을 정할 수 있어요">
@@ -206,8 +281,8 @@
         <p class="briefing__note" id="briefingNote">※ 브리핑 문장은 날짜별로 저장되고, 위 숫자는 프로그램이 같은 데이터에서 계산합니다.</p>
       </div>
       <div class="briefing__actions">
-        <button type="button" class="btn briefing__request" id="requestAnalysis">🤖 AI 분석 요청</button>
-        <p class="briefing__request-note" id="analysisNote">누르면 머꽁에게 이 날짜 분석을 요청합니다 · 최대 5분 내 반영</p>
+        <button type="button" class="btn briefing__request" id="requestAnalysis" hidden disabled>🤖 AI 분석 요청</button>
+        <p class="briefing__request-note" id="analysisNote">시간별 맞춤 분석은 ChatGPT의 Dot 대화에 남깁니다. 기존 브리핑은 그대로 보관합니다.</p>
       </div>
     </section>
 
@@ -349,7 +424,7 @@
   <script src="js/study-core.js?v=31"></script>
   <script src="js/study-charts.js?v=27"></script>
   <script src="js/study-sync.js?v=27"></script>
-  <script src="js/study-app.js?v=32"></script>
+  <script src="js/study-app.js?v=33"></script>
   <script src="assets/fx-icons.js?v=1"></script>
   <script src="js/fx.js?v=34"></script>
   <!-- 머리말 날짜 — 소방패스 홈과 같은 표기 (2026-12-11) -->

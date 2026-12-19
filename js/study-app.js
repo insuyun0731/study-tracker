@@ -934,35 +934,14 @@
   }
 
   /** 🤖 AI 분석 요청 버튼의 상태 — 대기 중인 요청은 새로고침해도 그대로 보인다. */
-  function renderAnalysisRequest(dateKey) {
+  function renderAnalysisRequest() {
     var btn = $('requestAnalysis');
     var note = $('analysisNote');
-    if (!btn) { return; }
-    var ar = Core.normalizeAnalysisRequest(state.analysisRequest);
-    var pending = !!(ar && ar.date === dateKey && ar.status === 'pending');
-    var label = '🤖 AI 분석 요청';
-    var kind = 'idle';
-    var text = '누르면 머꽁에게 이 날짜 분석을 요청합니다 · 최대 5분 내 반영';
-    if (analysisUi.busy) {
-      label = '⏳ 요청 중…';
-      kind = 'busy';
-      text = '분석 요청을 서버에 보내는 중입니다…';
-    } else if (analysisUi.error) {
-      kind = 'error';
-      text = '⚠️ ' + analysisUi.error;
-    } else if (pending) {
-      var sameSession = analysisUi.sentDate === dateKey && analysisUi.sentAt === ar.requestedAt;
-      label = sameSession ? '✅ 분석 요청됨 (최대 5분 내 반영)' : '⏳ 분석 대기 중 (최대 5분 내 반영)';
-      kind = sameSession ? 'sent' : 'waiting';
-      text = (sameSession ? '✅ 요청을 보냈습니다' : '⏳ 요청 접수됨') +
-        (ar.requestedAt ? ' · ' + analysisTimeLabel(ar.requestedAt) : '') +
-        ' · 머꽁이 5분마다 확인해 이 날짜 브리핑을 새로 씁니다. 5분쯤 뒤 화면을 새로고침해 보세요.';
+    if (btn) { btn.hidden = true; btn.disabled = true; }
+    if (note) {
+      note.textContent = '시간별 맞춤 분석은 ChatGPT의 Dot 대화에 남깁니다. 이 화면의 기존 기록과 브리핑은 그대로 보관합니다.';
+      note.hidden = false;
     }
-    btn.textContent = label;
-    btn.disabled = analysisUi.busy || pending;
-    btn.className = 'btn briefing__request briefing__request--' + kind;
-    btn.setAttribute('aria-busy', analysisUi.busy ? 'true' : 'false');
-    if (note) { note.textContent = text; note.hidden = !text; }
   }
 
   function renderBriefing() {
@@ -1105,7 +1084,7 @@
       var labels = {
         idle: '☁️ 동기화 준비됨',
         syncing: '☁️ 동기화 중…',
-        ok: '☁️ 동기화됨',
+        ok: '동기화됨',
         error: '☁️ 오프라인 (이 기기에만 저장)',
         off: '☁️ 이 브라우저는 동기화를 쓸 수 없음'
       };
@@ -1128,7 +1107,7 @@
     var labels = {
       idle: '☁️ 동기화 준비',
       syncing: '☁️ 동기화 중…',
-      ok: '☁️ 동기화됨',
+      ok: '동기화됨',
       error: '☁️ 오프라인',
       off: '☁️ 로컬 저장'
     };
