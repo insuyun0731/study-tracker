@@ -377,3 +377,22 @@ html:root :is(.hero__value,.month-nav__label,.stopwatch__time,.card__head h2,.go
 html:root :is(.btn--start,.btn--primary,.btn--save,.tab.is-active){background:var(--sp-act)!important;color:var(--sp-act-ink)!important;border-color:var(--sp-act)!important;box-shadow:none!important}
 html:root .progress__fill{background:var(--sp-copper)!important}
 @media(max-width:480px){html:root .stopwatch__actions{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}html:root .hero__inner .sync-badge{font-size:0!important}}
+
+/* 밝은 모드의 강한 파랑 대신 연한 종이결과 차분한 강조색. */
+html:root:not([data-theme=dark]) :is(.layout .card,.metric){box-shadow:none!important}
+html:root:not([data-theme=dark]) .hero__dday{
+ background:#f7eee3!important;border-color:var(--sp-line)!important;box-shadow:none!important;
+}
+html:root:not([data-theme=dark]) .hero__dday :is(.hero__dday-cap,.hero__dday-date,.hero__dday-value){color:#704934!important}
+html:root:not([data-theme=dark]) :is(.metric--primary,.metric--terracotta,.metric--sky,.metric--lavender){
+ --tone:#4b6170;--tone-soft:#e7ebea;--tone-wash:#e7ebeae0;
+}
+html:root:not([data-theme=dark]) :is(.card__dot--sky,.card__dot--lavender){background:#6e797e!important}
+html:root:not([data-theme=dark]) .badge__scope{color:#624637!important;background:#f0e5d8!important;border-color:#dccbbb!important}
+html:root:not([data-theme=dark]) .stopwatch__time{background:none!important;color:#29394c!important;-webkit-text-fill-color:#29394c}
+html:root:not([data-theme=dark]) .calendar__dow--sun{color:#8d6048!important}
+html:root:not([data-theme=dark]) .day:is(:focus,:focus-visible,.is-selected){box-shadow:0 0 0 2px #956349!important}
+html:root:not([data-theme=dark]) :is(.day--l3,.legend__swatch--l3){background:#ba9a7d!important;border-color:#ab8a6b!important;color:#241c18}
+html:root:not([data-theme=dark]) :is(.day--l4,.legend__swatch--l4){background:#805a42!important;border-color:#704a35!important;color:#fff8ee}
+html:root:not([data-theme=dark]) :is(.dd-card__v,.badge-scope__tag,.badge-scope__value){color:#654733!important}
+html:root:not([data-theme=dark]) .briefing__request--idle{background:#394d62!important;color:#fff8ef!important;border-color:#394d62!important;box-shadow:none!important}
