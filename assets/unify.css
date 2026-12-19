@@ -333,3 +333,47 @@ html[data-theme="dark"] .nav-badge[aria-current="page"] {
   mask: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.6 4.4a1.6 1.6 0 0 1 2.8 0l7 12.3a1.6 1.6 0 0 1-1.4 2.4H5a1.6 1.6 0 0 1-1.4-2.4z'/%3E%3Cpath d='M12 9.4v4.2'/%3E%3Ccircle cx='12' cy='16.4' r='.95' fill='%23000' stroke='none'/%3E%3C/svg%3E") center / contain no-repeat !important;
 }
 .sync-badge > .fx-ico { display: none !important; }
+
+/* 소방패스: 공부시간 전용 화면에도 공통 남색·구리색과 같은 탭 순서. */
+html{--sp-bg:#f4efe7;--sp-card:#fffdf8;--sp-soft:#f2e8df;--sp-ink:#292637;--sp-muted:#625866;--sp-line:#dacfc4;--sp-act:#283b51;--sp-act-ink:#fff7ef;--sp-copper:#985136}
+html[data-theme=dark]{--sp-bg:#191722;--sp-card:#24202e;--sp-soft:#3c3045;--sp-ink:#f4e9ed;--sp-muted:#c9bacc;--sp-line:#483c4b;--sp-act:#efd0bc;--sp-act-ink:#202637;--sp-copper:#f0b187}
+html:root{
+ --ivory:var(--sp-bg);--bg:var(--sp-bg);--paper:var(--sp-card);--card:var(--sp-card);--card-soft:var(--sp-soft);
+ --line:var(--sp-line);--espresso:var(--sp-ink);--ink:var(--sp-ink);--ink-2:var(--sp-muted);--ink-3:var(--sp-muted);
+ --brown:var(--sp-copper);--coral:var(--sp-copper);--coral-deep:var(--sp-copper);--coral-soft:var(--sp-soft);
+}
+html:root body{background:var(--sp-bg)!important;color:var(--sp-ink)}
+html:root .hero{background:var(--sp-card)!important;border-color:var(--sp-line)!important}
+html:root .hero::before,html:root .hero__glow,html:root .hero__art{display:none!important}
+html:root .hero__inner .hub-top{
+ background:linear-gradient(90deg,#142238 0%,#192c41ee 52%,#293b51a6 100%),url('/fire-quiz/assets/sobang-field.svg') right 43%/cover!important;
+ padding:9px clamp(7px,2.8vw,18px)!important;min-height:68px;box-sizing:border-box;border-radius:15px!important;
+ box-shadow:none;display:flex;flex-wrap:wrap;gap:7px!important;
+}
+html:root .hero__inner .hub-top .hub-brand b{color:#fff7ec!important;font-size:clamp(18px,3vw,26px)!important}
+html:root .hero__inner .hub-top .hub-brand em{color:#f1ddcf!important}
+html:root .hero__inner .hub-logo{border-radius:10px;flex:none;overflow:hidden}
+html:root .hero__inner .hub-logo img{width:100%;height:100%;object-fit:contain;display:block}
+html:root .hero__inner .sync-badge{max-width:100%;box-sizing:border-box;background:#27384d!important;color:#fff7ec!important;border-color:#607187!important}
+html:root .sp-record-nav:not(.fx-navbar),html:root .sp-record-nav.fx-navbar.is-on{
+ display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px!important;padding:4px!important;border:1px solid var(--sp-line)!important;
+ border-radius:13px;background:var(--sp-card)!important;overflow:visible!important;box-shadow:none!important;box-sizing:border-box;
+}
+html:root .sp-record-nav.fx-navbar.is-on{border-radius:0;margin:0!important;max-width:100vw;backdrop-filter:none}
+html:root .sp-record-nav .sp-record-link{
+ display:flex!important;flex-direction:column;justify-content:center;align-items:center;gap:3px;
+ min-width:0;min-height:45px;padding:3px 0!important;border:0!important;border-radius:9px!important;
+ color:var(--sp-muted)!important;background:transparent!important;box-shadow:none!important;white-space:nowrap;font-size:clamp(10px,1.5vw,14px)!important;
+}
+html:root .sp-record-nav .sp-record-link:is(.on,:hover){background:var(--sp-soft)!important;color:var(--sp-ink)!important}
+.sp-record-link svg{width:23px;height:23px;padding:2px;border-radius:7px;box-sizing:border-box;background:var(--sp-soft);fill:none;stroke:var(--sp-act);stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.sp-record-link svg path:last-child{stroke:var(--sp-copper)}
+html:root .sp-record-tools{margin:6px 0 10px;text-align:right;color:var(--sp-ink)}
+html:root .sp-record-tools summary{cursor:pointer;display:inline-block;padding:7px 10px;border:1px solid var(--sp-line);border-radius:9px;font-size:12px;background:var(--sp-card)}
+html:root .sp-record-tools > div{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:7px;margin-top:6px}
+html:root .sp-record-tools > div > :is(a,button){padding:7px 9px;border:1px solid var(--sp-line)!important;border-radius:9px;background:var(--sp-card)!important;color:var(--sp-ink)!important;text-decoration:none}
+html:root :is(.hero__summary,.hero .month-nav,.card,.metric,.section .metric-card,.stopwatch,.exam){background:var(--sp-card)!important;color:var(--sp-ink)!important;border-color:var(--sp-line)!important}
+html:root :is(.hero__value,.month-nav__label,.stopwatch__time,.card__head h2,.goal-head strong,.metric__value){color:var(--sp-ink)!important}
+html:root :is(.btn--start,.btn--primary,.btn--save,.tab.is-active){background:var(--sp-act)!important;color:var(--sp-act-ink)!important;border-color:var(--sp-act)!important;box-shadow:none!important}
+html:root .progress__fill{background:var(--sp-copper)!important}
+@media(max-width:480px){html:root .stopwatch__actions{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}html:root .hero__inner .sync-badge{font-size:0!important}}

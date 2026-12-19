@@ -528,6 +528,7 @@
   }
 
   function initNavMore() {
+    if (document.querySelector(".pagenav[data-sp-nav]")) return;
     var navs = document.querySelectorAll(".pagenav");
     for (var i = 0; i < navs.length; i++) {
       nmInit(navs[i]);
