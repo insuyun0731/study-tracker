@@ -396,3 +396,71 @@ html:root:not([data-theme=dark]) :is(.day--l3,.legend__swatch--l3){background:#b
 html:root:not([data-theme=dark]) :is(.day--l4,.legend__swatch--l4){background:#805a42!important;border-color:#704a35!important;color:#fff8ee}
 html:root:not([data-theme=dark]) :is(.dd-card__v,.badge-scope__tag,.badge-scope__value){color:#654733!important}
 html:root:not([data-theme=dark]) .briefing__request--idle{background:#394d62!important;color:#fff8ef!important;border-color:#394d62!important;box-shadow:none!important}
+
+/* Readability: keep the study theme, but do not inherit a light-card color inside the briefing. */
+html:root{
+ --sp-readable-title:#30283a;--sp-readable-muted:#655968;--sp-terminal:#302d3a;
+ --sp-terminal-main:#fff6ec;--sp-terminal-muted:#e1d7e5;--sp-terminal-line:#827888;
+ --sp-brief-pill:#f1e9ec;--sp-brief-border:#d9cbd3;
+}
+html[data-theme=dark]:root{
+ --sp-readable-title:#f3e9f0;--sp-readable-muted:#d2c4d1;--sp-terminal:#302a39;
+ --sp-terminal-main:#fff5ed;--sp-terminal-muted:#e0d3e3;--sp-terminal-line:#817087;
+ --sp-brief-pill:#42374a;--sp-brief-border:#67566d;
+}
+html:root body .card.briefing{
+ color:var(--sp-readable-title)!important;
+}
+html:root body .card.briefing :is(.card__head h2,.card__hint--briefing,.briefing__note,.briefing__request-note){
+ color:var(--sp-readable-title)!important;text-shadow:none!important;
+}
+html:root body .card.briefing :is(.card__hint--briefing,.briefing__note,.briefing__request-note){
+ color:var(--sp-readable-muted)!important;font-size:clamp(12px,1.9vw,14px);line-height:1.55;
+}
+html:root body .card.briefing :is(.briefing__note,.briefing__actions){border-color:var(--sp-brief-border)!important}
+html:root body .card.briefing .chip--dark,
+html:root body .card.briefing .btn--chip{
+ color:var(--sp-readable-title)!important;background:var(--sp-brief-pill)!important;
+ border-color:var(--sp-brief-border)!important;font-size:12px;line-height:1.4;
+}
+html:root body .card.briefing .briefing__file{
+ background:var(--sp-terminal)!important;color:var(--sp-terminal-main)!important;
+ border-color:var(--sp-terminal-line)!important;
+}
+html:root body .card.briefing .briefing__filename{
+ color:var(--sp-terminal-main)!important;border-color:var(--sp-terminal-line)!important;font-size:13px;line-height:1.5;overflow-wrap:anywhere;
+}
+html:root body .card.briefing .briefing__body{background:transparent!important;color:var(--sp-terminal-main)!important}
+html:root body .card.briefing .briefing__info{
+ color:var(--sp-terminal-muted)!important;font-size:12px;line-height:1.55;
+}
+html:root body .card.briefing .briefing__body p{
+ color:var(--sp-terminal-main)!important;font-size:clamp(14px,2vw,16px);line-height:1.72;word-break:keep-all;overflow-wrap:anywhere;
+}
+html:root body .card.briefing .briefing__art{color:var(--sp-brief-border);opacity:.64}
+html:root :is(.day-detail,.stopwatch,.goal-next,.hero__summary) :is(.muted,.stopwatch__hint,.stopwatch__today,.hero__sub){
+ color:var(--sp-readable-muted)!important;
+}
+html:root .stopwatch__hint,html:root .stopwatch__today{font-size:13px;line-height:1.5}
+html:root body :is(.data-note,.card__hint,.footer__small,.badge-scope__sub,.field__label,.goal-plan__label){
+ color:var(--sp-readable-muted)!important;opacity:1;font-size:12px;line-height:1.5
+}
+html:root body :is(.footer__small code,.data-note code){font-size:inherit;color:inherit}
+html:root body .fatal{color:var(--sp-readable-title)!important}
+html:root body .sp-record-nav.pagenav > .sp-record-link{opacity:1}
+html:root body .card.briefing .briefing__file .briefing__note{
+ color:var(--sp-terminal-muted)!important;border-color:var(--sp-terminal-line)!important
+}
+html:root .day--none .day__num{
+ color:var(--sp-readable-muted)!important
+}
+html:root body :is(.dd-toggle,.dd-clear){
+ font-size:12px;line-height:1.4
+}
+html:root body :is(.dd-toggle,.dd-clear)[disabled]{
+ opacity:1!important;border-color:var(--sp-brief-border)!important;background:var(--sp-card)!important;
+ color:var(--sp-readable-muted)!important;box-shadow:none
+}
+html:root .hero__inner .hub-top .sync-badge.sync-badge--ok{
+ width:auto!important;height:auto!important;min-width:max-content;min-height:22px;overflow:visible!important
+}
